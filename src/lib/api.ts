@@ -1,6 +1,9 @@
+
 // In-memory token storage only (no auth tokens in localStorage)
 let userToken: string | null = null;
 let adminToken: string | null = null;
+
+const API_BASE_URL = 'http://sonic.visihost.in:25632';
 
 const DEVICE_ID_KEY = 'om_dev_install_id';
 
@@ -53,23 +56,30 @@ export async function apiRequest<T = Record<string, unknown>>(
   const headers: Record<string, string> = {
     'X-Device-Id': getDeviceId(),
   };
+
   if (body !== undefined) {
     headers['Content-Type'] = 'application/json';
   }
+
   if (auth === 'user' && userToken) {
     headers.Authorization = `Bearer ${userToken}`;
   }
+
   if (auth === 'admin' && adminToken) {
     headers.Authorization = `Bearer ${adminToken}`;
   }
 
   try {
-    const res = await fetch(path, {
+    const apiPath = path.startsWith('/') ? path : `/${path}`;
+
+    const res = await fetch(`${API_BASE_URL}${apiPath}`, {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
+
     const json = (await res.json()) as { ok?: boolean; error?: string } & T;
+
     if (!res.ok || json.ok === false) {
       return {
         ok: false,
@@ -77,6 +87,7 @@ export async function apiRequest<T = Record<string, unknown>>(
         data: json as T,
       };
     }
+
     return { ok: true, data: json as T };
   } catch {
     return {
@@ -86,3 +97,5 @@ export async function apiRequest<T = Record<string, unknown>>(
     };
   }
 }
+
+
