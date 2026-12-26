@@ -471,6 +471,7 @@ async function runPythonRedGreen(prediction: 'RED' | 'GREEN', stake: number) {
 
 const app = express();
 app.disable('x-powered-by');
+app.use(express.json({ limit: '64kb' }));
 
 // CORS configuration for Android app
 app.use((req, res, next) => {
