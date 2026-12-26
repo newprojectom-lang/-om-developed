@@ -1,0 +1,3 @@
+# OM DEVELOPED Python Red/Green Backend
+# Zero external dependencies required — uses Python 3.10+ standard library:
+# secrets, hmac, hashlib, json, http.server

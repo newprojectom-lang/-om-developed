@@ -1,0 +1,1224 @@
+// server.ts
+import express from "express";
+import crypto from "crypto";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+import { execFile } from "child_process";
+import { promisify } from "util";
+import JSZip from "jszip";
+import { z } from "zod";
+import dotenv from "dotenv";
+import { createServer as createViteServer } from "vite";
+dotenv.config();
+var execFileAsync = promisify(execFile);
+var __filename = fileURLToPath(import.meta.url);
+var __dirname = path.dirname(__filename);
+var ROOT_DIR = process.cwd();
+var DATA_DIR = path.join(ROOT_DIR, "data");
+var DB_FILE = path.join(DATA_DIR, "om_developed_db.json");
+var PYTHON_SCRIPT = path.join(ROOT_DIR, "python_backend", "red_green_engine.py");
+var SESSION_SECRET = process.env.SESSION_SECRET?.trim() || crypto.randomBytes(32).toString("hex");
+var RED_GREEN_SECRET = process.env.RED_GREEN_HMAC_SECRET?.trim() || crypto.randomBytes(32).toString("hex");
+var OTP_PEPPER = crypto.randomBytes(16).toString("hex");
+var DEFAULT_DB = {
+  adminPasswordHash: null,
+  users: [],
+  deviceBindings: {},
+  agentOffers: [
+    {
+      id: "offer_100",
+      title: "Pay \u20B9100 \u2192 Get 30 Agents",
+      priceInr: 100,
+      agentsCount: 30,
+      description: "Starter pack with 30 authorized, opt-in business agent slots verified manually by admin.",
+      deliveryNote: "Processed after payment verification. Only lawful opt-in business contacts are provided.",
+      active: true
+    },
+    {
+      id: "offer_150",
+      title: "Pay \u20B9150 \u2192 Get 50 Agents",
+      priceInr: 150,
+      agentsCount: 50,
+      description: "Value pack with 50 authorized, opt-in business agent slots verified manually by admin.",
+      deliveryNote: "Processed after payment verification. Only lawful opt-in business contacts are provided.",
+      active: true
+    }
+  ],
+  agentRequests: [],
+  referrals: [],
+  botTasks: [
+    {
+      id: "task_welcome_bot",
+      title: "Authorized Updates Bot Setup",
+      botHandle: "@OMVerifiedUpdatesBot",
+      description: "Start the official owner-authorized updates bot, complete onboarding steps, and submit your Telegram username for verification.",
+      rewardLabel: "1 Bonus Agent Credit",
+      unlockFeeInr: 30,
+      active: true
+    },
+    {
+      id: "task_community_desk",
+      title: "Community Desk Check-In",
+      botHandle: "@OMSupportDeskBot",
+      description: "Complete the legitimate support desk verification checklist inside the authorized bot. No spam or fake engagement.",
+      rewardLabel: "75 Virtual Game Points",
+      unlockFeeInr: 30,
+      active: true
+    }
+  ],
+  taskSubmissions: [],
+  walletTransactions: [],
+  depositRequests: [],
+  redGreenHistory: [],
+  elementalHistory: [],
+  gmailRequests: []
+};
+var otpChallenges = /* @__PURE__ */ new Map();
+function ensureDataDir() {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+}
+function loadDb() {
+  ensureDataDir();
+  if (!fs.existsSync(DB_FILE)) {
+    saveDb(DEFAULT_DB);
+    return structuredClone(DEFAULT_DB);
+  }
+  try {
+    const raw = fs.readFileSync(DB_FILE, "utf-8");
+    const parsed = JSON.parse(raw);
+    return {
+      ...structuredClone(DEFAULT_DB),
+      ...parsed,
+      agentOffers: Array.isArray(parsed.agentOffers) && parsed.agentOffers.length > 0 ? parsed.agentOffers : structuredClone(DEFAULT_DB.agentOffers),
+      botTasks: Array.isArray(parsed.botTasks) && parsed.botTasks.length > 0 ? parsed.botTasks : structuredClone(DEFAULT_DB.botTasks)
+    };
+  } catch {
+    return structuredClone(DEFAULT_DB);
+  }
+}
+function saveDb(data) {
+  ensureDataDir();
+  const tmpPath = `${DB_FILE}.tmp`;
+  fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), "utf-8");
+  fs.renameSync(tmpPath, DB_FILE);
+}
+var db = loadDb();
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const hash = crypto.scryptSync(password, salt, 64).toString("hex");
+  return `${salt}:${hash}`;
+}
+function verifyPassword(password, stored) {
+  const [salt, keyHex] = stored.split(":");
+  if (!salt || !keyHex) return false;
+  const derived = crypto.scryptSync(password, salt, 64);
+  const keyBuf = Buffer.from(keyHex, "hex");
+  if (derived.length !== keyBuf.length) return false;
+  return crypto.timingSafeEqual(derived, keyBuf);
+}
+function signToken(payload) {
+  const body = Buffer.from(JSON.stringify(payload), "utf-8").toString("base64url");
+  const sig = crypto.createHmac("sha256", SESSION_SECRET).update(body).digest("base64url");
+  return `${body}.${sig}`;
+}
+function verifyToken(token) {
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+  const [body, sig] = parts;
+  const expected = crypto.createHmac("sha256", SESSION_SECRET).update(body).digest("base64url");
+  const sigBuf = Buffer.from(sig, "utf-8");
+  const expBuf = Buffer.from(expected, "utf-8");
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(Buffer.from(body, "base64url").toString("utf-8"));
+    if (!parsed || typeof parsed.sub !== "string" || typeof parsed.exp !== "number") return null;
+    if (Date.now() > parsed.exp) return null;
+    if (parsed.role !== "user" && parsed.role !== "admin") return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+function sanitizeUser(u) {
+  return {
+    id: u.id,
+    name: u.name,
+    mobile: u.mobile,
+    email: u.email,
+    authMethod: u.authMethod,
+    referralCode: u.referralCode,
+    referredByCode: u.referredByCode,
+    verifiedReferralsCount: u.verifiedReferralsCount,
+    referralRewardBatchesClaimed: u.referralRewardBatchesClaimed,
+    agentsBalance: u.agentsBalance,
+    walletBalanceInr: u.walletBalanceInr,
+    gamePointsBalance: u.gamePointsBalance,
+    createdAt: u.createdAt
+  };
+}
+function makeId(prefix) {
+  return `${prefix}_${crypto.randomBytes(6).toString("hex")}`;
+}
+function makeReferralCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let out = "OM-";
+  const bytes = crypto.randomBytes(6);
+  for (let i = 0; i < 6; i += 1) {
+    out += chars[bytes[i] % chars.length];
+  }
+  return out;
+}
+function maskMobile(mobile) {
+  if (!mobile || mobile.length < 4) return "****";
+  return `${mobile.slice(0, 2)}******${mobile.slice(-2)}`;
+}
+function hashOtp(mobile, code) {
+  return crypto.createHmac("sha256", OTP_PEPPER).update(`${mobile}:${code}`).digest("hex");
+}
+function getBearerToken(req) {
+  const header = req.headers.authorization;
+  if (!header || !header.startsWith("Bearer ")) return null;
+  return header.slice(7).trim();
+}
+function requireUser(req, res, next) {
+  const token = getBearerToken(req);
+  if (!token) {
+    res.status(401).json({ ok: false, error: "Please sign in first." });
+    return;
+  }
+  const payload = verifyToken(token);
+  if (!payload || payload.role !== "user") {
+    res.status(401).json({ ok: false, error: "Session expired. Please sign in again." });
+    return;
+  }
+  const user = db.users.find((u) => u.id === payload.sub);
+  if (!user) {
+    res.status(401).json({ ok: false, error: "Account not found." });
+    return;
+  }
+  req.userId = user.id;
+  next();
+}
+function requireAdmin(req, res, next) {
+  const token = getBearerToken(req);
+  if (!token) {
+    res.status(401).json({ ok: false, error: "Admin authentication required." });
+    return;
+  }
+  const payload = verifyToken(token);
+  if (!payload || payload.role !== "admin") {
+    res.status(403).json({ ok: false, error: "Forbidden: admin access only." });
+    return;
+  }
+  next();
+}
+async function runPythonRedGreen(prediction, stake) {
+  const inputJson = JSON.stringify({ prediction, stake });
+  try {
+    const child = execFileAsync(
+      "python3",
+      [PYTHON_SCRIPT],
+      {
+        env: { ...process.env, RED_GREEN_HMAC_SECRET: RED_GREEN_SECRET },
+        timeout: 4e3
+      }
+    );
+    const proc = child.child;
+    if (proc.stdin) {
+      proc.stdin.write(inputJson);
+      proc.stdin.end();
+    }
+    const { stdout } = await child;
+    const parsed = JSON.parse(stdout.trim());
+    if (!parsed?.ok || !parsed?.data) {
+      throw new Error(parsed?.error || "Python engine failed");
+    }
+    return parsed.data;
+  } catch (err) {
+    console.warn("Python Red/Green engine fallback used:", err.message);
+    const drawBit = crypto.randomInt(0, 2);
+    const resultColor = drawBit === 0 ? "RED" : "GREEN";
+    const blockIndex = crypto.randomInt(0, 16);
+    const nonce = crypto.randomBytes(8).toString("hex");
+    const timestamp = Date.now();
+    const payload = `${nonce}:${timestamp}:${resultColor}:${blockIndex}`;
+    const verificationHash = crypto.createHmac("sha256", RED_GREEN_SECRET).update(payload).digest("hex");
+    const won = prediction === resultColor;
+    const payout = won ? Math.round(stake * 1.7) : 0;
+    return {
+      prediction,
+      result: resultColor,
+      blockIndex,
+      stake,
+      won,
+      multiplier: 1.7,
+      payout,
+      netDelta: payout - stake,
+      nonce,
+      timestamp,
+      verificationHash,
+      engine: "node-csprng-hmac-fallback"
+    };
+  }
+}
+var app = express();
+app.disable("x-powered-by");
+app.use(express.json({ limit: "64kb" }));
+app.use((_req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  next();
+});
+app.get("/api/health", (_req, res) => {
+  res.json({ ok: true, service: "om-developed-api" });
+});
+app.get("/api/auth/config", (_req, res) => {
+  res.json({
+    ok: true,
+    googleConfigured: Boolean(process.env.GOOGLE_OAUTH_CLIENT_ID?.trim()),
+    googleClientId: process.env.GOOGLE_OAUTH_CLIENT_ID?.trim() || null,
+    smsConfigured: Boolean(process.env.SMS_PROVIDER_KEY?.trim())
+  });
+});
+app.get("/api/catalog/agents", (_req, res) => {
+  res.json({
+    ok: true,
+    offers: db.agentOffers.filter((o) => o.active)
+  });
+});
+app.get("/api/catalog/tasks", (_req, res) => {
+  res.json({
+    ok: true,
+    tasks: db.botTasks.filter((t) => t.active)
+  });
+});
+app.get("/api/game/red-green/recent", (_req, res) => {
+  res.json({
+    ok: true,
+    recent: db.redGreenHistory.slice(0, 20).map((r) => ({
+      id: r.id,
+      result: r.result,
+      blockIndex: r.blockIndex,
+      nonce: r.nonce,
+      verificationHash: r.verificationHash.slice(0, 16),
+      engine: r.engine,
+      timestamp: r.timestamp
+    }))
+  });
+});
+var otpRequestSchema = z.object({
+  mobile: z.string().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number.")
+});
+app.post("/api/auth/otp/request", (req, res) => {
+  const parsed = otpRequestSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: parsed.error.issues[0].message });
+    return;
+  }
+  const { mobile } = parsed.data;
+  const now = Date.now();
+  const existing = otpChallenges.get(mobile);
+  if (existing && now - existing.lastSentAt < 15e3) {
+    res.status(429).json({ ok: false, error: "Please wait 15 seconds before requesting another OTP." });
+    return;
+  }
+  const code = String(crypto.randomInt(1e5, 1e6));
+  otpChallenges.set(mobile, {
+    mobile,
+    codeHash: hashOtp(mobile, code),
+    expiresAt: now + 5 * 60 * 1e3,
+    attempts: 0,
+    lastSentAt: now
+  });
+  const smsConfigured = Boolean(process.env.SMS_PROVIDER_KEY?.trim());
+  res.json({
+    ok: true,
+    message: smsConfigured ? "OTP sent to your mobile number." : "Preview mode (SMS_PROVIDER_KEY not configured): use the verification code shown below.",
+    previewOtp: smsConfigured ? void 0 : code,
+    expiresInSeconds: 300
+  });
+});
+var otpVerifySchema = z.object({
+  mobile: z.string().regex(/^[6-9]\d{9}$/),
+  otp: z.string().regex(/^\d{6}$/, "Enter the 6-digit OTP code."),
+  name: z.string().trim().min(2).max(40).optional(),
+  deviceId: z.string().trim().min(8).max(128)
+});
+app.post("/api/auth/otp/verify", (req, res) => {
+  const parsed = otpVerifySchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: parsed.error.issues[0].message });
+    return;
+  }
+  const { mobile, otp, name, deviceId } = parsed.data;
+  const challenge = otpChallenges.get(mobile);
+  if (!challenge || Date.now() > challenge.expiresAt) {
+    res.status(400).json({ ok: false, error: "OTP expired or not found. Please request a new one." });
+    return;
+  }
+  if (challenge.attempts >= 5) {
+    otpChallenges.delete(mobile);
+    res.status(429).json({ ok: false, error: "Too many invalid attempts. Request a new OTP." });
+    return;
+  }
+  challenge.attempts += 1;
+  const candidate = Buffer.from(hashOtp(mobile, otp), "hex");
+  const expected = Buffer.from(challenge.codeHash, "hex");
+  if (candidate.length !== expected.length || !crypto.timingSafeEqual(candidate, expected)) {
+    res.status(400).json({ ok: false, error: "Incorrect OTP code." });
+    return;
+  }
+  otpChallenges.delete(mobile);
+  let user = db.users.find((u) => u.mobile === mobile);
+  const boundUserId = db.deviceBindings[deviceId];
+  if (!user) {
+    if (boundUserId) {
+      res.status(409).json({
+        ok: false,
+        error: "This device is already bound to another account (one account per device policy)."
+      });
+      return;
+    }
+    const newUser = {
+      id: makeId("usr"),
+      name: name || `Member ${mobile.slice(-4)}`,
+      mobile,
+      email: "",
+      authMethod: "mobile_otp",
+      referralCode: makeReferralCode(),
+      referredByCode: null,
+      verifiedReferralsCount: 0,
+      referralRewardBatchesClaimed: 0,
+      agentsBalance: 0,
+      walletBalanceInr: 0,
+      gamePointsBalance: 500,
+      // Starter virtual non-redeemable points
+      deviceId,
+      createdAt: Date.now()
+    };
+    db.users.push(newUser);
+    db.deviceBindings[deviceId] = newUser.id;
+    db.walletTransactions.unshift({
+      id: makeId("tx"),
+      userId: newUser.id,
+      type: "POINTS_GAME",
+      currency: "POINTS",
+      amount: 500,
+      description: "Welcome starter virtual game points",
+      reference: "STARTER",
+      status: "APPROVED",
+      createdAt: Date.now()
+    });
+    saveDb(db);
+    user = newUser;
+  } else if (boundUserId && boundUserId !== user.id) {
+    res.status(409).json({
+      ok: false,
+      error: "This device is already linked to a different account."
+    });
+    return;
+  } else if (!db.deviceBindings[deviceId]) {
+    db.deviceBindings[deviceId] = user.id;
+    saveDb(db);
+  }
+  const token = signToken({
+    sub: user.id,
+    role: "user",
+    exp: Date.now() + 7 * 24 * 60 * 60 * 1e3
+  });
+  res.json({ ok: true, token, user: sanitizeUser(user) });
+});
+app.post("/api/auth/google", async (req, res) => {
+  const clientId = process.env.GOOGLE_OAUTH_CLIENT_ID?.trim();
+  if (!clientId) {
+    res.status(503).json({
+      ok: false,
+      error: "Google Sign-In requires GOOGLE_OAUTH_CLIENT_ID to be configured on the server. Please use Mobile + OTP sign-in for now."
+    });
+    return;
+  }
+  const schema = z.object({
+    idToken: z.string().min(20),
+    deviceId: z.string().trim().min(8).max(128)
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: "Missing Google sign-in token or device ID." });
+    return;
+  }
+  try {
+    const verifyRes = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(parsed.data.idToken)}`
+    );
+    if (!verifyRes.ok) {
+      res.status(401).json({ ok: false, error: "Invalid Google sign-in token." });
+      return;
+    }
+    const info = await verifyRes.json();
+    if (info.aud !== clientId || info.email_verified !== "true" || !info.email) {
+      res.status(401).json({ ok: false, error: "Google token verification failed." });
+      return;
+    }
+    let user = db.users.find((u) => u.email.toLowerCase() === info.email.toLowerCase());
+    const boundUserId = db.deviceBindings[parsed.data.deviceId];
+    if (!user) {
+      if (boundUserId) {
+        res.status(409).json({
+          ok: false,
+          error: "This device is already bound to another account."
+        });
+        return;
+      }
+      user = {
+        id: makeId("usr"),
+        name: (info.name || info.email.split("@")[0]).slice(0, 40),
+        mobile: "",
+        email: info.email,
+        authMethod: "google",
+        referralCode: makeReferralCode(),
+        referredByCode: null,
+        verifiedReferralsCount: 0,
+        referralRewardBatchesClaimed: 0,
+        agentsBalance: 0,
+        walletBalanceInr: 0,
+        gamePointsBalance: 500,
+        deviceId: parsed.data.deviceId,
+        createdAt: Date.now()
+      };
+      db.users.push(user);
+      db.deviceBindings[parsed.data.deviceId] = user.id;
+      saveDb(db);
+    }
+    const token = signToken({
+      sub: user.id,
+      role: "user",
+      exp: Date.now() + 7 * 24 * 60 * 60 * 1e3
+    });
+    res.json({ ok: true, token, user: sanitizeUser(user) });
+  } catch {
+    res.status(502).json({ ok: false, error: "Unable to verify Google Sign-In right now." });
+  }
+});
+app.get("/api/me", requireUser, (req, res) => {
+  const user = db.users.find((u) => u.id === req.userId);
+  res.json({ ok: true, user: sanitizeUser(user) });
+});
+app.patch("/api/me", requireUser, (req, res) => {
+  const schema = z.object({
+    name: z.string().trim().min(2).max(40)
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: "Name must be between 2 and 40 characters." });
+    return;
+  }
+  const user = db.users.find((u) => u.id === req.userId);
+  user.name = parsed.data.name;
+  saveDb(db);
+  res.json({ ok: true, user: sanitizeUser(user) });
+});
+app.get("/api/me/history", requireUser, (req, res) => {
+  const uid = req.userId;
+  const items = [];
+  for (const r of db.agentRequests.filter((x) => x.userId === uid)) {
+    items.push({
+      id: r.id,
+      category: "AGENT",
+      title: r.offerTitle,
+      detail: `${r.paymentMethod === "WALLET" ? "Wallet" : `UPI Ref ${r.paymentRef}`} \xB7 +${r.agentsCount} Agents`,
+      status: r.status,
+      timestamp: r.createdAt
+    });
+  }
+  for (const ref of db.referrals.filter((x) => x.referrerUserId === uid)) {
+    items.push({
+      id: ref.id,
+      category: "REFERRAL",
+      title: `Referral: ${ref.referredName}`,
+      detail: ref.referredMobileMasked,
+      status: ref.status,
+      timestamp: ref.createdAt
+    });
+  }
+  for (const t of db.taskSubmissions.filter((x) => x.userId === uid)) {
+    items.push({
+      id: t.id,
+      category: "TASK",
+      title: t.taskTitle,
+      detail: `${t.telegramUsername} \xB7 Fee \u20B9${t.unlockFeeInr}`,
+      status: t.status,
+      timestamp: t.createdAt
+    });
+  }
+  for (const d of db.depositRequests.filter((x) => x.userId === uid)) {
+    items.push({
+      id: d.id,
+      category: "WALLET",
+      title: `Deposit \u20B9${d.amountInr}`,
+      detail: `UTR ${d.utrReference} \xB7 ${d.servicePurpose}`,
+      status: d.status,
+      timestamp: d.createdAt
+    });
+  }
+  for (const g of db.redGreenHistory.filter((x) => x.userId === uid).slice(0, 30)) {
+    items.push({
+      id: g.id,
+      category: "RED_GREEN",
+      title: `Red/Green \xB7 Pick ${g.prediction} \u2192 ${g.result}`,
+      detail: `Stake ${g.stake} pts \xB7 ${g.won ? `+${g.netDelta} pts (1.7x)` : `${g.netDelta} pts`}`,
+      status: g.won ? "WON" : "LOST",
+      timestamp: g.timestamp
+    });
+  }
+  for (const m of db.elementalHistory.filter((x) => x.userId === uid).slice(0, 20)) {
+    items.push({
+      id: m.id,
+      category: "ELEMENTAL",
+      title: `Elemental Clash \xB7 ${m.outcome}`,
+      detail: `${m.turns} turns \xB7 +${m.pointsAwarded} virtual pts`,
+      status: m.outcome,
+      timestamp: m.timestamp
+    });
+  }
+  for (const gm of db.gmailRequests.filter((x) => x.userId === uid)) {
+    items.push({
+      id: gm.id,
+      category: "GMAIL",
+      title: `Gmail Productivity \xB7 ${gm.serviceType.replace(/_/g, " ")}`,
+      detail: gm.contactEmail,
+      status: gm.status,
+      timestamp: gm.createdAt
+    });
+  }
+  items.sort((a, b) => b.timestamp - a.timestamp);
+  res.json({ ok: true, history: items.slice(0, 80) });
+});
+app.post("/api/agent-requests", requireUser, (req, res) => {
+  const schema = z.object({
+    offerId: z.string().min(2).max(40),
+    paymentMethod: z.enum(["WALLET", "UPI_REF"]),
+    paymentRef: z.string().trim().max(64).optional().default(""),
+    contactOptIn: z.string().trim().min(5).max(80)
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: parsed.error.issues[0].message });
+    return;
+  }
+  const offer = db.agentOffers.find((o) => o.id === parsed.data.offerId && o.active);
+  if (!offer) {
+    res.status(404).json({ ok: false, error: "Offer not found." });
+    return;
+  }
+  const user = db.users.find((u) => u.id === req.userId);
+  if (parsed.data.paymentMethod === "UPI_REF" && parsed.data.paymentRef.length < 6) {
+    res.status(400).json({ ok: false, error: "Enter a valid UPI / payment reference ID." });
+    return;
+  }
+  if (parsed.data.paymentMethod === "WALLET") {
+    if (user.walletBalanceInr < offer.priceInr) {
+      res.status(400).json({ ok: false, error: "Insufficient INR wallet balance." });
+      return;
+    }
+    user.walletBalanceInr -= offer.priceInr;
+    db.walletTransactions.unshift({
+      id: makeId("tx"),
+      userId: user.id,
+      type: "AGENT_PURCHASE",
+      currency: "INR",
+      amount: -offer.priceInr,
+      description: `Request: ${offer.title}`,
+      reference: offer.id,
+      status: "PENDING",
+      createdAt: Date.now()
+    });
+  }
+  const requestRecord = {
+    id: makeId("agr"),
+    userId: user.id,
+    userName: user.name,
+    userMobile: user.mobile || user.email,
+    offerId: offer.id,
+    offerTitle: offer.title,
+    priceInr: offer.priceInr,
+    agentsCount: offer.agentsCount,
+    paymentMethod: parsed.data.paymentMethod,
+    paymentRef: parsed.data.paymentMethod === "WALLET" ? "WALLET_DEBIT" : parsed.data.paymentRef,
+    contactOptIn: parsed.data.contactOptIn,
+    status: "PENDING",
+    createdAt: Date.now()
+  };
+  db.agentRequests.unshift(requestRecord);
+  saveDb(db);
+  res.json({ ok: true, request: requestRecord, user: sanitizeUser(user) });
+});
+app.get("/api/agent-requests/mine", requireUser, (req, res) => {
+  res.json({
+    ok: true,
+    requests: db.agentRequests.filter((r) => r.userId === req.userId).slice(0, 30)
+  });
+});
+app.get("/api/referrals/mine", requireUser, (req, res) => {
+  const user = db.users.find((u) => u.id === req.userId);
+  const mine = db.referrals.filter((r) => r.referrerUserId === user.id);
+  res.json({
+    ok: true,
+    referralCode: user.referralCode,
+    referredByCode: user.referredByCode,
+    verifiedCount: user.verifiedReferralsCount,
+    progressToNext: user.verifiedReferralsCount % 10,
+    rewardBatchesClaimed: user.referralRewardBatchesClaimed,
+    referrals: mine.slice(0, 30)
+  });
+});
+app.post("/api/referrals/apply", requireUser, (req, res) => {
+  const schema = z.object({
+    code: z.string().trim().toUpperCase().regex(/^OM-[A-Z0-9]{6}$/, "Enter a valid referral code (e.g. OM-ABC123).")
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: parsed.error.issues[0].message });
+    return;
+  }
+  const user = db.users.find((u) => u.id === req.userId);
+  if (user.referredByCode) {
+    res.status(400).json({ ok: false, error: "You have already applied a referral code." });
+    return;
+  }
+  if (user.referralCode === parsed.data.code) {
+    res.status(400).json({ ok: false, error: "You cannot use your own referral code." });
+    return;
+  }
+  const referrer = db.users.find((u) => u.referralCode === parsed.data.code);
+  if (!referrer) {
+    res.status(404).json({ ok: false, error: "Referral code not found." });
+    return;
+  }
+  user.referredByCode = referrer.referralCode;
+  const record = {
+    id: makeId("ref"),
+    referrerUserId: referrer.id,
+    referrerCode: referrer.referralCode,
+    referredUserId: user.id,
+    referredName: user.name,
+    referredMobileMasked: maskMobile(user.mobile || user.email),
+    status: "PENDING",
+    createdAt: Date.now()
+  };
+  db.referrals.unshift(record);
+  saveDb(db);
+  res.json({ ok: true, message: "Referral code applied. Pending admin verification.", user: sanitizeUser(user) });
+});
+app.get("/api/tasks/submissions/mine", requireUser, (req, res) => {
+  res.json({
+    ok: true,
+    submissions: db.taskSubmissions.filter((s) => s.userId === req.userId).slice(0, 30)
+  });
+});
+app.post("/api/tasks/submit", requireUser, (req, res) => {
+  const schema = z.object({
+    taskId: z.string().min(2).max(40),
+    paymentRef: z.string().trim().min(4).max(64),
+    telegramUsername: z.string().trim().regex(/^@?[a-zA-Z0-9_]{4,32}$/, "Enter a valid Telegram username."),
+    proofNote: z.string().trim().max(180).optional().default("")
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: parsed.error.issues[0].message });
+    return;
+  }
+  const task = db.botTasks.find((t) => t.id === parsed.data.taskId && t.active);
+  if (!task) {
+    res.status(404).json({ ok: false, error: "Task not found." });
+    return;
+  }
+  const user = db.users.find((u) => u.id === req.userId);
+  const submission = {
+    id: makeId("tsk"),
+    taskId: task.id,
+    taskTitle: task.title,
+    unlockFeeInr: task.unlockFeeInr,
+    userId: user.id,
+    userName: user.name,
+    paymentRef: parsed.data.paymentRef,
+    telegramUsername: parsed.data.telegramUsername.startsWith("@") ? parsed.data.telegramUsername : `@${parsed.data.telegramUsername}`,
+    proofNote: parsed.data.proofNote,
+    status: "PENDING",
+    createdAt: Date.now()
+  };
+  db.taskSubmissions.unshift(submission);
+  saveDb(db);
+  res.json({ ok: true, submission });
+});
+app.get("/api/wallet/summary", requireUser, (req, res) => {
+  const user = db.users.find((u) => u.id === req.userId);
+  res.json({
+    ok: true,
+    walletBalanceInr: user.walletBalanceInr,
+    gamePointsBalance: user.gamePointsBalance,
+    agentsBalance: user.agentsBalance,
+    transactions: db.walletTransactions.filter((t) => t.userId === user.id).slice(0, 40),
+    depositRequests: db.depositRequests.filter((d) => d.userId === user.id).slice(0, 20)
+  });
+});
+app.post("/api/wallet/deposit", requireUser, (req, res) => {
+  const schema = z.object({
+    amountInr: z.number().int().min(30).max(5e4),
+    servicePurpose: z.string().trim().min(3).max(80),
+    utrReference: z.string().trim().min(6).max(64)
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: parsed.error.issues[0].message });
+    return;
+  }
+  const user = db.users.find((u) => u.id === req.userId);
+  const reqRecord = {
+    id: makeId("dep"),
+    userId: user.id,
+    userName: user.name,
+    userMobile: user.mobile || user.email,
+    amountInr: parsed.data.amountInr,
+    servicePurpose: parsed.data.servicePurpose,
+    utrReference: parsed.data.utrReference,
+    status: "PENDING",
+    createdAt: Date.now()
+  };
+  db.depositRequests.unshift(reqRecord);
+  db.walletTransactions.unshift({
+    id: makeId("tx"),
+    userId: user.id,
+    type: "DEPOSIT",
+    currency: "INR",
+    amount: parsed.data.amountInr,
+    description: `Deposit request \xB7 ${parsed.data.servicePurpose}`,
+    reference: parsed.data.utrReference,
+    status: "PENDING",
+    createdAt: Date.now()
+  });
+  saveDb(db);
+  res.json({ ok: true, depositRequest: reqRecord });
+});
+app.get("/api/game/red-green/history", requireUser, (req, res) => {
+  res.json({
+    ok: true,
+    history: db.redGreenHistory.filter((r) => r.userId === req.userId).slice(0, 25),
+    recentGlobal: db.redGreenHistory.slice(0, 18).map((r) => ({
+      id: r.id,
+      result: r.result,
+      blockIndex: r.blockIndex,
+      timestamp: r.timestamp,
+      engine: r.engine
+    }))
+  });
+});
+app.post("/api/game/red-green/play", requireUser, async (req, res) => {
+  const schema = z.object({
+    prediction: z.enum(["RED", "GREEN"]),
+    stake: z.number().int().min(10).max(5e3)
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: "Stake must be 10\u20135000 virtual points and prediction RED or GREEN." });
+    return;
+  }
+  const user = db.users.find((u) => u.id === req.userId);
+  if (user.gamePointsBalance < parsed.data.stake) {
+    res.status(400).json({ ok: false, error: "Insufficient virtual game points." });
+    return;
+  }
+  const engineResult = await runPythonRedGreen(parsed.data.prediction, parsed.data.stake);
+  user.gamePointsBalance = Math.max(0, user.gamePointsBalance + engineResult.netDelta);
+  const roundRecord = {
+    id: makeId("rg"),
+    userId: user.id,
+    userName: user.name,
+    ...engineResult
+  };
+  db.redGreenHistory.unshift(roundRecord);
+  if (db.redGreenHistory.length > 200) {
+    db.redGreenHistory = db.redGreenHistory.slice(0, 200);
+  }
+  db.walletTransactions.unshift({
+    id: makeId("tx"),
+    userId: user.id,
+    type: "POINTS_GAME",
+    currency: "POINTS",
+    amount: engineResult.netDelta,
+    description: `Red/Green (${engineResult.prediction} \u2192 ${engineResult.result})`,
+    reference: engineResult.nonce,
+    status: "APPROVED",
+    createdAt: engineResult.timestamp
+  });
+  saveDb(db);
+  res.json({
+    ok: true,
+    round: roundRecord,
+    gamePointsBalance: user.gamePointsBalance
+  });
+});
+app.post("/api/game/elemental/record", requireUser, (req, res) => {
+  const schema = z.object({
+    outcome: z.enum(["WIN", "LOSS", "DRAW"]),
+    turns: z.number().int().min(1).max(60),
+    playerHpLeft: z.number().int().min(0).max(100),
+    rivalHpLeft: z.number().int().min(0).max(100)
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: "Invalid match summary." });
+    return;
+  }
+  const user = db.users.find((u) => u.id === req.userId);
+  const lastMatch = db.elementalHistory.find((m) => m.userId === user.id);
+  const now = Date.now();
+  const withinCooldown = lastMatch && now - lastMatch.timestamp < 5e3;
+  const pointsAwarded = withinCooldown ? 0 : parsed.data.outcome === "WIN" ? 25 : parsed.data.outcome === "DRAW" ? 10 : 5;
+  user.gamePointsBalance += pointsAwarded;
+  const record = {
+    id: makeId("el"),
+    userId: user.id,
+    outcome: parsed.data.outcome,
+    turns: parsed.data.turns,
+    playerHpLeft: parsed.data.playerHpLeft,
+    rivalHpLeft: parsed.data.rivalHpLeft,
+    pointsAwarded,
+    timestamp: now
+  };
+  db.elementalHistory.unshift(record);
+  if (db.elementalHistory.length > 200) {
+    db.elementalHistory = db.elementalHistory.slice(0, 200);
+  }
+  if (pointsAwarded > 0) {
+    db.walletTransactions.unshift({
+      id: makeId("tx"),
+      userId: user.id,
+      type: "POINTS_GAME",
+      currency: "POINTS",
+      amount: pointsAwarded,
+      description: `Elemental Clash (${parsed.data.outcome})`,
+      reference: record.id,
+      status: "APPROVED",
+      createdAt: now
+    });
+  }
+  saveDb(db);
+  res.json({ ok: true, record, gamePointsBalance: user.gamePointsBalance });
+});
+app.post("/api/gmail-requests", requireUser, (req, res) => {
+  const schema = z.object({
+    serviceType: z.enum(["EMAIL_SETUP", "INBOX_ORGANIZATION", "SIGNATURE_TEMPLATE"]),
+    contactEmail: z.string().trim().email("Enter a valid email address."),
+    notes: z.string().trim().max(240).optional().default("")
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: parsed.error.issues[0].message });
+    return;
+  }
+  const user = db.users.find((u) => u.id === req.userId);
+  const record = {
+    id: makeId("gml"),
+    userId: user.id,
+    userName: user.name,
+    serviceType: parsed.data.serviceType,
+    contactEmail: parsed.data.contactEmail,
+    notes: parsed.data.notes,
+    status: "PENDING",
+    createdAt: Date.now()
+  };
+  db.gmailRequests.unshift(record);
+  saveDb(db);
+  res.json({ ok: true, request: record });
+});
+app.get("/api/admin/status", (_req, res) => {
+  const envConfigured = Boolean(process.env.ADMIN_PASSWORD?.trim());
+  const needsSetup = !envConfigured && !db.adminPasswordHash;
+  res.json({ ok: true, needsSetup, envConfigured });
+});
+app.post("/api/admin/claim", (req, res) => {
+  if (process.env.ADMIN_PASSWORD?.trim() || db.adminPasswordHash) {
+    res.status(403).json({ ok: false, error: "Admin password is already configured." });
+    return;
+  }
+  const schema = z.object({
+    password: z.string().min(8, "Admin password must be at least 8 characters.").max(100)
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: parsed.error.issues[0].message });
+    return;
+  }
+  db.adminPasswordHash = hashPassword(parsed.data.password);
+  saveDb(db);
+  const token = signToken({ sub: "admin", role: "admin", exp: Date.now() + 12 * 60 * 60 * 1e3 });
+  res.json({ ok: true, token });
+});
+app.post("/api/admin/login", (req, res) => {
+  const schema = z.object({
+    password: z.string().min(1).max(100)
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: "Enter the admin password." });
+    return;
+  }
+  const envPass = process.env.ADMIN_PASSWORD?.trim();
+  let valid = false;
+  if (envPass) {
+    const a = Buffer.from(parsed.data.password, "utf-8");
+    const b = Buffer.from(envPass, "utf-8");
+    valid = a.length === b.length && crypto.timingSafeEqual(a, b);
+  } else if (db.adminPasswordHash) {
+    valid = verifyPassword(parsed.data.password, db.adminPasswordHash);
+  } else {
+    res.status(400).json({ ok: false, error: "Admin password has not been claimed yet." });
+    return;
+  }
+  if (!valid) {
+    res.status(401).json({ ok: false, error: "Invalid admin password." });
+    return;
+  }
+  const token = signToken({ sub: "admin", role: "admin", exp: Date.now() + 12 * 60 * 60 * 1e3 });
+  res.json({ ok: true, token });
+});
+app.get("/api/admin/dashboard", requireAdmin, (_req, res) => {
+  res.json({
+    ok: true,
+    data: {
+      agentOffers: db.agentOffers,
+      agentRequests: db.agentRequests.slice(0, 60),
+      referrals: db.referrals.slice(0, 60),
+      botTasks: db.botTasks,
+      taskSubmissions: db.taskSubmissions.slice(0, 60),
+      depositRequests: db.depositRequests.slice(0, 60),
+      gmailRequests: db.gmailRequests.slice(0, 60),
+      stats: {
+        usersCount: db.users.length,
+        pendingAgentRequests: db.agentRequests.filter((r) => r.status === "PENDING").length,
+        pendingReferrals: db.referrals.filter((r) => r.status === "PENDING").length,
+        pendingDeposits: db.depositRequests.filter((r) => r.status === "PENDING").length,
+        pendingTasks: db.taskSubmissions.filter((r) => r.status === "PENDING").length,
+        pendingGmail: db.gmailRequests.filter((r) => r.status === "PENDING").length
+      }
+    }
+  });
+});
+app.post("/api/admin/agent-requests/:id/resolve", requireAdmin, (req, res) => {
+  const schema = z.object({ action: z.enum(["APPROVED", "REJECTED"]), note: z.string().max(160).optional() });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: "Invalid action." });
+    return;
+  }
+  const item = db.agentRequests.find((r) => r.id === req.params.id);
+  if (!item || item.status !== "PENDING") {
+    res.status(404).json({ ok: false, error: "Pending request not found." });
+    return;
+  }
+  item.status = parsed.data.action;
+  item.resolvedAt = Date.now();
+  item.adminNote = parsed.data.note || "";
+  const user = db.users.find((u) => u.id === item.userId);
+  if (user) {
+    if (parsed.data.action === "APPROVED") {
+      user.agentsBalance += item.agentsCount;
+    } else if (item.paymentMethod === "WALLET") {
+      user.walletBalanceInr += item.priceInr;
+      db.walletTransactions.unshift({
+        id: makeId("tx"),
+        userId: user.id,
+        type: "AGENT_REFUND",
+        currency: "INR",
+        amount: item.priceInr,
+        description: `Refund: ${item.offerTitle}`,
+        reference: item.id,
+        status: "APPROVED",
+        createdAt: Date.now()
+      });
+    }
+  }
+  saveDb(db);
+  res.json({ ok: true, item });
+});
+app.post("/api/admin/deposits/:id/resolve", requireAdmin, (req, res) => {
+  const schema = z.object({ action: z.enum(["APPROVED", "REJECTED"]) });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: "Invalid action." });
+    return;
+  }
+  const dep = db.depositRequests.find((d) => d.id === req.params.id);
+  if (!dep || dep.status !== "PENDING") {
+    res.status(404).json({ ok: false, error: "Pending deposit not found." });
+    return;
+  }
+  dep.status = parsed.data.action;
+  dep.resolvedAt = Date.now();
+  const user = db.users.find((u) => u.id === dep.userId);
+  const tx = db.walletTransactions.find(
+    (t) => t.userId === dep.userId && t.reference === dep.utrReference && t.type === "DEPOSIT"
+  );
+  if (tx) tx.status = parsed.data.action;
+  if (parsed.data.action === "APPROVED" && user) {
+    user.walletBalanceInr += dep.amountInr;
+  }
+  saveDb(db);
+  res.json({ ok: true, deposit: dep });
+});
+app.post("/api/admin/referrals/:id/resolve", requireAdmin, (req, res) => {
+  const schema = z.object({ action: z.enum(["APPROVED", "REJECTED"]) });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: "Invalid action." });
+    return;
+  }
+  const ref = db.referrals.find((r) => r.id === req.params.id);
+  if (!ref || ref.status !== "PENDING") {
+    res.status(404).json({ ok: false, error: "Pending referral not found." });
+    return;
+  }
+  ref.status = parsed.data.action;
+  ref.resolvedAt = Date.now();
+  if (parsed.data.action === "APPROVED") {
+    const referrer = db.users.find((u) => u.id === ref.referrerUserId);
+    if (referrer) {
+      referrer.verifiedReferralsCount += 1;
+      const eligibleBatches = Math.floor(referrer.verifiedReferralsCount / 10);
+      if (eligibleBatches > referrer.referralRewardBatchesClaimed) {
+        const newlyEarned = eligibleBatches - referrer.referralRewardBatchesClaimed;
+        referrer.referralRewardBatchesClaimed = eligibleBatches;
+        referrer.agentsBalance += newlyEarned * 5;
+      }
+    }
+  }
+  saveDb(db);
+  res.json({ ok: true, referral: ref });
+});
+app.post("/api/admin/tasks", requireAdmin, (req, res) => {
+  const schema = z.object({
+    title: z.string().trim().min(3).max(60),
+    botHandle: z.string().trim().min(3).max(40),
+    description: z.string().trim().min(8).max(200),
+    rewardLabel: z.string().trim().min(3).max(40),
+    unlockFeeInr: z.number().int().min(0).max(5e3)
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: parsed.error.issues[0].message });
+    return;
+  }
+  const task = {
+    id: makeId("task"),
+    title: parsed.data.title,
+    botHandle: parsed.data.botHandle.startsWith("@") ? parsed.data.botHandle : `@${parsed.data.botHandle}`,
+    description: parsed.data.description,
+    rewardLabel: parsed.data.rewardLabel,
+    unlockFeeInr: parsed.data.unlockFeeInr,
+    active: true
+  };
+  db.botTasks.unshift(task);
+  saveDb(db);
+  res.json({ ok: true, task });
+});
+app.patch("/api/admin/tasks/:id/toggle", requireAdmin, (req, res) => {
+  const task = db.botTasks.find((t) => t.id === req.params.id);
+  if (!task) {
+    res.status(404).json({ ok: false, error: "Task not found." });
+    return;
+  }
+  task.active = !task.active;
+  saveDb(db);
+  res.json({ ok: true, task });
+});
+app.post("/api/admin/task-submissions/:id/resolve", requireAdmin, (req, res) => {
+  const schema = z.object({ action: z.enum(["APPROVED", "REJECTED"]) });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: "Invalid action." });
+    return;
+  }
+  const sub = db.taskSubmissions.find((s) => s.id === req.params.id);
+  if (!sub || sub.status !== "PENDING") {
+    res.status(404).json({ ok: false, error: "Pending submission not found." });
+    return;
+  }
+  sub.status = parsed.data.action;
+  sub.resolvedAt = Date.now();
+  saveDb(db);
+  res.json({ ok: true, submission: sub });
+});
+app.post("/api/admin/gmail-requests/:id/resolve", requireAdmin, (req, res) => {
+  const schema = z.object({ action: z.enum(["APPROVED", "REJECTED"]) });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: "Invalid action." });
+    return;
+  }
+  const item = db.gmailRequests.find((g) => g.id === req.params.id);
+  if (!item || item.status !== "PENDING") {
+    res.status(404).json({ ok: false, error: "Pending request not found." });
+    return;
+  }
+  item.status = parsed.data.action;
+  item.resolvedAt = Date.now();
+  saveDb(db);
+  res.json({ ok: true, item });
+});
+var SKIP_DIRS = /* @__PURE__ */ new Set(["node_modules", "dist", "dist-server", ".git", "data", "__pycache__"]);
+var SKIP_FILES = /* @__PURE__ */ new Set([".env", "om_developed_db.json"]);
+function addFolderToZip(zip, dirPath, zipBase) {
+  const entries = fs.readdirSync(dirPath, { withFileTypes: true });
+  for (const entry of entries) {
+    if (SKIP_DIRS.has(entry.name) || SKIP_FILES.has(entry.name)) continue;
+    const fullPath = path.join(dirPath, entry.name);
+    const relPath = zipBase ? `${zipBase}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      addFolderToZip(zip, fullPath, relPath);
+    } else if (entry.isFile()) {
+      zip.file(relPath, fs.readFileSync(fullPath));
+    }
+  }
+}
+app.get("/api/project/download-zip", async (_req, res) => {
+  try {
+    const zip = new JSZip();
+    addFolderToZip(zip, ROOT_DIR, "om-developed");
+    const buffer = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
+    res.setHeader("Content-Type", "application/zip");
+    res.setHeader("Content-Disposition", 'attachment; filename="om-developed-project.zip"');
+    res.setHeader("Content-Length", String(buffer.length));
+    res.end(buffer);
+  } catch {
+    res.status(500).json({ ok: false, error: "Failed to generate project ZIP." });
+  }
+});
+async function startServer() {
+  const port = Number(process.env.PORT || 3e3);
+  const isProd = process.env.NODE_ENV === "production";
+  if (!isProd) {
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: "spa"
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distDir = path.join(ROOT_DIR, "dist");
+    app.use(express.static(distDir));
+    app.get("*", (_req, res) => {
+      res.sendFile(path.join(distDir, "index.html"));
+    });
+  }
+  app.listen(port, "0.0.0.0", () => {
+    console.log(`OM DEVELOPED server running on http://localhost:${port}`);
+  });
+}
+startServer().catch((err) => {
+  console.error("Failed to start server:", err);
+  process.exit(1);
+});

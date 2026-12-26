@@ -1,0 +1,88 @@
+// In-memory token storage only (no auth tokens in localStorage)
+let userToken: string | null = null;
+let adminToken: string | null = null;
+
+const DEVICE_ID_KEY = 'om_dev_install_id';
+
+export function getDeviceId(): string {
+  try {
+    let existing = window.localStorage.getItem(DEVICE_ID_KEY);
+    if (!existing || existing.length < 12) {
+      const arr = new Uint8Array(12);
+      window.crypto.getRandomValues(arr);
+      existing = 'dev_' + Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
+      window.localStorage.setItem(DEVICE_ID_KEY, existing);
+    }
+    return existing;
+  } catch {
+    return 'dev_session_fallback_0001';
+  }
+}
+
+export function setUserToken(token: string | null): void {
+  userToken = token;
+}
+
+export function getUserToken(): string | null {
+  return userToken;
+}
+
+export function setAdminToken(token: string | null): void {
+  adminToken = token;
+}
+
+export function getAdminToken(): string | null {
+  return adminToken;
+}
+
+export interface ApiResult<T> {
+  ok: boolean;
+  error?: string;
+  data: T;
+}
+
+export async function apiRequest<T = Record<string, unknown>>(
+  path: string,
+  options: {
+    method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+    body?: unknown;
+    auth?: 'user' | 'admin' | 'none';
+  } = {}
+): Promise<ApiResult<T>> {
+  const { method = 'GET', body, auth = 'none' } = options;
+  const headers: Record<string, string> = {
+    'X-Device-Id': getDeviceId(),
+  };
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+  }
+  if (auth === 'user' && userToken) {
+    headers.Authorization = `Bearer ${userToken}`;
+  }
+  if (auth === 'admin' && adminToken) {
+    headers.Authorization = `Bearer ${adminToken}`;
+  }
+
+  try {
+    const res = await fetch(path, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    const json = (await res.json()) as { ok?: boolean; error?: string } & T;
+    if (!res.ok || json.ok === false) {
+      return {
+        ok: false,
+        error: json.error || `Request failed (${res.status})`,
+        data: json as T,
+      };
+    }
+    return { ok: true, data: json as T };
+  } catch {
+    return {
+      ok: false,
+      error: 'Network error. Please check your connection.',
+      data: {} as T,
+    };
+  }
+}

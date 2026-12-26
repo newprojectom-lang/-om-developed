@@ -1,0 +1,298 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  Clock,
+  Download,
+  Gamepad2,
+  LogIn,
+  LogOut,
+  Mail,
+  MoreVertical,
+  Smartphone,
+  User,
+  Wallet,
+} from 'lucide-react';
+import { HomeScreen } from './components/HomeScreen';
+import { AgentsScreen } from './components/AgentsScreen';
+import { ReferScreen } from './components/ReferScreen';
+import { BotTasksScreen } from './components/BotTasksScreen';
+import { PlayAndEarnScreen } from './components/PlayAndEarnScreen';
+import { WalletScreen } from './components/WalletScreen';
+import { HistoryScreen, ProfileScreen } from './components/ProfileHistoryScreens';
+import { GmailProductivityScreen } from './components/GmailProductivityScreen';
+import { AuthScreen } from './components/AuthScreen';
+import { AdminPanel } from './components/AdminPanel';
+import { setUserToken } from './lib/api';
+import { usePWAInstall } from './hooks/usePWAInstall';
+import type { RouteView, UserProfile } from './types';
+
+function readInitialView(): RouteView {
+  if (typeof window === 'undefined') return 'home';
+  const p = window.location.pathname.toLowerCase();
+  const h = window.location.hash.toLowerCase();
+  if (p === '/admin' || h === '#/admin') return 'admin';
+  return 'home';
+}
+
+export default function App() {
+  const [view, setView] = useState<RouteView>(readInitialView);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const { isInstallable, isInstalled, install } = usePWAInstall();
+
+  useEffect(() => {
+    const onPop = () => setView(readInitialView());
+    window.addEventListener('popstate', onPop);
+    window.addEventListener('hashchange', onPop);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      window.removeEventListener('hashchange', onPop);
+    };
+  }, []);
+
+  useEffect(() => {
+    const onClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    if (menuOpen) document.addEventListener('mousedown', onClickOutside);
+    return () => document.removeEventListener('mousedown', onClickOutside);
+  }, [menuOpen]);
+
+  const navigate = (next: RouteView) => {
+    setMenuOpen(false);
+    setView(next);
+    if (next === 'home' && (window.location.pathname === '/admin' || window.location.hash === '#/admin')) {
+      window.history.replaceState({}, '', '/');
+    }
+  };
+
+  const handleLogout = () => {
+    setUserToken(null);
+    setUser(null);
+    setMenuOpen(false);
+    setView('home');
+  };
+
+  const handlePointsUpdated = (newPoints: number) => {
+    setUser((prev) => (prev ? { ...prev, gamePointsBalance: newPoints } : prev));
+  };
+
+  const handleDownloadZip = () => {
+    setMenuOpen(false);
+    const link = document.createElement('a');
+    link.href = '/api/project/download-zip';
+    link.download = 'om-developed-project.zip';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+
+  return (
+    <div className="min-h-screen bg-[#EDF7FF] text-[#0B1F3A]">
+      {/* Clean single-row top bar: Brand wordmark + three-dot menu (⋮) */}
+      <header className="sticky top-0 z-30 border-b border-[#D6EEFF] bg-white/90 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-4">
+          <button
+            type="button"
+            onClick={() => navigate('home')}
+            className="font-display text-lg font-extrabold tracking-tight text-[#0B1F3A] whitespace-nowrap shrink-0"
+          >
+            OM DEVELOPED
+          </button>
+
+          {/* Three-dot menu (⋮) holding Profile, History, Play and Earn, Wallet, Gmail, Install, Export, Sign In */}
+          {view !== 'admin' && (
+            <div ref={menuRef} className="relative">
+              <button
+                type="button"
+                aria-label="Open menu"
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen((o) => !o)}
+                className="flex h-11 w-11 items-center justify-center rounded-xl text-[#0B1F3A] transition-colors hover:bg-[#E0F2FE] focus-visible:outline-2 focus-visible:outline-[#0EA5E9]"
+              >
+                <MoreVertical className="h-5 w-5" />
+              </button>
+
+              {menuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 top-12 z-50 w-56 overflow-hidden rounded-2xl bg-white py-1.5 shadow-[0_14px_38px_rgba(11,31,58,0.16)] border border-[#E0F2FE]"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => navigate('profile')}
+                    className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-medium text-[#0B1F3A] hover:bg-[#EDF7FF]"
+                  >
+                    <User className="h-4 w-4 text-[#0284C7]" />
+                    Profile
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => navigate('history')}
+                    className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-medium text-[#0B1F3A] hover:bg-[#EDF7FF]"
+                  >
+                    <Clock className="h-4 w-4 text-[#0284C7]" />
+                    History
+                  </button>
+                  <div className="my-1 h-px bg-[#E0F2FE]" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => navigate('play')}
+                    className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-medium text-[#0B1F3A] hover:bg-[#EDF7FF]"
+                  >
+                    <Gamepad2 className="h-4 w-4 text-[#0284C7]" />
+                    Play and Earn
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => navigate('wallet')}
+                    className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-medium text-[#0B1F3A] hover:bg-[#EDF7FF]"
+                  >
+                    <Wallet className="h-4 w-4 text-[#0284C7]" />
+                    Wallet
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => navigate('gmail')}
+                    className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-medium text-[#0B1F3A] hover:bg-[#EDF7FF]"
+                  >
+                    <Mail className="h-4 w-4 text-[#0284C7]" />
+                    Gmail Productivity
+                  </button>
+                  <div className="my-1 h-px bg-[#E0F2FE]" />
+                  {isInstallable && !isInstalled && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={async () => {
+                        setMenuOpen(false);
+                        await install();
+                      }}
+                      className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-medium text-[#0B1F3A] hover:bg-[#EDF7FF]"
+                    >
+                      <Smartphone className="h-4 w-4 text-[#0284C7]" />
+                      Install App
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleDownloadZip}
+                    className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-medium text-[#0B1F3A] hover:bg-[#EDF7FF]"
+                  >
+                    <Download className="h-4 w-4 text-[#0284C7]" />
+                    Download Project ZIP
+                  </button>
+                  <div className="my-1 h-px bg-[#E0F2FE]" />
+                  {user ? (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={handleLogout}
+                      className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-medium text-red-600 hover:bg-red-50"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      Sign Out
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => navigate('auth')}
+                      className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-semibold text-[#0B1F3A] hover:bg-[#EDF7FF]"
+                    >
+                      <LogIn className="h-4 w-4 text-[#0284C7]" />
+                      Sign In
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </header>
+
+      <main className="pb-12">
+        {view === 'home' && <HomeScreen onNavigate={navigate} />}
+        {view === 'agents' && (
+          <AgentsScreen
+            user={user}
+            onRequireAuth={() => navigate('auth')}
+            onUserUpdated={setUser}
+            onBack={() => navigate('home')}
+          />
+        )}
+        {view === 'refer' && (
+          <ReferScreen
+            user={user}
+            onRequireAuth={() => navigate('auth')}
+            onUserUpdated={setUser}
+            onBack={() => navigate('home')}
+          />
+        )}
+        {view === 'tasks' && (
+          <BotTasksScreen
+            user={user}
+            onRequireAuth={() => navigate('auth')}
+            onBack={() => navigate('home')}
+          />
+        )}
+        {view === 'play' && (
+          <PlayAndEarnScreen
+            user={user}
+            onRequireAuth={() => navigate('auth')}
+            onPointsUpdated={handlePointsUpdated}
+            onBack={() => navigate('home')}
+          />
+        )}
+        {view === 'wallet' && (
+          <WalletScreen
+            user={user}
+            onRequireAuth={() => navigate('auth')}
+            onBack={() => navigate('home')}
+          />
+        )}
+        {view === 'profile' && (
+          <ProfileScreen
+            user={user}
+            onRequireAuth={() => navigate('auth')}
+            onUserUpdated={setUser}
+            onLogout={handleLogout}
+            onBack={() => navigate('home')}
+          />
+        )}
+        {view === 'history' && (
+          <HistoryScreen
+            user={user}
+            onRequireAuth={() => navigate('auth')}
+            onBack={() => navigate('home')}
+          />
+        )}
+        {view === 'gmail' && (
+          <GmailProductivityScreen
+            user={user}
+            onRequireAuth={() => navigate('auth')}
+            onBack={() => navigate('home')}
+          />
+        )}
+        {view === 'auth' && (
+          <AuthScreen
+            onSuccess={(loggedInUser) => {
+              setUser(loggedInUser);
+              navigate('home');
+            }}
+            onBack={() => navigate('home')}
+          />
+        )}
+        {view === 'admin' && <AdminPanel onExit={() => navigate('home')} />}
+      </main>
+    </div>
+  );
+}

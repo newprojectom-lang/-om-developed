@@ -1,0 +1,6 @@
+{
+  "name": "OM DEVELOPED",
+  "description": "Clean mobile-first Android-ready app for Agent Buy / Sell, Refer & Earn, Bot Tasks, Wallet, Gmail Productivity, and Play & Earn games.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

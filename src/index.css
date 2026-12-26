@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-sky-canvas: #EDF7FF;
+  --color-sky-soft: #E0F2FE;
+  --color-sky-tint: #BAE6FD;
+  --color-sky-accent: #0EA5E9;
+  --color-sky-deep: #0284C7;
+  --color-navy: #0B1F3A;
+  --color-navy-muted: #47607E;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #EDF7FF;
+    color: #0B1F3A;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Safe compositor-only game & UI animations */
+@keyframes om-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes om-ball-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.45) rotate(-18deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.12) rotate(6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes om-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+@keyframes om-lunge-right {
+  0%, 100% { transform: translateX(0) scale(1); }
+  45% { transform: translateX(28px) scale(1.06); }
+}
+
+@keyframes om-lunge-left {
+  0%, 100% { transform: translateX(0) scale(1); }
+  45% { transform: translateX(-28px) scale(1.06); }
+}
+
+@keyframes om-projectile-right {
+  0% {
+    opacity: 0;
+    transform: translateX(-16px) scale(0.6);
+  }
+  20% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  85% {
+    opacity: 1;
+    transform: translateX(180px) scale(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(220px) scale(1.5);
+  }
+}
+
+@keyframes om-projectile-left {
+  0% {
+    opacity: 0;
+    transform: translateX(16px) scale(0.6);
+  }
+  20% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  85% {
+    opacity: 1;
+    transform: translateX(-180px) scale(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-220px) scale(1.5);
+  }
+}
+
+@keyframes om-float-damage {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.85);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-34px) scale(0.95);
+  }
+}
+
+.animate-fade-up {
+  animation: om-fade-up 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-ball-pop {
+  animation: om-ball-pop 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-shake {
+  animation: om-shake 320ms ease-in-out;
+}
+
+.animate-lunge-right {
+  animation: om-lunge-right 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-lunge-left {
+  animation: om-lunge-left 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-projectile-right {
+  animation: om-projectile-right 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-projectile-left {
+  animation: om-projectile-left 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-float-damage {
+  animation: om-float-damage 760ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-ball-pop,
+  .animate-shake,
+  .animate-lunge-right,
+  .animate-lunge-left,
+  .animate-projectile-right,
+  .animate-projectile-left,
+  .animate-float-damage {
+    animation: none !important;
+  }
+}
