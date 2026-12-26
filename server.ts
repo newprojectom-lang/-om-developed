@@ -471,6 +471,20 @@ async function runPythonRedGreen(prediction: 'RED' | 'GREEN', stake: number) {
 
 const app = express();
 app.disable('x-powered-by');
+
+// CORS configuration for Android app
+app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(204);
+  }
+
+  next();
+});
+
 app.use(express.json({ limit: '64kb' }));
 
 // Basic security headers (compatible with AI Studio iframe embedding)
