@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: '22'
 
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
 
       - name: Install dependencies
         run: npm install --legacy-peer-deps
