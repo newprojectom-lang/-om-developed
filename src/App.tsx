@@ -92,14 +92,15 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#EDF7FF] text-[#0B1F3A]">
       {/* Clean single-row top bar: Brand wordmark + three-dot menu (⋮) */}
-      <header className="sticky top-0 z-30 border-b border-[#D6EEFF] bg-white/90 backdrop-blur-md">
+      <header className="app-header sticky top-0 z-30 border-b border-[#D6EEFF] bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-4">
           <button
             type="button"
             onClick={() => navigate('home')}
-            className="font-display text-lg font-extrabold tracking-tight text-[#0B1F3A] whitespace-nowrap shrink-0"
+            className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-[#0B1F3A] whitespace-nowrap shrink-0"
           >
-            OM DEVELOPED
+            <img src="/src/assets/images/om-developed-logo.png" alt="OM DEVELOPED" className="h-10 w-10 rounded-xl object-contain" />
+            <span>OM DEVELOPED</span>
           </button>
 
           {/* Three-dot menu (⋮) holding Profile, History, Play and Earn, Wallet, Gmail, Install, Export, Sign In */}
