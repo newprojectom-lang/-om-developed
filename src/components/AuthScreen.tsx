@@ -1,4 +1,7 @@
+
 import React, { useEffect, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { GoogleSignIn } from '@capawesome/capacitor-google-sign-in';
 import { ArrowLeft, ShieldCheck, Smartphone } from 'lucide-react';
 import { apiRequest, getDeviceId, setUserToken } from '../lib/api';
 import type { UserProfile } from '../types';
@@ -8,35 +11,77 @@ interface AuthScreenProps {
   onBack: () => void;
 }
 
+let googleInitPromise: Promise<void> | null = null;
+
 export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => {
   const [mobile, setMobile] = useState('');
   const [name, setName] = useState('');
   const [otp, setOtp] = useState('');
   const [step, setStep] = useState<'mobile' | 'otp'>('mobile');
   const [previewOtp, setPreviewOtp] = useState<string | null>(null);
-  const [googleConfigured, setGoogleConfigured] = useState(false);
+  const [googleClientId, setGoogleClientId] = useState('');
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   useEffect(() => {
-    apiRequest<{ googleConfigured: boolean }>('/api/auth/config').then((res) => {
-      if (res.ok) setGoogleConfigured(Boolean(res.data.googleConfigured));
+    let active = true;
+
+    apiRequest<{
+      googleConfigured: boolean;
+      googleClientId?: string;
+    }>('/api/auth/config').then(async (res) => {
+      if (!active || !res.ok) return;
+
+      const clientId = res.data.googleClientId || '';
+
+      if (clientId && Capacitor.isNativePlatform()) {
+        try {
+          googleInitPromise ??= GoogleSignIn.initialize({ clientId });
+          await googleInitPromise;
+
+          if (active) setGoogleClientId(clientId);
+        } catch {
+          googleInitPromise = null;
+          if (active) {
+            setMessage({
+              type: 'err',
+              text: 'Google Sign-In initialization failed. Please try again.',
+            });
+          }
+        }
+      } else if (active && !clientId) {
+        setMessage({
+          type: 'err',
+          text: 'Google Login is not configured on the server.',
+        });
+      }
     });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleRequestOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setMessage(null);
     setLoading(true);
-    const res = await apiRequest<{ message: string; previewOtp?: string }>('/api/auth/otp/request', {
+
+    const res = await apiRequest<{
+      message: string;
+      previewOtp?: string;
+    }>('/api/auth/otp/request', {
       method: 'POST',
       body: { mobile: mobile.trim() },
     });
+
     setLoading(false);
+
     if (!res.ok) {
       setMessage({ type: 'err', text: res.error || 'Could not send OTP.' });
       return;
     }
+
     setPreviewOtp(res.data.previewOtp || null);
     setStep('otp');
     setMessage({ type: 'ok', text: res.data.message });
@@ -46,7 +91,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
     e.preventDefault();
     setMessage(null);
     setLoading(true);
-    const res = await apiRequest<{ token: string; user: UserProfile }>('/api/auth/otp/verify', {
+
+    const res = await apiRequest<{
+      token: string;
+      user: UserProfile;
+    }>('/api/auth/otp/verify', {
       method: 'POST',
       body: {
         mobile: mobile.trim(),
@@ -55,22 +104,75 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
         deviceId: getDeviceId(),
       },
     });
+
     setLoading(false);
+
     if (!res.ok) {
       setMessage({ type: 'err', text: res.error || 'Verification failed.' });
       return;
     }
+
     setUserToken(res.data.token);
     onSuccess(res.data.user);
   };
 
-  const handleGoogleInfo = () => {
-    setMessage({
-      type: 'err',
-      text: googleConfigured
-        ? 'Google Identity Services token required from your configured OAuth domain.'
-        : 'Google Sign-In needs GOOGLE_OAUTH_CLIENT_ID configured on the server. Use Mobile + OTP above to sign in immediately.',
-    });
+  const handleGoogleLogin = async () => {
+    setMessage(null);
+
+    if (!Capacitor.isNativePlatform()) {
+      setMessage({
+        type: 'err',
+        text: 'Google Login is currently configured for the Android app.',
+      });
+      return;
+    }
+
+    if (!googleClientId) {
+      setMessage({
+        type: 'err',
+        text: 'Google Sign-In is not ready. Check server configuration and try again.',
+      });
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const result = await GoogleSignIn.signIn();
+
+      if (!result.idToken) {
+        throw new Error('Google did not return an ID token.');
+      }
+
+      const res = await apiRequest<{
+        token: string;
+        user: UserProfile;
+      }>('/api/auth/google', {
+        method: 'POST',
+        body: {
+          idToken: result.idToken,
+          deviceId: getDeviceId(),
+        },
+      });
+
+      if (!res.ok) {
+        throw new Error(res.error || 'Google login verification failed.');
+      }
+
+      setUserToken(res.data.token);
+      setLoading(false);
+      onSuccess(res.data.user);
+    } catch (error) {
+      setLoading(false);
+
+      const errorText =
+        error instanceof Error ? error.message : 'Google Login failed.';
+
+      setMessage({
+        type: 'err',
+        text: errorText,
+      });
+    }
   };
 
   return (
@@ -92,7 +194,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
             referrerPolicy="no-referrer"
             className="mx-auto h-14 w-14 rounded-2xl object-cover shadow-sm"
           />
-          <h1 className="mt-3 font-display text-2xl font-bold text-[#0B1F3A]">Sign In</h1>
+          <h1 className="mt-3 font-display text-2xl font-bold text-[#0B1F3A]">
+            Sign In
+          </h1>
           <p className="mt-1 text-xs text-[#47607E]">
             One account per device protection enabled.
           </p>
@@ -105,7 +209,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
                 Mobile Number
               </label>
               <div className="flex items-center rounded-xl border border-[#BAE6FD] bg-[#F8FCFF] px-3">
-                <span className="text-sm font-semibold text-[#47607E] pr-2">+91</span>
+                <span className="pr-2 text-sm font-semibold text-[#47607E]">
+                  +91
+                </span>
                 <input
                   type="tel"
                   maxLength={10}
@@ -116,6 +222,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
                 />
               </div>
             </div>
+
             <div>
               <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
                 Your Name (New Accounts)
@@ -132,7 +239,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
             {message && (
               <div
                 className={`rounded-xl px-3.5 py-2.5 text-xs font-medium ${
-                  message.type === 'ok' ? 'bg-[#E0F2FE] text-[#0B1F3A]' : 'bg-red-50 text-red-700'
+                  message.type === 'ok'
+                    ? 'bg-[#E0F2FE] text-[#0B1F3A]'
+                    : 'bg-red-50 text-red-700'
                 }`}
               >
                 {message.text}
@@ -153,13 +262,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
             {previewOtp && (
               <div className="rounded-xl bg-[#E0F2FE] px-4 py-3 text-center">
                 <div className="text-[11px] font-medium text-[#47607E]">
-                  Preview OTP (SMS gateway not configured)
+                  Preview OTP
                 </div>
                 <div className="mt-0.5 font-mono text-2xl font-bold tracking-widest text-[#0B1F3A]">
                   {previewOtp}
                 </div>
               </div>
             )}
+
             <div>
               <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
                 Enter 6-Digit OTP
@@ -178,7 +288,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
             {message && (
               <div
                 className={`rounded-xl px-3.5 py-2.5 text-xs font-medium ${
-                  message.type === 'ok' ? 'bg-[#E0F2FE] text-[#0B1F3A]' : 'bg-red-50 text-red-700'
+                  message.type === 'ok'
+                    ? 'bg-[#E0F2FE] text-[#0B1F3A]'
+                    : 'bg-red-50 text-red-700'
                 }`}
               >
                 {message.text}
@@ -192,6 +304,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
             >
               {loading ? 'Verifying…' : 'Verify & Continue'}
             </button>
+
             <button
               type="button"
               onClick={() => {
@@ -214,11 +327,18 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
 
         <button
           type="button"
-          onClick={handleGoogleInfo}
-          className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl border border-[#BAE6FD] bg-white text-sm font-semibold text-[#0B1F3A] hover:bg-[#F7FCFF]"
+          onClick={handleGoogleLogin}
+          disabled={loading}
+          className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl border border-[#BAE6FD] bg-white text-sm font-semibold text-[#0B1F3A] hover:bg-[#F7FCFF] disabled:opacity-60"
         >
-          Continue with Google
+          {loading ? 'Please wait…' : 'Continue with Google'}
         </button>
+
+        {message && step === 'mobile' && (
+          <div className="mt-3 rounded-xl px-3.5 py-2.5 text-xs font-medium bg-red-50 text-red-700">
+            {message.text}
+          </div>
+        )}
 
         <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-[#47607E]">
           <ShieldCheck className="h-3.5 w-3.5 text-[#0284C7]" />
