@@ -12,6 +12,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { HomeScreen } from './components/HomeScreen';
+import { DailyCheckInScreen } from './components/DailyCheckInScreen';
 import { AgentsScreen } from './components/AgentsScreen';
 import { ReferScreen } from './components/ReferScreen';
 import { BotTasksScreen } from './components/BotTasksScreen';
@@ -259,6 +260,9 @@ export default function App() {
             onPointsUpdated={handlePointsUpdated}
             onBack={() => navigate('home')}
           />
+        )}
+        {view === 'dailyBonus' && (
+          <DailyCheckInScreen onBack={() => navigate('home')} />
         )}
         {view === 'wallet' && (
           <WalletScreen

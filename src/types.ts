@@ -4,6 +4,7 @@ export type RouteView =
   | 'refer'
   | 'tasks'
   | 'play'
+  | 'dailyBonus'
   | 'wallet'
   | 'profile'
   | 'history'

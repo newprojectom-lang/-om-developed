@@ -11,7 +11,7 @@ interface HomeScreenProps {
 
 const quickActions = [
   { title: 'Play Games', subtitle: 'Play and earn points', Icon: Gamepad2, color: 'from-violet-500 to-indigo-600', route: 'play' as RouteView },
-  { title: 'Daily Bonus', subtitle: 'Explore rewards', Icon: Gift, color: 'from-orange-400 to-pink-500', route: 'play' as RouteView },
+  { title: 'Daily Bonus', subtitle: '28-day check-in calendar', Icon: Gift, color: 'from-orange-400 to-pink-500', route: 'dailyBonus' as RouteView },
   { title: 'Bonus Missions', subtitle: 'Complete tasks', Icon: Zap, color: 'from-cyan-500 to-blue-600', route: 'tasks' as RouteView },
 ];
 
