@@ -828,6 +828,14 @@ app.post("/api/wallet/deposit", requireUser, (req, res) => {
     res.status(400).json({ ok: false, error: parsed.error.issues[0].message });
     return;
   }
+  const normalizedUtr = parsed.data.utrReference.replace(/\s+/g, "").toUpperCase();
+  const duplicateUtr = db.depositRequests.some(
+    (d) => d.utrReference.replace(/\s+/g, "").toUpperCase() === normalizedUtr
+  );
+  if (duplicateUtr) {
+    res.status(409).json({ ok: false, error: "This UTR has already been submitted. Each payment reference can be used only once." });
+    return;
+  }
   const user = db.users.find((u) => u.id === req.userId);
   const reqRecord = {
     id: makeId("dep"),
@@ -1108,6 +1116,16 @@ app.post("/api/admin/deposits/:id/resolve", requireAdmin, (req, res) => {
   if (!dep || dep.status !== "PENDING") {
     res.status(404).json({ ok: false, error: "Pending deposit not found." });
     return;
+  }
+  if (parsed.data.action === "APPROVED") {
+    const normalizedUtr = dep.utrReference.replace(/\s+/g, "").toUpperCase();
+    const duplicateUtr = db.depositRequests.some(
+      (other) => other.id !== dep.id && other.utrReference.replace(/\s+/g, "").toUpperCase() === normalizedUtr
+    );
+    if (duplicateUtr) {
+      res.status(409).json({ ok: false, error: "Duplicate UTR detected. This deposit cannot be approved." });
+      return;
+    }
   }
   dep.status = parsed.data.action;
   dep.resolvedAt = Date.now();

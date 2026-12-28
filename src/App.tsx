@@ -16,7 +16,7 @@ import { DailyCheckInScreen } from './components/DailyCheckInScreen';
 import { AgentsScreen } from './components/AgentsScreen';
 import { ReferScreen } from './components/ReferScreen';
 import { BotTasksScreen } from './components/BotTasksScreen';
-import { PlayAndEarnScreen } from './components/PlayAndEarnScreen';
+import { WatchAndEarnScreen } from './components/WatchAndEarnScreen';
 import { WalletScreen } from './components/WalletScreen';
 import { HistoryScreen, ProfileScreen } from './components/ProfileHistoryScreens';
 import { GmailProductivityScreen } from './components/GmailProductivityScreen';
@@ -83,10 +83,6 @@ useEffect(() => {
     setView('home');
   };
 
-  const handlePointsUpdated = (newPoints: number) => {
-    setUser((prev) => (prev ? { ...prev, gamePointsBalance: newPoints } : prev));
-  };
-
   const handleDownloadZip = () => {
     setMenuOpen(false);
     const link = document.createElement('a');
@@ -121,7 +117,7 @@ useEffect(() => {
             <span>OM DEVELOPED</span>
           </button>
 
-          {/* Three-dot menu (⋮) holding Profile, History, Play and Earn, Wallet, Gmail, Install, Export, Sign In */}
+          {/* Three-dot menu (⋮) holding Profile, History, Watch & Earn, Wallet, Gmail, Install, Export, Sign In */}
           {view !== 'admin' && (
             <div ref={menuRef} className="absolute right-4 top-1/2 -translate-y-1/2">
               <button
@@ -254,13 +250,8 @@ useEffect(() => {
             onBack={() => navigate('home')}
           />
         )}
-        {view === 'play' && (
-          <PlayAndEarnScreen
-            user={user}
-            onRequireAuth={() => navigate('auth')}
-            onPointsUpdated={handlePointsUpdated}
-            onBack={() => navigate('home')}
-          />
+        {view === 'watchEarn' && (
+          <WatchAndEarnScreen onBack={() => navigate('home')} />
         )}
         {view === 'ongoing' && <OngoingScreen onBack={() => navigate('home')} />}
         {view === 'dailyBonus' && (

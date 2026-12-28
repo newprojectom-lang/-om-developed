@@ -148,6 +148,32 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ user, onRequireAuth,
             <h2 className="font-display text-base font-bold text-[#0B1F3A]">
               Request Service Deposit
             </h2>
+            <div className="rounded-2xl border border-sky-200 bg-sky-50 p-4 space-y-2">
+              <p className="text-sm font-bold text-[#0B1F3A]">Pay using UPI</p>
+              <div className="flex flex-col items-center gap-2 rounded-xl bg-white p-3">
+                <img
+                  src="/laxmi-devi-upi-qr.jpg"
+                  alt="Laxmi Devi UPI Payment QR Code"
+                  className="h-auto max-h-64 w-full max-w-64 rounded-lg object-contain"
+                />
+                <p className="text-xs font-semibold text-slate-600">
+                  Scan this QR using your UPI app
+                </p>
+              </div>
+              <p className="text-xs text-slate-600">Receiver name: Laxmi Devi</p>
+              <p className="select-all break-all text-sm font-bold text-[#0B1F3A]">8979466257@mbk</p>
+              <a
+                href={`upi://pay?pa=8979466257%40mbk&pn=Laxmi%20Devi&am=${encodeURIComponent(amountInr)}&cu=INR&tn=OM%20DEVELOPED%20Service%20Deposit`}
+                className="flex min-h-11 items-center justify-center rounded-xl bg-[#0DB889] px-4 text-sm font-bold text-white"
+              >
+                Open UPI App to Pay ₹{amountInr || '0'}
+              </a>
+              <p className="text-xs leading-5 text-slate-600">
+                Payment ke waqt UPI app mein receiver name zaroor check karein.
+                Payment ke baad UTR yahan submit karein. Balance admin verification
+                ke baad hi credit hoga.
+              </p>
+            </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">

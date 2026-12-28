@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   Bot, ChevronRight, Gift, Users, Wallet,
-  Gamepad2, Sparkles, CircleHelp, Star, Zap
+  Sparkles, CircleHelp, Star, Zap
 } from 'lucide-react';
 import type { RouteView } from '../types';
 
@@ -24,9 +24,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => (
       <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-white/10" />
       <div className="relative z-10 flex items-center justify-between gap-3">
         <div className="max-w-[65%]">
-<h1 className="mt-4 text-3xl font-black leading-tight">Play and Earn</h1>
+<h1 className="mt-4 text-3xl font-black leading-tight">Watch & Earn</h1>
           <p className="mt-2 text-sm leading-6 text-blue-100">Explore activities, complete tasks and enjoy your app experience.</p>
-          <button onClick={() => onNavigate('play')} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-[#164B91] shadow-lg active:scale-95">
+          <button onClick={() => onNavigate('watchEarn')} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-[#164B91] shadow-lg active:scale-95">
             Start Now <ChevronRight className="h-4 w-4" />
           </button>
         </div>
