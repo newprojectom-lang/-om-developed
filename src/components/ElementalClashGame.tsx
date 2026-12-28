@@ -86,6 +86,7 @@ export const ElementalClashGame: React.FC<ElementalClashGameProps> = ({
   onBack,
 }) => {
   const [phase, setPhase] = useState<'TITLE' | 'PLAYING' | 'GAME_OVER'>('TITLE');
+  const [demoBalance, setDemoBalance] = useState(500);
   const [playerHp, setPlayerHp] = useState(100);
   const [rivalHp, setRivalHp] = useState(100);
   const [charge, setCharge] = useState(0);
@@ -125,7 +126,12 @@ export const ElementalClashGame: React.FC<ElementalClashGameProps> = ({
     pHp: number,
     rHp: number
   ) => {
-    if (!user) return;
+    if (!user) {
+      const demoAward = result === 'WIN' ? 50 : result === 'DRAW' ? 10 : 0;
+      setDemoBalance((balance) => balance + demoAward);
+      setAwardedPts(demoAward);
+      return;
+    }
     const res = await apiRequest<{
       record: { pointsAwarded: number };
       gamePointsBalance: number;
@@ -222,7 +228,8 @@ export const ElementalClashGame: React.FC<ElementalClashGameProps> = ({
           <ArrowLeft className="h-4 w-4" />
           Games
         </button>
-        <div className="text-xs font-semibold text-[#47607E] tabular-nums">
+        <div className="text-right text-xs font-semibold text-[#47607E] tabular-nums">
+          {!user && <div className="font-black text-amber-600">GUEST DEMO · {demoBalance} PTS</div>}
           {phase === 'PLAYING' ? `Turn ${turn}` : 'Elemental Clash'}
         </div>
       </div>

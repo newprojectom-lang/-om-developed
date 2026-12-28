@@ -42,13 +42,7 @@ export default function App() {
   const menuRef = useRef<HTMLDivElement>(null);
   const { isInstallable, isInstalled, install } = usePWAInstall();
 
-  useEffect(() => {
-    setWelcomeOpen(true);
-    const timer = window.setTimeout(() => setWelcomeOpen(false), 3000);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
+useEffect(() => {
     const onPop = () => setView(readInitialView());
     window.addEventListener('popstate', onPop);
     window.addEventListener('hashchange', onPop);
@@ -101,11 +95,11 @@ export default function App() {
     <div className="min-h-screen bg-[#EDF7FF] text-[#0B1F3A]">
       {/* Clean single-row top bar: Brand wordmark + three-dot menu (⋮) */}
       <header className="app-header sticky top-0 z-30 border-b border-[#D6EEFF] bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-4">
+        <div className="relative mx-auto flex h-14 max-w-4xl items-center justify-center px-4">
           <button
             type="button"
             onClick={() => navigate('home')}
-            className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-[#0B1F3A] whitespace-nowrap shrink-0"
+            className="flex items-center justify-center gap-2 font-display text-lg font-extrabold tracking-tight text-[#0B1F3A] whitespace-nowrap"
           >
             <img src="/om-developed-logo.png" alt="OM DEVELOPED" className="h-10 w-10 rounded-xl object-contain" />
             <span>OM DEVELOPED</span>
@@ -113,7 +107,7 @@ export default function App() {
 
           {/* Three-dot menu (⋮) holding Profile, History, Play and Earn, Wallet, Gmail, Install, Export, Sign In */}
           {view !== 'admin' && (
-            <div ref={menuRef} className="relative">
+            <div ref={menuRef} className="absolute right-4 top-1/2 -translate-y-1/2">
               <button
                 type="button"
                 aria-label="Open menu"
@@ -318,18 +312,6 @@ export default function App() {
         </nav>
       )}
 
-      {welcomeOpen && view === 'home' && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#071A35]/55 px-5 backdrop-blur-sm" onClick={() => setWelcomeOpen(false)}>
-          <div role="dialog" aria-modal="true" aria-label="Welcome to OM DEVELOPED" className="relative w-full max-w-sm overflow-hidden rounded-[30px] bg-white p-7 text-center shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <button aria-label="Close welcome" onClick={() => setWelcomeOpen(false)} className="absolute right-4 top-4 rounded-full bg-slate-100 px-3 py-1 text-slate-500">×</button>
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-amber-300 to-orange-500 text-4xl shadow-lg">🎁</div>
-            <h2 className="mt-5 text-2xl font-black text-[#102D59]">Welcome Back!</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-500">Glad to see you again! Explore the app, play games and enjoy your experience with OM DEVELOPED.</p>
-            <button onClick={() => setWelcomeOpen(false)} className="mt-6 w-full rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 py-3 font-extrabold text-white shadow-lg">Got it</button>
-            <p className="mt-3 text-[10px] text-slate-400">OM DEVELOPED</p>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

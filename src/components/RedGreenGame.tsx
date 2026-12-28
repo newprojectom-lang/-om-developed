@@ -20,6 +20,7 @@ export const RedGreenGame: React.FC<RedGreenGameProps> = ({
   onBack,
 }) => {
   const [stake, setStake] = useState(50);
+  const [guestBalance, setGuestBalance] = useState(500);
   const [spinning, setSpinning] = useState(false);
   const [highlightIdx, setHighlightIdx] = useState<number | null>(null);
   const [lastRound, setLastRound] = useState<RedGreenRound | null>(null);
@@ -54,11 +55,11 @@ export const RedGreenGame: React.FC<RedGreenGameProps> = ({
   }, [user]);
 
   const handlePredict = async (prediction: 'RED' | 'GREEN') => {
-    if (!user) {
-      onRequireAuth();
+    if (spinning) return;
+    if (!user && guestBalance < stake) {
+      setError('DEMO points are not enough. Choose a smaller stake.');
       return;
     }
-    if (spinning) return;
     setError(null);
     setSpinning(true);
 
@@ -69,6 +70,45 @@ export const RedGreenGame: React.FC<RedGreenGameProps> = ({
       gameSound.tick();
       step += 1;
     }, 85);
+
+    if (!user) {
+      await new Promise((resolve) => setTimeout(resolve, 950));
+      if (sweepRef.current) {
+        window.clearInterval(sweepRef.current);
+        sweepRef.current = null;
+      }
+      const result: 'RED' | 'GREEN' = Math.random() < 0.5 ? 'RED' : 'GREEN';
+      const won = result === prediction;
+      const netDelta = won ? Math.round(stake * 0.7) : -stake;
+      const round: RedGreenRound = {
+        id: `demo-${Date.now()}`,
+        userId: 'guest-demo',
+        userName: 'Guest',
+        prediction,
+        result,
+        blockIndex: Math.floor(Math.random() * 16),
+        stake,
+        won,
+        multiplier: 1.7,
+        payout: won ? Math.round(stake * 1.7) : 0,
+        netDelta,
+        nonce: 'DEMO',
+        verificationHash: 'DEMO-ONLY',
+        engine: 'LOCAL-DEMO',
+        timestamp: Date.now(),
+      };
+      setGuestBalance((balance) => Math.max(0, balance + netDelta));
+      setHighlightIdx(round.blockIndex);
+      setLastRound(round);
+      setRecentGlobal((prev) => [
+        { id: round.id, result: round.result, blockIndex: round.blockIndex, timestamp: round.timestamp },
+        ...prev,
+      ].slice(0, 18));
+      if (won) gameSound.win();
+      else gameSound.lose();
+      setSpinning(false);
+      return;
+    }
 
     const [res] = await Promise.all([
       apiRequest<{ round: RedGreenRound; gamePointsBalance: number }>('/api/game/red-green/play', {
@@ -120,9 +160,9 @@ export const RedGreenGame: React.FC<RedGreenGameProps> = ({
           Games
         </button>
         <div className="text-right">
-          <div className="text-[11px] text-[#47607E]">Virtual Points</div>
+          <div className="text-[11px] font-bold text-[#D97706]">{user ? "Virtual Points" : "GUEST DEMO POINTS"}</div>
           <div className="font-mono text-lg font-bold text-[#0B1F3A] tabular-nums">
-            {user ? user.gamePointsBalance : 0} pts
+            {user ? user.gamePointsBalance : guestBalance} pts
           </div>
         </div>
       </div>
@@ -236,7 +276,7 @@ export const RedGreenGame: React.FC<RedGreenGameProps> = ({
         <div className="mt-5 grid grid-cols-2 gap-3">
           <button
             type="button"
-            disabled={spinning}
+            disabled={spinning || (!user && guestBalance < stake)}
             onClick={() => handlePredict('RED')}
             className="flex min-h-[54px] items-center justify-center gap-2.5 rounded-2xl bg-[#DC2626] text-base font-bold text-white shadow-[0_6px_18px_rgba(220,38,38,0.28)] transition-transform active:scale-[0.98] hover:bg-[#B91C1C] disabled:opacity-60"
           >
@@ -245,7 +285,7 @@ export const RedGreenGame: React.FC<RedGreenGameProps> = ({
           </button>
           <button
             type="button"
-            disabled={spinning}
+            disabled={spinning || (!user && guestBalance < stake)}
             onClick={() => handlePredict('GREEN')}
             className="flex min-h-[54px] items-center justify-center gap-2.5 rounded-2xl bg-[#16A34A] text-base font-bold text-white shadow-[0_6px_18px_rgba(22,163,74,0.28)] transition-transform active:scale-[0.98] hover:bg-[#15803D] disabled:opacity-60"
           >

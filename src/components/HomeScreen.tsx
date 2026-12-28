@@ -10,7 +10,6 @@ interface HomeScreenProps {
 }
 
 const quickActions = [
-  { title: 'Play Games', subtitle: 'Play and earn points', Icon: Gamepad2, color: 'from-violet-500 to-indigo-600', route: 'play' as RouteView },
   { title: 'Daily Bonus', subtitle: '28-day check-in calendar', Icon: Gift, color: 'from-orange-400 to-pink-500', route: 'dailyBonus' as RouteView },
   { title: 'Bonus Missions', subtitle: 'Complete tasks', Icon: Zap, color: 'from-cyan-500 to-blue-600', route: 'tasks' as RouteView },
 ];
@@ -27,10 +26,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => (
       <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-white/10" />
       <div className="relative z-10 flex items-center justify-between gap-3">
         <div className="max-w-[65%]">
-          <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-xs font-bold">
-            <Sparkles className="h-3.5 w-3.5" /> WELCOME TO OM DEVELOPED
-          </span>
-          <h1 className="mt-4 text-3xl font-black leading-tight">Play. Earn. Win.</h1>
+<h1 className="mt-4 text-3xl font-black leading-tight">Play and Earn</h1>
           <p className="mt-2 text-sm leading-6 text-blue-100">Explore activities, complete tasks and enjoy your app experience.</p>
           <button onClick={() => onNavigate('play')} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-[#164B91] shadow-lg active:scale-95">
             Start Now <ChevronRight className="h-4 w-4" />
@@ -51,7 +47,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => (
         <h2 className="text-lg font-extrabold text-[#102D59]">Quick Actions</h2>
         <span className="text-xs font-semibold text-slate-400">Explore now</span>
       </div>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 gap-3">
         {quickActions.map(({title,subtitle,Icon,color,route}) => (
           <button key={title} onClick={() => onNavigate(route)} className="flex min-h-32 flex-col items-start rounded-2xl bg-white p-3 text-left shadow-[0_5px_22px_rgba(20,70,120,0.08)] active:scale-95">
             <span className={`mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${color} text-white`}>
