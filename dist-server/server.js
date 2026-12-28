@@ -324,7 +324,7 @@ app.get("/api/game/red-green/recent", (_req, res) => {
 var otpRequestSchema = z.object({
   mobile: z.string().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number.")
 });
-app.post("/api/auth/otp/request", (req, res) => {
+app.post("/api/auth/otp/request", async (req, res) => {
   const parsed = otpRequestSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ ok: false, error: parsed.error.issues[0].message });
@@ -345,11 +345,52 @@ app.post("/api/auth/otp/request", (req, res) => {
     attempts: 0,
     lastSentAt: now
   });
-  const smsConfigured = Boolean(process.env.SMS_PROVIDER_KEY?.trim());
+  const apiKey = process.env.SMS_PROVIDER_KEY?.trim();
+  if (apiKey) {
+    try {
+      const smsResponse = await fetch("https://www.fast2sms.com/dev/bulkV2", {
+        method: "POST",
+        headers: {
+          authorization: apiKey,
+          "Content-Type": "application/json",
+          accept: "application/json"
+        },
+        body: JSON.stringify({
+          route: "q",
+          message: `Your OM DEVELOPED login OTP is ${code}. Valid for 5 minutes. Do not share it.`,
+          numbers: mobile
+        }),
+        signal: AbortSignal.timeout(15e3)
+      });
+      const smsData = await smsResponse.json();
+      if (!smsResponse.ok || !smsData.return) {
+        otpChallenges.delete(mobile);
+        res.status(502).json({
+          ok: false,
+          error: "SMS sending failed. Please check Fast2SMS API access, recharge and balance.",
+          providerCode: smsData.status_code
+        });
+        return;
+      }
+      res.json({
+        ok: true,
+        message: "OTP request accepted by SMS provider.",
+        expiresInSeconds: 300
+      });
+      return;
+    } catch {
+      otpChallenges.delete(mobile);
+      res.status(502).json({
+        ok: false,
+        error: "Could not connect to SMS provider. Please try again."
+      });
+      return;
+    }
+  }
   res.json({
     ok: true,
-    message: smsConfigured ? "OTP sent to your mobile number." : "Preview mode (SMS_PROVIDER_KEY not configured): use the verification code shown below.",
-    previewOtp: smsConfigured ? void 0 : code,
+    message: "Preview mode: use the verification code shown below.",
+    previewOtp: code,
     expiresInSeconds: 300
   });
 });

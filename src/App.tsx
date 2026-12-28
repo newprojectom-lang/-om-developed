@@ -37,8 +37,15 @@ export default function App() {
   const [view, setView] = useState<RouteView>(readInitialView);
   const [menuOpen, setMenuOpen] = useState(false);
   const [user, setUser] = useState<UserProfile | null>(null);
+  const [welcomeOpen, setWelcomeOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const { isInstallable, isInstalled, install } = usePWAInstall();
+
+  useEffect(() => {
+    setWelcomeOpen(true);
+    const timer = window.setTimeout(() => setWelcomeOpen(false), 3000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const onPop = () => setView(readInitialView());
@@ -99,7 +106,7 @@ export default function App() {
             onClick={() => navigate('home')}
             className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-[#0B1F3A] whitespace-nowrap shrink-0"
           >
-            <img src="/src/assets/images/om-developed-logo.png" alt="OM DEVELOPED" className="h-10 w-10 rounded-xl object-contain" />
+            <img src="/om-developed-logo.png" alt="OM DEVELOPED" className="h-10 w-10 rounded-xl object-contain" />
             <span>OM DEVELOPED</span>
           </button>
 
@@ -220,7 +227,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="pb-12">
+      <main className="pb-28">
         {view === 'home' && <HomeScreen onNavigate={navigate} />}
         {view === 'agents' && (
           <AgentsScreen
@@ -294,6 +301,31 @@ export default function App() {
         )}
         {view === 'admin' && <AdminPanel onExit={() => navigate('home')} />}
       </main>
+
+      {view !== 'admin' && view !== 'auth' && (
+        <nav id="OM_BOTTOM_NAV" className="fixed inset-x-0 bottom-0 z-40 border-t border-sky-100 bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-5px_20px_rgba(15,50,90,0.08)] backdrop-blur">
+          <div className="mx-auto flex h-16 max-w-xl items-center justify-around">
+            <button onClick={() => navigate('home')} className={`flex flex-col items-center gap-1 text-[10px] font-bold ${view === 'home' ? 'text-blue-700' : 'text-slate-400'}`}><span className="text-lg">⌂</span>Home</button>
+            <div className="flex flex-col items-center gap-1 text-[10px] font-bold text-slate-300"><span className="text-lg">◷</span>Ongoing</div>
+            <div className="flex flex-col items-center gap-1 text-[10px] font-bold text-slate-300"><span className="text-lg">🏆</span>Leaderboard</div>
+            <button onClick={() => navigate('wallet')} className={`flex flex-col items-center gap-1 text-[10px] font-bold ${view === 'wallet' ? 'text-blue-700' : 'text-slate-400'}`}><span className="text-lg">▣</span>Wallet</button>
+            <button onClick={() => navigate('refer')} className={`flex flex-col items-center gap-1 text-[10px] font-bold ${view === 'refer' ? 'text-blue-700' : 'text-slate-400'}`}><span className="text-lg">♧</span>Refer</button>
+          </div>
+        </nav>
+      )}
+
+      {welcomeOpen && view === 'home' && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#071A35]/55 px-5 backdrop-blur-sm" onClick={() => setWelcomeOpen(false)}>
+          <div role="dialog" aria-modal="true" aria-label="Welcome to OM DEVELOPED" className="relative w-full max-w-sm overflow-hidden rounded-[30px] bg-white p-7 text-center shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <button aria-label="Close welcome" onClick={() => setWelcomeOpen(false)} className="absolute right-4 top-4 rounded-full bg-slate-100 px-3 py-1 text-slate-500">×</button>
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-amber-300 to-orange-500 text-4xl shadow-lg">🎁</div>
+            <h2 className="mt-5 text-2xl font-black text-[#102D59]">Welcome Back!</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-500">Glad to see you again! Explore the app, play games and enjoy your experience with OM DEVELOPED.</p>
+            <button onClick={() => setWelcomeOpen(false)} className="mt-6 w-full rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 py-3 font-extrabold text-white shadow-lg">Got it</button>
+            <p className="mt-3 text-[10px] text-slate-400">OM DEVELOPED</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
