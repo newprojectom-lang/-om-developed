@@ -18,6 +18,7 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ user, onRequireAuth,
   const [utrReference, setUtrReference] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [walletTab, setWalletTab] = useState<'deposit' | 'withdraw'>('deposit');
 
   const loadWallet = () => {
     if (!user) return;
@@ -129,7 +130,17 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ user, onRequireAuth,
             </span>
           </div>
 
-          {/* Deposit Request */}
+          <div className="grid grid-cols-2 gap-2 rounded-full border border-[#0DB889] bg-white p-1">
+            <button type="button" onClick={() => setWalletTab('deposit')}
+              className={`rounded-full px-4 py-3 text-sm font-bold ${walletTab === 'deposit' ? 'bg-[#0DB889] text-white' : 'text-slate-700'}`}>
+              Deposit
+            </button>
+            <button type="button" onClick={() => setWalletTab('withdraw')}
+              className={`rounded-full px-4 py-3 text-sm font-bold ${walletTab === 'withdraw' ? 'bg-[#0DB889] text-white' : 'text-slate-700'}`}>
+              Withdrawal
+            </button>
+          </div>
+          {walletTab === 'deposit' ? (
           <form
             onSubmit={handleDeposit}
             className="rounded-3xl bg-white p-6 shadow-[0_8px_28px_rgba(14,165,233,0.09)] space-y-4"
@@ -195,6 +206,18 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ user, onRequireAuth,
               {submitting ? 'Submitting…' : 'Submit Deposit Request'}
             </button>
           </form>
+          ) : (
+            <div className="rounded-3xl bg-white p-6 text-center shadow-sm">
+              <WalletIcon className="mx-auto mb-3 h-10 w-10 text-[#0DB889]" />
+              <h2 className="text-lg font-bold text-slate-900">Withdrawal</h2>
+              <p className="mt-2 text-sm text-slate-600">Withdrawal requests are coming soon.</p>
+              <p className="mt-2 text-xs text-slate-400">Payout verification and admin approval backend must be completed before withdrawals are enabled.</p>
+            </div>
+          )}
+          <div className="rounded-3xl bg-[#0DB889] p-4 text-white">
+            <p className="text-xs font-semibold text-white/80">Total Service Balance</p>
+            <p className="mt-1 text-3xl font-black">₹{balanceInr}</p>
+          </div>
 
           {/* Transaction History */}
           <div>

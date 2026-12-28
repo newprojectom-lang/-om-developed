@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Clock,
   Download,
-  Gamepad2,
   LogIn,
   LogOut,
   Mail,
@@ -12,6 +11,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { HomeScreen } from './components/HomeScreen';
+import { OngoingScreen } from './components/OngoingScreen';
 import { DailyCheckInScreen } from './components/DailyCheckInScreen';
 import { AgentsScreen } from './components/AgentsScreen';
 import { ReferScreen } from './components/ReferScreen';
@@ -41,6 +41,12 @@ export default function App() {
   const [welcomeOpen, setWelcomeOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const { isInstallable, isInstalled, install } = usePWAInstall();
+
+  useEffect(() => {
+    setWelcomeOpen(true);
+    const timer = window.setTimeout(() => setWelcomeOpen(false), 3000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
 useEffect(() => {
     const onPop = () => setView(readInitialView());
@@ -93,6 +99,16 @@ useEffect(() => {
 
   return (
     <div className="min-h-screen bg-[#EDF7FF] text-[#0B1F3A]">
+      {welcomeOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/45 px-6">
+          <div className="w-full max-w-sm rounded-3xl bg-white p-7 text-center shadow-2xl">
+            <img src="/om-developed-logo.png" alt="OM DEVELOPED" className="mx-auto mb-4 h-20 w-20 rounded-2xl object-contain" />
+            <h2 className="text-2xl font-black text-[#102D59]">Welcome Back!</h2>
+            <p className="mt-2 text-sm text-slate-500">Welcome to OM DEVELOPED</p>
+          </div>
+        </div>
+      )}
+
       {/* Clean single-row top bar: Brand wordmark + three-dot menu (⋮) */}
       <header className="app-header sticky top-0 z-30 border-b border-[#D6EEFF] bg-white/90 backdrop-blur-md">
         <div className="relative mx-auto flex h-14 max-w-4xl items-center justify-center px-4">
@@ -142,15 +158,6 @@ useEffect(() => {
                     History
                   </button>
                   <div className="my-1 h-px bg-[#E0F2FE]" />
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => navigate('play')}
-                    className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-medium text-[#0B1F3A] hover:bg-[#EDF7FF]"
-                  >
-                    <Gamepad2 className="h-4 w-4 text-[#0284C7]" />
-                    Play and Earn
-                  </button>
                   <button
                     type="button"
                     role="menuitem"
@@ -255,6 +262,7 @@ useEffect(() => {
             onBack={() => navigate('home')}
           />
         )}
+        {view === 'ongoing' && <OngoingScreen onBack={() => navigate('home')} />}
         {view === 'dailyBonus' && (
           <DailyCheckInScreen onBack={() => navigate('home')} />
         )}
@@ -304,7 +312,7 @@ useEffect(() => {
         <nav id="OM_BOTTOM_NAV" className="fixed inset-x-0 bottom-0 z-40 border-t border-sky-100 bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-5px_20px_rgba(15,50,90,0.08)] backdrop-blur">
           <div className="mx-auto flex h-16 max-w-xl items-center justify-around">
             <button onClick={() => navigate('home')} className={`flex flex-col items-center gap-1 text-[10px] font-bold ${view === 'home' ? 'text-blue-700' : 'text-slate-400'}`}><span className="text-lg">⌂</span>Home</button>
-            <div className="flex flex-col items-center gap-1 text-[10px] font-bold text-slate-300"><span className="text-lg">◷</span>Ongoing</div>
+            <button onClick={() => navigate('ongoing')} className={`flex flex-col items-center gap-1 text-[10px] font-bold ${view === 'ongoing' ? 'text-emerald-600' : 'text-slate-400'}`}><span className="text-lg">◷</span>Ongoing</button>
             <div className="flex flex-col items-center gap-1 text-[10px] font-bold text-slate-300"><span className="text-lg">🏆</span>Leaderboard</div>
             <button onClick={() => navigate('wallet')} className={`flex flex-col items-center gap-1 text-[10px] font-bold ${view === 'wallet' ? 'text-blue-700' : 'text-slate-400'}`}><span className="text-lg">▣</span>Wallet</button>
             <button onClick={() => navigate('refer')} className={`flex flex-col items-center gap-1 text-[10px] font-bold ${view === 'refer' ? 'text-blue-700' : 'text-slate-400'}`}><span className="text-lg">♧</span>Refer</button>

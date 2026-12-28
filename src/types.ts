@@ -6,6 +6,7 @@ export type RouteView =
   | 'play'
   | 'dailyBonus'
   | 'wallet'
+  | 'ongoing'
   | 'profile'
   | 'history'
   | 'gmail'

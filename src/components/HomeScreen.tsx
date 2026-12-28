@@ -10,13 +10,11 @@ interface HomeScreenProps {
 }
 
 const quickActions = [
-  { title: 'Daily Bonus', subtitle: '28-day check-in calendar', Icon: Gift, color: 'from-orange-400 to-pink-500', route: 'dailyBonus' as RouteView },
-  { title: 'Bonus Missions', subtitle: 'Complete tasks', Icon: Zap, color: 'from-cyan-500 to-blue-600', route: 'tasks' as RouteView },
+  { title: 'Daily Check-in', subtitle: '28-day check-in calendar', Icon: Gift, color: 'from-orange-400 to-pink-500', route: 'dailyBonus' as RouteView },
 ];
 
 const mainActions = [
   { title: 'Agent Buy / Sell', subtitle: 'Explore agent services', Icon: Users, color: 'bg-blue-50 text-blue-700', route: 'agents' as RouteView },
-  { title: 'Refer & Earn', subtitle: 'Invite friends', Icon: Gift, color: 'bg-pink-50 text-pink-600', route: 'refer' as RouteView },
   { title: 'Bot Tasks', subtitle: 'Explore available tasks', Icon: Bot, color: 'bg-violet-50 text-violet-700', route: 'tasks' as RouteView },
 ];
 
@@ -68,13 +66,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => (
       <div className="grid grid-cols-2 gap-3">
         <button onClick={() => onNavigate('refer')} className="rounded-2xl bg-gradient-to-br from-pink-500 to-rose-600 p-4 text-left text-white shadow-lg">
           <Users className="mb-3 h-8 w-8" />
-          <div className="font-extrabold">Refer & Earn</div>
-          <div className="mt-1 text-xs text-white/80">Invite your friends</div>
+          <div className="font-extrabold">More Work Coming Soon</div>
+          <div className="mt-1 text-xs text-white/80">New opportunities after referrals</div>
         </button>
         <button onClick={() => onNavigate('tasks')} className="rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-700 p-4 text-left text-white shadow-lg">
           <Zap className="mb-3 h-8 w-8" />
-          <div className="font-extrabold">Bot Tasks</div>
-          <div className="mt-1 text-xs text-white/80">Explore tasks</div>
+          <div className="font-extrabold">New Tasks Coming Soon</div>
+          <div className="mt-1 text-xs text-white/80">More tasks are on the way</div>
         </button>
       </div>
     </div>
@@ -94,7 +92,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => (
         <div className="flex min-h-[82px] items-center justify-between rounded-2xl border border-dashed border-violet-200 bg-violet-50 p-4">
           <span className="flex items-center gap-4">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-100 text-violet-700"><CircleHelp className="h-6 w-6" /></span>
-            <span><span className="block font-extrabold text-[#102D59]">Play Quiz</span><span className="mt-1 block text-xs text-slate-500">Coming Soon</span></span>
+            <span><span className="block font-extrabold text-[#102D59]">Play Quiz & Earn</span><span className="mt-1 block text-xs text-slate-500">Coming Soon</span></span>
           </span>
           <span className="rounded-full bg-violet-100 px-2 py-1 text-[10px] font-bold text-violet-700">SOON</span>
         </div>
