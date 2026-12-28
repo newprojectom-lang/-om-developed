@@ -138,6 +138,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
     setLoading(true);
 
     try {
+      // Clear the previous Google session so another account can be selected.
+      try {
+        await GoogleSignIn.signOut();
+      } catch {
+        // Continue if no previous Google session exists.
+      }
+
       const result = await GoogleSignIn.signIn();
 
       if (!result.idToken) {
