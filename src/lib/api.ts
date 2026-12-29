@@ -4,6 +4,7 @@ let userToken: string | null = null;
 let adminToken: string | null = null;
 
 const API_BASE_URL = 'http://sonic.visihost.in:25632';
+const PREVIEW_MODE = import.meta.env.VITE_PREVIEW_MODE === 'true';
 
 const DEVICE_ID_KEY = 'om_dev_install_id';
 
@@ -53,6 +54,16 @@ export async function apiRequest<T = Record<string, unknown>>(
   } = {}
 ): Promise<ApiResult<T>> {
   const { method = 'GET', body, auth = 'none' } = options;
+
+  // Preview APK is read-only: never submit deposits, purchases, admin actions, or auth mutations.
+  if (PREVIEW_MODE && method !== 'GET') {
+    return {
+      ok: false,
+      error: 'Preview mode: changes and payments are disabled in this testing APK.',
+      data: {} as T,
+    };
+  }
+
   const headers: Record<string, string> = {
     'X-Device-Id': getDeviceId(),
   };
