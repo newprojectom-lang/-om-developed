@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   Bot, ChevronRight, Gift, Users, Wallet,
-  CircleHelp, Star, ListTodo, CirclePlay
+  CircleHelp, Star, CirclePlay
 } from 'lucide-react';
 import type { RouteView, UserProfile } from '../types';
 
@@ -14,7 +14,6 @@ const OFFERWALL_URL = 'https://offerwall.gg/wall/24ce3f35b2cba29e5e6fdb6a9068e1e
 
 const quickActions = [
   { title: 'Daily Check-in', subtitle: '28-day check-in calendar', Icon: Gift, color: 'from-orange-400 to-pink-500', route: 'dailyBonus' as RouteView },
-  { title: 'My Tasks', subtitle: 'Add and manage your tasks', Icon: ListTodo, color: 'from-violet-500 to-indigo-600', route: 'myTasks' as RouteView },
   { title: 'Watch Ads & Earn', subtitle: 'Watch up to 20 ads daily', Icon: CirclePlay, color: 'from-sky-500 to-blue-700', route: 'watchEarn' as RouteView },
 ];
 
@@ -58,9 +57,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate, user }) => {
     <div>
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-lg font-extrabold text-[#102D59]">Quick Actions</h2>
-        <span className="text-xs font-semibold text-slate-400">Explore now</span>
+        <button type="button" onClick={() => document.getElementById('explore-more')?.scrollIntoView({ behavior: 'smooth' })} className="text-sm font-extrabold text-[#1556A5]">Explore</button>
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3">
         {quickActions.map(({title,subtitle,Icon,color,route}) => (
           <button key={title} onClick={() => onNavigate(route)} className="flex min-h-32 flex-col items-start rounded-2xl bg-white p-3 text-left shadow-[0_5px_22px_rgba(20,70,120,0.08)] active:scale-95">
             <span className={`mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${color} text-white`}>
@@ -73,7 +72,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate, user }) => {
       </div>
     </div>
 
-    <div>
+    <div id="explore-more">
       <h2 className="mb-3 text-lg font-extrabold text-[#102D59]">Explore More</h2>
       <div className="space-y-3">
         {mainActions.map(({title,subtitle,Icon,color,route}) => (
