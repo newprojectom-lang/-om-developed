@@ -80,7 +80,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate, user }) => {
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-blue-700"><CircleHelp className="h-6 w-6" /></span>
             <span><span className="block font-extrabold text-[#102D59]">Play Quiz & Earn</span><span className="mt-1 block text-xs text-slate-500">Coming Soon</span></span>
           </span>
-          <span className="rounded-full bg-violet-100 px-2 py-1 text-[10px] font-bold text-violet-700">SOON</span>
+          <span className="rounded-full bg-blue-100 px-2 py-1 text-[10px] font-bold text-blue-700">SOON</span>
         </div>
       </div>
     </div>
