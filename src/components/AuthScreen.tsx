@@ -16,7 +16,8 @@ let googleInitPromise: Promise<void> | null = null;
 export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => {
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => { try { return localStorage.getItem('om_saved_email') || ''; } catch { return ''; } });
+  const [rememberMe, setRememberMe] = useState(() => { try { return localStorage.getItem('om_remember_login') === '1'; } catch { return false; } });
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [googleClientId, setGoogleClientId] = useState('');
@@ -68,6 +69,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
         setMessage({ type: 'err', text: res.error || 'Could not sign in.' });
         return;
       }
+      if (mode === 'login') { try { if (rememberMe) { localStorage.setItem('om_remember_login', '1'); localStorage.setItem('om_saved_email', email.trim().toLowerCase()); } else { localStorage.removeItem('om_remember_login'); localStorage.removeItem('om_saved_email'); } } catch {} }
       finishLogin(res.data);
     } catch {
       setMessage({ type: 'err', text: 'Network error. Please try again.' });
@@ -185,6 +187,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
               </div>
             )}
 
+            {mode === 'login' && <label className="flex items-center gap-2 pl-1 text-xs font-semibold text-[#315577]"><input type="checkbox" checked={rememberMe} onChange={(e) => { const checked = e.target.checked; setRememberMe(checked); try { localStorage.setItem('om_remember_login', checked ? '1' : '0'); if (!checked) localStorage.removeItem('om_saved_email'); } catch {} }} className="h-4 w-4 accent-[#0878F9]" /> Remember Me</label>}
             <button type="submit" disabled={passwordLoading || !email.trim() || !password || (mode === 'signup' && name.trim().length < 2)} className="flex min-h-[48px] w-full items-center justify-center gap-3 rounded-full border border-white/80 bg-gradient-to-r from-[#0878F9] via-[#087EEA] to-[#16C94A] text-base font-extrabold text-white shadow-[0_8px_22px_rgba(0,119,220,0.30)] transition hover:brightness-105 active:scale-[0.99] disabled:opacity-60">
               {passwordLoading ? 'Please wait…' : mode === 'login' ? 'Login  →' : 'Create Account  →'}
             </button>
