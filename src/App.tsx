@@ -14,6 +14,7 @@ import {
 import { HomeScreen } from './components/HomeScreen';
 import { ExploreScreen } from './components/ExploreScreen';
 import { OngoingScreen } from './components/OngoingScreen';
+import { LeaderboardScreen } from './components/LeaderboardScreen';
 import { DailyCheckInScreen } from './components/DailyCheckInScreen';
 import { AgentsScreen } from './components/AgentsScreen';
 import { ReferScreen } from './components/ReferScreen';
@@ -120,7 +121,7 @@ useEffect(() => {
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/45 px-6">
           <div className="w-full max-w-sm rounded-3xl bg-white p-7 text-center shadow-2xl">
             <h2 className="text-2xl font-black text-[#102D59]">Welcome Back!</h2>
-            <p className="mt-2 text-sm text-slate-500">Welcome to OM DEVELOPED</p>
+            <p className="mt-2 text-sm text-slate-500">Welcome to OM EARNS</p>
           </div>
         </div>
       )}
@@ -295,6 +296,7 @@ useEffect(() => {
           />
         )}
         {view === 'ongoing' && <OngoingScreen onBack={() => navigate('home')} />}
+        {view === 'leaderboard' && <LeaderboardScreen onBack={() => navigate('home')} />}
         {view === 'dailyBonus' && (
           <DailyCheckInScreen onBack={() => navigate('home')} />
         )}
@@ -345,7 +347,7 @@ useEffect(() => {
           <div className="mx-auto flex h-16 max-w-xl items-center justify-around">
             <button onClick={() => navigate('home')} className={`flex flex-col items-center gap-1 text-[10px] font-bold ${view === 'home' ? 'text-blue-700' : 'text-slate-400'}`}><span className="text-lg">⌂</span>Home</button>
             <button onClick={() => navigate('ongoing')} className={`flex flex-col items-center gap-1 text-[10px] font-bold ${view === 'ongoing' ? 'text-emerald-600' : 'text-slate-400'}`}><span className="text-lg">◷</span>Ongoing</button>
-            <div className="flex flex-col items-center gap-1 text-[10px] font-bold text-slate-300"><span className="text-lg">🏆</span>Leaderboard</div>
+            <button onClick={() => navigate("leaderboard")} className={`flex flex-col items-center gap-1 text-[10px] font-bold ${view === "leaderboard" ? "text-blue-700" : "text-slate-400"}`}><span className="text-lg">🏆</span>Leaderboard</button>
             <button onClick={() => navigate('wallet')} className={`flex flex-col items-center gap-1 text-[10px] font-bold ${view === 'wallet' ? 'text-blue-700' : 'text-slate-400'}`}><span className="text-lg">▣</span>Wallet</button>
             <button onClick={() => navigate('refer')} className={`flex flex-col items-center gap-1 text-[10px] font-bold ${view === 'refer' ? 'text-blue-700' : 'text-slate-400'}`}><span className="text-lg">♧</span>Refer</button>
           </div>
