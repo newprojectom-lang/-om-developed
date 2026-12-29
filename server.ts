@@ -23,14 +23,14 @@ const PYTHON_SCRIPT = path.join(ROOT_DIR, 'python_backend', 'red_green_engine.py
 const SESSION_SECRET = process.env.SESSION_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
 const RED_GREEN_SECRET =
   process.env.RED_GREEN_HMAC_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
-const OTP_PEPPER = crypto.randomBytes(16).toString('hex');
 
 interface DbUser {
   id: string;
   name: string;
   mobile: string;
   email: string;
-  authMethod: 'mobile_otp' | 'google';
+  authMethod: 'mobile_otp' | 'google' | 'password';
+  passwordHash?: string;
   referralCode: string;
   referredByCode: string | null;
   verifiedReferralsCount: number;
@@ -42,18 +42,11 @@ interface DbUser {
   createdAt: number;
 }
 
-interface OtpChallenge {
-  mobile: string;
-  codeHash: string;
-  expiresAt: number;
-  attempts: number;
-  lastSentAt: number;
-}
-
 interface DatabaseSchema {
   adminPasswordHash: string | null;
   users: DbUser[];
   deviceBindings: Record<string, string>; // deviceId -> userId
+  registrationIpEvents: Array<{ ipHash: string; createdAt: number }>;
   agentOffers: Array<{
     id: string;
     title: string;
@@ -181,6 +174,7 @@ const DEFAULT_DB: DatabaseSchema = {
   adminPasswordHash: null,
   users: [],
   deviceBindings: {},
+  registrationIpEvents: [],
   agentOffers: [
     { id: 'offer_40_99_v2', title: '40 Agents', priceInr: 99, agentsCount: 40, description: 'Starter pack · 40 agent slots', deliveryNote: 'Processed after payment verification. Only lawful opt-in business contacts are provided.', active: true },
     { id: 'offer_50_149_v2', title: '50 Agents', priceInr: 149, agentsCount: 50, description: 'Growth pack · 50 agent slots', deliveryNote: 'Processed after payment verification. Only lawful opt-in business contacts are provided.', active: true },
@@ -227,7 +221,7 @@ const DEFAULT_DB: DatabaseSchema = {
   gmailRequests: [],
 };
 
-const otpChallenges = new Map<string, OtpChallenge>();
+
 
 function ensureDataDir(): void {
   if (!fs.existsSync(DATA_DIR)) {
@@ -349,10 +343,6 @@ function makeReferralCode(): string {
 function maskMobile(mobile: string): string {
   if (!mobile || mobile.length < 4) return '****';
   return `${mobile.slice(0, 2)}******${mobile.slice(-2)}`;
-}
-
-function hashOtp(mobile: string, code: string): string {
-  return crypto.createHmac('sha256', OTP_PEPPER).update(`${mobile}:${code}`).digest('hex');
 }
 
 function getBearerToken(req: Request): string | null {
@@ -535,186 +525,121 @@ app.get('/api/game/red-green/recent', (_req, res) => {
   });
 });
 
-// ---------------- AUTH (MOBILE OTP + GOOGLE) ----------------
-const otpRequestSchema = z.object({
-  mobile: z.string().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit Indian mobile number.'),
-});
+// ---------------- AUTH (EMAIL/PASSWORD + GOOGLE; SMS OTP DISABLED) ----------------
+const passwordSchema = z.string().min(8, 'Password must be at least 8 characters.').max(100)
+  .regex(/[a-z]/, 'Password must include a lowercase letter.')
+  .regex(/[A-Z]/, 'Password must include an uppercase letter.')
+  .regex(/\d/, 'Password must include a number.')
+  .regex(/[^A-Za-z0-9]/, 'Password must include a special character.');
 
-app.post('/api/auth/otp/request', async (req, res) => {
-  const parsed = otpRequestSchema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ ok: false, error: parsed.error.issues[0].message });
-    return;
-  }
-  const { mobile } = parsed.data;
-  const now = Date.now();
-  const existing = otpChallenges.get(mobile);
-  if (existing && now - existing.lastSentAt < 15_000) {
-    res.status(429).json({ ok: false, error: 'Please wait 15 seconds before requesting another OTP.' });
-    return;
-  }
+function getRequestIpHash(req: Request): string {
+  const ip = (req.ip || req.socket.remoteAddress || 'unknown').replace(/^::ffff:/, '');
+  return crypto.createHmac('sha256', SESSION_SECRET).update(ip).digest('hex');
+}
 
-  const code = String(crypto.randomInt(100000, 1000000));
-  otpChallenges.set(mobile, {
-    mobile,
-    codeHash: hashOtp(mobile, code),
-    expiresAt: now + 5 * 60 * 1000,
-    attempts: 0,
-    lastSentAt: now,
-  });
+function canCreateAccountFromIp(ipHash: string): boolean {
+  const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+  db.registrationIpEvents = (db.registrationIpEvents || []).filter((event) => event.createdAt >= cutoff);
+  return db.registrationIpEvents.filter((event) => event.ipHash === ipHash).length < 5;
+}
 
-  const apiKey = process.env.SMS_PROVIDER_KEY?.trim();
+function recordAccountIp(ipHash: string): void {
+  db.registrationIpEvents.push({ ipHash, createdAt: Date.now() });
+  if (db.registrationIpEvents.length > 5000) db.registrationIpEvents = db.registrationIpEvents.slice(-5000);
+}
 
-  if (apiKey) {
-    try {
-      const smsResponse = await fetch('https://www.fast2sms.com/dev/bulkV2', {
-        method: 'POST',
-        headers: {
-          authorization: apiKey,
-          'Content-Type': 'application/json',
-          accept: 'application/json',
-        },
-        body: JSON.stringify({
-          route: 'q',
-          message: `Your OM DEVELOPED login OTP is ${code}. Valid for 5 minutes. Do not share it.`,
-          numbers: mobile,
-        }),
-        signal: AbortSignal.timeout(15000),
-      });
-
-      const smsData = await smsResponse.json() as {
-        return?: boolean;
-        message?: string[] | string;
-        status_code?: number;
-      };
-
-      if (!smsResponse.ok || !smsData.return) {
-        otpChallenges.delete(mobile);
-        res.status(502).json({
-          ok: false,
-          error: 'SMS sending failed. Please check Fast2SMS API access, recharge and balance.',
-          providerCode: smsData.status_code,
-        });
-        return;
-      }
-
-      res.json({
-        ok: true,
-        message: 'OTP request accepted by SMS provider.',
-        expiresInSeconds: 300,
-      });
-      return;
-    } catch {
-      otpChallenges.delete(mobile);
-      res.status(502).json({
-        ok: false,
-        error: 'Could not connect to SMS provider. Please try again.',
-      });
-      return;
-    }
-  }
-
-  res.json({
-    ok: true,
-    message: 'Preview mode: use the verification code shown below.',
-    previewOtp: code,
-    expiresInSeconds: 300,
-  });
-});
-
-const otpVerifySchema = z.object({
-  mobile: z.string().regex(/^[6-9]\d{9}$/),
-  otp: z.string().regex(/^\d{6}$/, 'Enter the 6-digit OTP code.'),
+const passwordAuthSchema = z.object({
   name: z.string().trim().min(2).max(40).optional(),
+  email: z.string().trim().email().max(254),
+  password: passwordSchema,
   deviceId: z.string().trim().min(8).max(128),
 });
 
-app.post('/api/auth/otp/verify', (req, res) => {
-  const parsed = otpVerifySchema.safeParse(req.body);
+app.post('/api/auth/password/signup', (req, res) => {
+  const parsed = passwordAuthSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ ok: false, error: parsed.error.issues[0].message });
     return;
   }
-  const { mobile, otp, name, deviceId } = parsed.data;
-  const challenge = otpChallenges.get(mobile);
-  if (!challenge || Date.now() > challenge.expiresAt) {
-    res.status(400).json({ ok: false, error: 'OTP expired or not found. Please request a new one.' });
+  const email = parsed.data.email.toLowerCase();
+  if (db.users.some((u) => u.email.toLowerCase() === email)) {
+    res.status(409).json({ ok: false, error: 'An account with this email already exists. Please log in.' });
     return;
   }
-  if (challenge.attempts >= 5) {
-    otpChallenges.delete(mobile);
-    res.status(429).json({ ok: false, error: 'Too many invalid attempts. Request a new OTP.' });
-    return;
-  }
-  challenge.attempts += 1;
-  const candidate = Buffer.from(hashOtp(mobile, otp), 'hex');
-  const expected = Buffer.from(challenge.codeHash, 'hex');
-  if (candidate.length !== expected.length || !crypto.timingSafeEqual(candidate, expected)) {
-    res.status(400).json({ ok: false, error: 'Incorrect OTP code.' });
-    return;
-  }
-
-  otpChallenges.delete(mobile);
-
-  let user = db.users.find((u) => u.mobile === mobile);
+  const deviceId = parsed.data.deviceId;
   const boundUserId = db.deviceBindings[deviceId];
-
-  if (!user) {
-    if (boundUserId) {
-      res.status(409).json({
-        ok: false,
-        error: 'This device is already bound to another account (one account per device policy).',
-      });
-      return;
-    }
-    const newUser: DbUser = {
-      id: makeId('usr'),
-      name: name || `Member ${mobile.slice(-4)}`,
-      mobile,
-      email: '',
-      authMethod: 'mobile_otp',
-      referralCode: makeReferralCode(),
-      referredByCode: null,
-      verifiedReferralsCount: 0,
-      referralRewardBatchesClaimed: 0,
-      agentsBalance: 0,
-      walletBalanceInr: 0,
-      gamePointsBalance: 500, // Starter virtual non-redeemable points
-      deviceId,
-      createdAt: Date.now(),
-    };
-    db.users.push(newUser);
-    db.deviceBindings[deviceId] = newUser.id;
-    db.walletTransactions.unshift({
-      id: makeId('tx'),
-      userId: newUser.id,
-      type: 'POINTS_GAME',
-      currency: 'POINTS',
-      amount: 500,
-      description: 'Welcome starter virtual game points',
-      reference: 'STARTER',
-      status: 'APPROVED',
-      createdAt: Date.now(),
-    });
-    saveDb(db);
-    user = newUser;
-  } else if (boundUserId && boundUserId !== user.id) {
-    res.status(409).json({
-      ok: false,
-      error: 'This device is already linked to a different account.',
-    });
+  if (boundUserId) {
+    res.status(409).json({ ok: false, error: 'This device is already linked to an account. Multiple accounts are not allowed.' });
     return;
-  } else if (!db.deviceBindings[deviceId]) {
+  }
+  const ipHash = getRequestIpHash(req);
+  if (!canCreateAccountFromIp(ipHash)) {
+    res.status(429).json({ ok: false, error: 'Too many new accounts from this network today. Please try again later or contact support if this is a shared network.' });
+    return;
+  }
+  const user: DbUser = {
+    id: makeId('usr'),
+    name: parsed.data.name || parsed.data.email.split('@')[0].slice(0, 40),
+    mobile: '',
+    email,
+    authMethod: 'password',
+    passwordHash: hashPassword(parsed.data.password),
+    referralCode: makeReferralCode(),
+    referredByCode: null,
+    verifiedReferralsCount: 0,
+    referralRewardBatchesClaimed: 0,
+    agentsBalance: 0,
+    walletBalanceInr: 0,
+    gamePointsBalance: 500,
+    deviceId,
+    createdAt: Date.now(),
+  };
+  db.users.push(user);
+  db.deviceBindings[deviceId] = user.id;
+  recordAccountIp(ipHash);
+  db.walletTransactions.unshift({
+    id: makeId('tx'),
+    userId: user.id,
+    type: 'POINTS_GAME',
+    currency: 'POINTS',
+    amount: 500,
+    description: 'Welcome starter virtual game points',
+    reference: 'STARTER',
+    status: 'APPROVED',
+    createdAt: Date.now(),
+  });
+  saveDb(db);
+  const token = signToken({ sub: user.id, role: 'user', exp: Date.now() + 7 * 24 * 60 * 60 * 1000 });
+  res.json({ ok: true, token, user: sanitizeUser(user) });
+});
+
+app.post('/api/auth/password/login', (req, res) => {
+  const schema = z.object({
+    email: z.string().trim().email().max(254),
+    password: z.string().min(1).max(100),
+    deviceId: z.string().trim().min(8).max(128),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: 'Enter a valid email and password.' });
+    return;
+  }
+  const user = db.users.find((u) => u.email.toLowerCase() === parsed.data.email.toLowerCase());
+  if (!user?.passwordHash || !verifyPassword(parsed.data.password, user.passwordHash)) {
+    res.status(401).json({ ok: false, error: 'Incorrect email or password.' });
+    return;
+  }
+  const deviceId = parsed.data.deviceId;
+  const boundUserId = db.deviceBindings[deviceId];
+  if (boundUserId && boundUserId !== user.id) {
+    res.status(409).json({ ok: false, error: 'This device is already linked to another account. Multiple accounts are not allowed.' });
+    return;
+  }
+  if (!boundUserId) {
     db.deviceBindings[deviceId] = user.id;
     saveDb(db);
   }
-
-  const token = signToken({
-    sub: user.id,
-    role: 'user',
-    exp: Date.now() + 7 * 24 * 60 * 60 * 1000,
-  });
-
+  const token = signToken({ sub: user.id, role: 'user', exp: Date.now() + 7 * 24 * 60 * 60 * 1000 });
   res.json({ ok: true, token, user: sanitizeUser(user) });
 });
 
@@ -725,7 +650,7 @@ app.post('/api/auth/google', async (req, res) => {
     res.status(503).json({
       ok: false,
       error:
-        'Google Sign-In requires GOOGLE_OAUTH_CLIENT_ID to be configured on the server. Please use Mobile + OTP sign-in for now.',
+        'Google Sign-In requires GOOGLE_OAUTH_CLIENT_ID to be configured on the server. Please use Email and password sign-in are also available.',
     });
     return;
   }
@@ -760,7 +685,17 @@ app.post('/api/auth/google', async (req, res) => {
     let user = db.users.find((u) => u.email.toLowerCase() === info.email!.toLowerCase());
     const boundUserId = db.deviceBindings[parsed.data.deviceId];
 
+    if (boundUserId && boundUserId !== user?.id) {
+      res.status(409).json({ ok: false, error: 'This device is already linked to another account. Multiple accounts are not allowed.' });
+      return;
+    }
+
     if (!user) {
+      const ipHash = getRequestIpHash(req);
+      if (!canCreateAccountFromIp(ipHash)) {
+        res.status(429).json({ ok: false, error: 'Too many new accounts from this network today. Please try again later or contact support if this is a shared network.' });
+        return;
+      }
       if (boundUserId) {
         res.status(409).json({
           ok: false,
@@ -786,6 +721,7 @@ app.post('/api/auth/google', async (req, res) => {
       };
       db.users.push(user);
       db.deviceBindings[parsed.data.deviceId] = user.id;
+      recordAccountIp(ipHash);
       saveDb(db);
     }
 
