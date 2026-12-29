@@ -182,42 +182,10 @@ const DEFAULT_DB: DatabaseSchema = {
   users: [],
   deviceBindings: {},
   agentOffers: [
-    {
-      id: 'offer_40_99',
-      title: '40 Agents — ₹99',
-      priceInr: 99,
-      agentsCount: 40,
-      description: 'Starter pack with 40 authorized, opt-in business agent slots verified manually by admin.',
-      deliveryNote: 'Processed after payment verification. Only lawful opt-in business contacts are provided.',
-      active: true,
-    },
-    {
-      id: 'offer_50_120',
-      title: '50 Agents — ₹120',
-      priceInr: 120,
-      agentsCount: 50,
-      description: 'Growth pack with 50 authorized, opt-in business agent slots verified manually by admin.',
-      deliveryNote: 'Processed after payment verification. Only lawful opt-in business contacts are provided.',
-      active: true,
-    },
-    {
-      id: 'offer_80_149',
-      title: '80 Agents — ₹149',
-      priceInr: 149,
-      agentsCount: 80,
-      description: 'Value pack with 80 authorized, opt-in business agent slots verified manually by admin.',
-      deliveryNote: 'Processed after payment verification. Only lawful opt-in business contacts are provided.',
-      active: true,
-    },
-    {
-      id: 'offer_100_199',
-      title: '100 Agents — ₹199',
-      priceInr: 199,
-      agentsCount: 100,
-      description: 'Pro pack with 100 authorized, opt-in business agent slots verified manually by admin.',
-      deliveryNote: 'Processed after payment verification. Only lawful opt-in business contacts are provided.',
-      active: true,
-    },
+    { id: 'offer_40_99_v2', title: '40 Agents', priceInr: 99, agentsCount: 40, description: 'Starter pack · 40 agent slots', deliveryNote: 'Processed after payment verification. Only lawful opt-in business contacts are provided.', active: true },
+    { id: 'offer_50_149_v2', title: '50 Agents', priceInr: 149, agentsCount: 50, description: 'Growth pack · 50 agent slots', deliveryNote: 'Processed after payment verification. Only lawful opt-in business contacts are provided.', active: true },
+    { id: 'offer_100_199_v2', title: '100 Agents', priceInr: 199, agentsCount: 100, description: 'Pro pack · 100 agent slots', deliveryNote: 'Processed after payment verification. Only lawful opt-in business contacts are provided.', active: true },
+    { id: 'offer_140_249_v2', title: '140 Agents', priceInr: 249, agentsCount: 140, description: 'Ultimate pack · 140 agent slots', deliveryNote: 'Processed after payment verification. Only lawful opt-in business contacts are provided.', active: true },
   ],
   agentRequests: [],
   referrals: [],
@@ -272,7 +240,7 @@ function loadDb(): DatabaseSchema {
       ...parsed,
       agentOffers:
         Array.isArray(parsed.agentOffers) && parsed.agentOffers.length > 0 &&
-        !parsed.agentOffers.every((offer) => ['offer_100', 'offer_150'].includes(offer.id))
+        !parsed.agentOffers.some((offer) => ['offer_40_99', 'offer_50_120', 'offer_80_149', 'offer_100_199'].includes(offer.id))
           ? parsed.agentOffers
           : structuredClone(DEFAULT_DB.agentOffers),
       botTasks:
@@ -1122,9 +1090,13 @@ app.get('/api/wallet/summary', requireUser, (req: AuthedRequest, res) => {
   });
 });
 
+app.get('/api/wallet/config', (_req, res) => {
+  res.json({ ok: true, depositUpiId: process.env.DEPOSIT_UPI_ID?.trim() || '' });
+});
+
 app.post('/api/wallet/deposit', requireUser, (req: AuthedRequest, res) => {
   const schema = z.object({
-    amountInr: z.number().int().min(100, 'Minimum deposit amount is ₹100.').max(50000),
+    amountInr: z.number().int().min(50, 'Minimum deposit amount is ₹50.').max(50000),
     utrReference: z.string().trim().min(6).max(64),
   });
   const parsed = schema.safeParse(req.body);
@@ -1172,7 +1144,7 @@ app.post('/api/wallet/deposit', requireUser, (req: AuthedRequest, res) => {
 
 app.post('/api/wallet/withdraw', requireUser, (req: AuthedRequest, res) => {
   const schema = z.object({
-    amountInr: z.number().int().min(100, 'Minimum withdrawal amount is ₹100.').max(50000),
+    amountInr: z.number().int().min(50, 'Minimum withdrawal amount is ₹50.').max(50000),
     upiId: z.string().trim().min(5).max(100).regex(/^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+$/, 'Enter a valid UPI ID.'),
     accountName: z.string().trim().min(2).max(60),
   });
