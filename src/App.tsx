@@ -44,9 +44,23 @@ function readInitialView(): RouteView {
 }
 
 export default function App() {
-  const [view, setView] = useState<RouteView>('auth');
+  const [view, setView] = useState<RouteView>(PREVIEW_MODE ? 'home' : 'auth');
   const [menuOpen, setMenuOpen] = useState(false);
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const [user, setUser] = useState<UserProfile | null>(PREVIEW_MODE ? {
+    id: 'preview-user',
+    name: 'Preview User',
+    mobile: '',
+    email: 'preview@om-earns.local',
+    authMethod: 'password',
+    referralCode: 'PREVIEW01',
+    referredByCode: null,
+    verifiedReferralsCount: 0,
+    referralRewardBatchesClaimed: 0,
+    agentsBalance: 0,
+    walletBalanceInr: 0,
+    gamePointsBalance: 0,
+    createdAt: Date.now(),
+  } : null);
   const [welcomeOpen, setWelcomeOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const { isInstallable, isInstalled, install } = usePWAInstall();
