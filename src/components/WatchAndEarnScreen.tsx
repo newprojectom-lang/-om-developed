@@ -49,7 +49,7 @@ export const WatchAndEarnScreen: React.FC<WatchAndEarnScreenProps> = ({ onBack }
           <span className="rounded-xl bg-blue-50 px-3 py-2 text-sm font-black text-blue-700">{completedToday}/{dailyLimit}</span>
         </div>
         <div className="mt-4 h-3 overflow-hidden rounded-full bg-slate-100">
-          <div className="h-full rounded-full bg-gradient-to-r from-sky-500 to-violet-500" style={{ width: `${progress}%` }} />
+          <div className="h-full rounded-full bg-gradient-to-r from-sky-500 to-blue-500" style={{ width: `${progress}%` }} />
         </div>
         <p className="mt-2 text-xs text-slate-500">Aap roz maximum 20 eligible ads dekh sakte hain.</p>
         <button type="button" disabled className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-slate-200 px-4 text-sm font-bold text-slate-500">
@@ -64,8 +64,8 @@ export const WatchAndEarnScreen: React.FC<WatchAndEarnScreenProps> = ({ onBack }
           <p className="mt-3 text-sm font-extrabold text-slate-800">Wallet Rewards</p>
           <p className="mt-1 text-xs leading-5 text-slate-500">Verified eligible rewards Wallet mein dikhaye jayenge.</p>
         </div>
-        <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-white p-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-700"><CalendarDays className="h-5 w-5" /></div>
+        <div className="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-4">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-700"><CalendarDays className="h-5 w-5" /></div>
           <p className="mt-3 text-sm font-extrabold text-slate-800">Weekly Payout</p>
           <p className="mt-1 text-xs leading-5 text-slate-500">Eligible balance ka payment weekly schedule ke mutabik.</p>
         </div>
