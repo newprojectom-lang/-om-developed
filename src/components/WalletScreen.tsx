@@ -92,12 +92,12 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ user, onRequireAuth,
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-5 animate-fade-up">
       <button type="button" onClick={onBack} className="mb-3 inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm font-medium text-[#47607E]"><ArrowLeft className="h-4 w-4" />Home</button>
-      <h1 className="text-2xl font-black text-[#0B1F3A]">Wallet</h1>
+      <h1 className="text-2xl font-black text-[#092B61]">Wallet</h1>
       {!user ? (
         <div className="mt-5 rounded-3xl bg-white p-6 text-center shadow-sm">
           <WalletIcon className="mx-auto h-10 w-10 text-blue-600" />
           <p className="mt-3 text-sm text-slate-600">Sign in to view wallet and requests.</p>
-          <button onClick={onRequireAuth} className="mt-4 rounded-xl bg-[#0B1F3A] px-6 py-3 text-sm font-bold text-white">Sign In</button>
+          <button onClick={onRequireAuth} className="mt-4 rounded-xl bg-[#092B61] px-6 py-3 text-sm font-bold text-white">Sign In</button>
         </div>
       ) : (
         <>
@@ -110,11 +110,11 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ user, onRequireAuth,
             <button type="button" onClick={() => { setTab('withdraw'); setMessage(null); }} className={`rounded-full py-3 text-sm font-bold ${tab === 'withdraw' ? 'bg-[#1767B8] text-white' : 'text-slate-700'}`}>Withdrawal</button>
           </div>
           <form onSubmit={submit} className="mt-4 space-y-3 rounded-3xl bg-white p-5 shadow-sm">
-            <h2 className="font-bold text-[#0B1F3A]">{tab === 'deposit' ? 'Deposit Amount' : 'Withdrawal Amount'}</h2>
+            <h2 className="font-bold text-[#092B61]">{tab === 'deposit' ? 'Deposit Amount' : 'Withdrawal Amount'}</h2>
             <input type="number" min="50" step="1" value={amount} onChange={e => setAmount(e.target.value)} placeholder="Amount in ₹" className="min-h-12 w-full rounded-xl border border-sky-200 bg-[#F8FCFF] px-4 text-sm outline-none focus:border-blue-500" required />
             {tab === 'deposit' ? (
               <>
-              {!paymentStarted && <button type="button" onClick={openDepositPayment} className="min-h-12 w-full rounded-xl bg-gradient-to-r from-[#1767B8] to-[#6036B8] text-sm font-extrabold text-white">Pay ₹{Number(amount || 0)} with UPI</button>}
+              {!paymentStarted && <button type="button" onClick={openDepositPayment} className="min-h-12 w-full rounded-xl bg-gradient-to-r from-[#1767B8] to-[#0878F9] text-sm font-extrabold text-white">Pay ₹{Number(amount || 0)} with UPI</button>}
               <input value={utr} onChange={e => setUtr(e.target.value)} placeholder="UTR / Payment Reference" className="min-h-12 w-full rounded-xl border border-sky-200 bg-[#F8FCFF] px-4 text-sm outline-none focus:border-blue-500" required />
               </>
             ) : (
@@ -124,17 +124,17 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ user, onRequireAuth,
               </>
             )}
             {message && <p className={`rounded-xl px-3 py-2 text-xs font-semibold ${message.ok ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>{message.text}</p>}
-            <button type="submit" disabled={busy} className="min-h-12 w-full rounded-xl bg-[#0B1F3A] text-sm font-bold text-white disabled:opacity-60">{busy ? 'Submitting…' : tab === 'deposit' ? 'Submit Deposit Request' : 'Submit Withdrawal Request'}</button>
+            <button type="submit" disabled={busy} className="min-h-12 w-full rounded-xl bg-[#092B61] text-sm font-bold text-white disabled:opacity-60">{busy ? 'Submitting…' : tab === 'deposit' ? 'Submit Deposit Request' : 'Submit Withdrawal Request'}</button>
           </form>
           <section className="mt-5">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-bold text-[#0B1F3A]">{tab === 'deposit' ? 'Deposit History' : 'Withdrawal History'}</h2>
+              <h2 className="font-bold text-[#092B61]">{tab === 'deposit' ? 'Deposit History' : 'Withdrawal History'}</h2>
               <span className="text-xs text-slate-500">{history.length} requests</span>
             </div>
             {history.length === 0 ? <div className="rounded-2xl bg-white p-5 text-center text-sm text-slate-500">No {tab} history yet.</div> : (
               <div className="divide-y divide-sky-100 rounded-2xl bg-white shadow-sm">
                 {history.map(item => <div key={item.id} className="flex items-center justify-between gap-3 px-4 py-3">
-                  <div className="min-w-0"><p className="font-bold text-[#0B1F3A]">₹{item.amountInr}</p><p className="truncate text-xs text-slate-500">{item.utrReference || item.upiId || 'Request'} · {new Date(item.createdAt).toLocaleString()}</p></div>
+                  <div className="min-w-0"><p className="font-bold text-[#092B61]">₹{item.amountInr}</p><p className="truncate text-xs text-slate-500">{item.utrReference || item.upiId || 'Request'} · {new Date(item.createdAt).toLocaleString()}</p></div>
                   <span className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${statusStyle(item.status)}`}>{statusLabel(item.status)}</span>
                 </div>)}
               </div>
