@@ -3,6 +3,7 @@ export type RouteView =
   | 'agents'
   | 'refer'
   | 'tasks'
+  | 'myTasks'
   | 'dailyBonus'
   | 'wallet'
   | 'ongoing'
