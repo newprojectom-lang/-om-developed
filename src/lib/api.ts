@@ -3,7 +3,7 @@
 let userToken: string | null = null;
 let adminToken: string | null = null;
 
-const API_BASE_URL = 'http://sonic.visihost.in:25632';
+const API_BASE_URL = 'http://noi6.visihost.in:25662';
 const PREVIEW_MODE = import.meta.env.VITE_PREVIEW_MODE === 'true';
 
 const DEVICE_ID_KEY = 'om_dev_install_id';
