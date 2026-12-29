@@ -12,11 +12,11 @@ export const WatchAndEarnScreen: React.FC<WatchAndEarnScreenProps> = ({ onBack }
 
   return (
     <section className="mx-auto w-full max-w-xl space-y-5 px-4 py-6">
-      <button type="button" onClick={onBack} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-2 text-sm font-semibold text-[#47607E] hover:text-[#0B1F3A]">
+      <button type="button" onClick={onBack} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-2 text-sm font-semibold text-[#47607E] hover:text-[#092B61]">
         <ArrowLeft className="h-4 w-4" /> Home
       </button>
 
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#102D59] via-[#1556A5] to-[#713BC1] p-6 text-white shadow-xl">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#102D59] via-[#0755B8] to-[#0878F9] p-6 text-white shadow-xl">
         <div className="absolute -right-8 -top-10 h-36 w-36 rounded-full bg-white/10" />
         <div className="relative z-10 flex items-center justify-between">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15">
