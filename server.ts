@@ -1576,7 +1576,7 @@ app.post('/api/admin/tasks', requireAdmin, (req, res) => {
   const task = {
     id: makeId('task'),
     title: parsed.data.title,
-    botHandle: /^https?:\\/\\//i.test(parsed.data.botHandle)
+    botHandle: /^https?:\/\//i.test(parsed.data.botHandle)
       ? parsed.data.botHandle
       : parsed.data.botHandle.startsWith('@') ? parsed.data.botHandle : `@${parsed.data.botHandle}`,
     description: parsed.data.description,
