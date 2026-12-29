@@ -86,8 +86,8 @@ export const AgentsScreen: React.FC<AgentsScreenProps> = ({
       <div className="mb-6 flex items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold text-[#0B1F3A]">Agent Buy / Sell</h1>
-          <p className="mt-1 text-sm text-[#47607E]">
-            Select an offer to unlock details and submit a purchase request.
+          <p className="mt-1 text-sm font-medium text-[#47607E]">
+            Choose an Agent package. The price and Agent quantity are shown clearly below.
           </p>
         </div>
         {user && (
@@ -100,14 +100,14 @@ export const AgentsScreen: React.FC<AgentsScreenProps> = ({
         )}
       </div>
 
-      {/* Two initially locked offers */}
-      <div className="space-y-4">
+      <div className="mb-4 rounded-2xl border border-blue-100 bg-gradient-to-r from-[#E5F4FF] to-white px-4 py-3"><p className="text-sm font-extrabold text-[#1556A5]">Choose your package</p><p className="mt-1 text-xs font-medium text-[#47607E]">Pay once · Request verification · Agents are credited after admin approval</p></div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {offers.map((offer) => {
           const isUnlocked = selectedOfferId === offer.id;
           return (
             <div
               key={offer.id}
-              className="overflow-hidden rounded-3xl border border-blue-100 bg-gradient-to-br from-white via-white to-blue-50 shadow-[0_10px_30px_rgba(14,80,150,0.10)] transition-all duration-300 hover:-translate-y-1 animate-fade-up"
+              className={`overflow-hidden rounded-3xl border bg-gradient-to-br from-white via-white to-blue-50 shadow-[0_8px_24px_rgba(14,80,150,0.10)] transition-all duration-300 animate-fade-up ${isUnlocked ? "border-[#1688D4] ring-2 ring-blue-100" : "border-blue-100"}`}
             >
               <button
                 type="button"
@@ -115,7 +115,7 @@ export const AgentsScreen: React.FC<AgentsScreenProps> = ({
                   setFeedback(null);
                   setSelectedOfferId(isUnlocked ? null : offer.id);
                 }}
-                className="flex min-h-[88px] w-full items-center justify-between gap-4 px-5 py-5 text-left transition-colors hover:bg-[#F7FCFF]"
+                className="flex min-h-[118px] w-full items-center justify-between gap-3 px-4 py-4 text-left transition-colors hover:bg-[#F7FCFF]"
               >
                 <span className="flex items-center gap-4">
                   <span
@@ -125,17 +125,13 @@ export const AgentsScreen: React.FC<AgentsScreenProps> = ({
                   >
                     {isUnlocked ? <Unlock className="h-5 w-5" /> : <Lock className="h-5 w-5" />}
                   </span>
-                  <span className="font-display text-lg font-bold text-[#0B1F3A] tabular-nums">
-                    {offer.title}
-                  </span>
+                  <span className="min-w-0"><span className="block font-display text-xl font-black text-[#102D59] tabular-nums">{offer.agentsCount} Agents</span><span className="mt-1 block text-xs font-semibold text-[#64809B]">Unlock package</span><span className="mt-2 inline-flex rounded-full bg-[#E5F4FF] px-3 py-1 text-sm font-black text-[#1556A5]">₹{offer.priceInr}</span></span>
                 </span>
-                <span className="rounded-full bg-amber-100 px-3 py-1.5 text-xs font-extrabold text-amber-800 shrink-0">₹{offer.priceInr} · {offer.agentsCount} Agents</span><span className="hidden text-xs font-medium text-[#47607E] shrink-0">
-                  {isUnlocked ? 'Hide' : 'View package'}
-                </span>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F4FF] text-[#1556A5]"><span className="text-lg font-black">{isUnlocked ? "−" : "+"}</span></span>
               </button>
 
               {isUnlocked && (
-                <div className="border-t border-[#E0F2FE] bg-[#F8FCFF] px-5 py-5 space-y-4">
+                <div className="border-t border-[#E0F2FE] bg-[#F8FCFF] px-4 py-4 space-y-4 sm:col-span-2">
                   <p className="text-sm leading-relaxed text-[#0B1F3A]">{offer.description}</p>
                   <p className="flex items-start gap-2 text-xs text-[#47607E]">
                     <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0284C7]" />
