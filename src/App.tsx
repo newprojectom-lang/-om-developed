@@ -12,6 +12,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { HomeScreen } from './components/HomeScreen';
+import { ExploreScreen } from './components/ExploreScreen';
 import { OngoingScreen } from './components/OngoingScreen';
 import { DailyCheckInScreen } from './components/DailyCheckInScreen';
 import { AgentsScreen } from './components/AgentsScreen';
@@ -118,7 +119,6 @@ useEffect(() => {
       {welcomeOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/45 px-6">
           <div className="w-full max-w-sm rounded-3xl bg-white p-7 text-center shadow-2xl">
-            <img src="/om-developed-logo.png" alt="OM DEVELOPED" className="mx-auto mb-4 h-20 w-20 rounded-2xl object-contain" />
             <h2 className="text-2xl font-black text-[#102D59]">Welcome Back!</h2>
             <p className="mt-2 text-sm text-slate-500">Welcome to OM DEVELOPED</p>
           </div>
@@ -133,8 +133,10 @@ useEffect(() => {
             onClick={() => navigate('home')}
             className="flex items-center justify-center gap-2 font-display text-lg font-extrabold tracking-tight text-[#0B1F3A] whitespace-nowrap"
           >
-            <img src="/om-developed-logo.png" alt="OM DEVELOPED" className="h-10 w-10 rounded-xl object-contain" />
-            <span>OM DEVELOPED</span>
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#B8D9F4] bg-white px-4 py-2 text-sm font-extrabold tracking-wide text-[#1556A5] shadow-sm">
+              <span aria-hidden="true" className="text-base">🇮🇳</span>
+              <span>Made in India</span>
+            </span>
           </button>
 
           {/* Three-dot menu (⋮) holding Profile, History, Watch & Earn, Wallet, Gmail, Install, Export, Sign In */}
@@ -266,6 +268,7 @@ useEffect(() => {
 
       <main className="pb-28">
         {view === 'home' && <HomeScreen onNavigate={navigate} user={user} />}
+        {view === 'explore' && <ExploreScreen onNavigate={navigate} onBack={() => navigate('home')} />}
         {view === 'agents' && (
           <AgentsScreen
             user={user}
