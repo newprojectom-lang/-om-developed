@@ -90,21 +90,32 @@ export async function apiRequest<T = Record<string, unknown>>(
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
 
-    const json = (await res.json()) as { ok?: boolean; error?: string } & T;
+    const responseText = await res.text();
+    let json: ({ ok?: boolean; error?: string } & T);
+    try {
+      json = JSON.parse(responseText) as { ok?: boolean; error?: string } & T;
+    } catch {
+      return {
+        ok: false,
+        error: `Server returned an invalid response (HTTP ${res.status}). Please check the API server.`,
+        data: {} as T,
+      };
+    }
 
     if (!res.ok || json.ok === false) {
       return {
         ok: false,
-        error: json.error || `Request failed (${res.status})`,
+        error: json.error || `Request failed (HTTP ${res.status})`,
         data: json as T,
       };
     }
 
     return { ok: true, data: json as T };
-  } catch {
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : 'Unknown connection error';
     return {
       ok: false,
-      error: 'Network error. Please check your connection.',
+      error: `Connection failed: ${detail}`,
       data: {} as T,
     };
   }
