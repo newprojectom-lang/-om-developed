@@ -290,7 +290,8 @@ useEffect(() => {
       <main className="pb-28">
         <Suspense fallback={<div className="mx-auto flex min-h-[45vh] max-w-xl items-center justify-center px-4 text-sm font-semibold text-[#47607E]">Loading…</div>}>
         {view === 'home' && <HomeScreen onNavigate={navigate} user={user} />}
-        {view === 'explore' && <ExploreScreen onNavigate={navigate} onBack={() => navigate('home')} user={user} />}\n        {view === 'quickExplore' && <ExploreScreen onNavigate={navigate} onBack={() => navigate('home')} user={user} quickOnly />}
+        {view === 'explore' && <ExploreScreen onNavigate={navigate} onBack={() => navigate('home')} user={user} />}
+        {view === 'quickExplore' && <ExploreScreen onNavigate={navigate} onBack={() => navigate('home')} user={user} quickOnly />}
         {view === 'campaign' && <CampaignScreen onBack={() => navigate('home')} user={user} onRequireAuth={() => navigate('auth')} />}
         {view === 'agents' && (
           <AgentsScreen
