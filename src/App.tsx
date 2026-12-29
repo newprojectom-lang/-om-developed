@@ -6,6 +6,7 @@ import {
   LogOut,
   Mail,
   MoreVertical,
+  PlayCircle,
   Smartphone,
   User,
   Wallet,
@@ -17,6 +18,7 @@ import { AgentsScreen } from './components/AgentsScreen';
 import { ReferScreen } from './components/ReferScreen';
 import { BotTasksScreen } from './components/BotTasksScreen';
 import { MyTasksScreen } from './components/MyTasksScreen';
+import { WatchAndEarnScreen } from './components/WatchAndEarnScreen';
 import { WalletScreen } from './components/WalletScreen';
 import { HistoryScreen, ProfileScreen } from './components/ProfileHistoryScreens';
 import { GmailProductivityScreen } from './components/GmailProductivityScreen';
@@ -175,6 +177,15 @@ useEffect(() => {
                   <button
                     type="button"
                     role="menuitem"
+                    onClick={() => navigate('watchEarn')}
+                    className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-semibold text-[#0B1F3A] hover:bg-[#EDF7FF]"
+                  >
+                    <PlayCircle className="h-4 w-4 text-violet-600" />
+                    Watch Ads & Earn
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
                     onClick={() => navigate('wallet')}
                     className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-medium text-[#0B1F3A] hover:bg-[#EDF7FF]"
                   >
@@ -272,6 +283,7 @@ useEffect(() => {
           />
         )}
         {view === 'myTasks' && <MyTasksScreen userId={user?.id || 'preview-user'} onBack={() => navigate('home')} />}
+        {view === 'watchEarn' && <WatchAndEarnScreen onBack={() => navigate('home')} />}
         {view === 'tasks' && (
           <BotTasksScreen
             user={user}
