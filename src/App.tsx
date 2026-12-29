@@ -39,7 +39,7 @@ const PREVIEW_USER: UserProfile = {
   name: 'Preview Tester',
   mobile: '9999999999',
   email: 'preview@om-developed.local',
-  authMethod: 'mobile_otp',
+  authMethod: 'password',
   referralCode: 'PREVIEW01',
   referredByCode: null,
   verifiedReferralsCount: 0,
