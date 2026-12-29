@@ -82,6 +82,7 @@
   body {
     font-family: var(--font-sans);
     background-color: #EAF5FF;
+    touch-action: manipulation;
     color: #092B61;
     -webkit-tap-highlight-color: transparent;
   }
@@ -257,3 +258,14 @@
 .om-day-cell:active { transform: scale(0.96); }
 @keyframes om-daily-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .om-daily-card, .om-day-cell { animation: none !important; transition: none !important; } }
+
+
+/* Shared OM EARNS app canvas: soft blue with a subtle green glow, matching login */
+.app-shell-bg {
+  min-height: 100dvh;
+  background-color: #EAF5FF;
+  background-image:
+    radial-gradient(ellipse 65% 36% at 100% 0%, rgba(74, 222, 128, 0.15), transparent 72%),
+    radial-gradient(ellipse 58% 34% at 0% 30%, rgba(56, 189, 248, 0.16), transparent 72%),
+    linear-gradient(135deg, rgba(255,255,255,0.72) 0%, rgba(234,245,255,0.94) 54%, rgba(220,252,231,0.32) 100%);
+}
