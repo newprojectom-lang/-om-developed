@@ -111,7 +111,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
   };
 
   return (
-    <div className="relative isolate min-h-[calc(100dvh-56px)] overflow-hidden bg-[#EAF5FF] px-3 py-3 sm:py-5">
+    <div className="relative isolate box-border min-h-[100dvh] overflow-x-hidden overflow-y-auto bg-[#EAF5FF] px-3 pt-[max(72px,calc(env(safe-area-inset-top,0px)+32px))] pb-6">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute -left-24 top-8 h-72 w-72 rounded-full bg-sky-400/45 blur-[90px]" />
         <div className="absolute -right-24 top-24 h-80 w-80 rounded-full bg-emerald-400/35 blur-[100px]" />
