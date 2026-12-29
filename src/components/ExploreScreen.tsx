@@ -38,7 +38,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({ onNavigate, onBack
         <div className="space-y-3"><div><h2 className="text-lg font-black text-[#102D59]">Account Opening Campaigns</h2><p className="mt-1 text-xs text-slate-500">Eligible new-customer account offers.</p></div>
           <button type="button" onClick={() => onNavigate('campaign')} className="flex w-full items-center gap-3 rounded-2xl border border-red-100 bg-white p-3 text-left shadow-[0_8px_24px_rgba(20,70,120,0.09)] active:scale-[0.99]">
             <span className="flex h-16 w-20 shrink-0 items-center justify-center rounded-xl bg-white p-1"><img src="https://images.seeklogo.com/logo-png/48/1/airtel-payments-logo-png_seeklogo-483061.png" alt="Airtel Payments Bank logo" className="max-h-full max-w-full object-contain" /></span>
-            <span className="min-w-0 flex-1"><span className="block text-sm font-black text-[#102D59]">Airtel Payments Bank</span><span className="mt-1 block text-xs text-slate-500">New customers only</span><span className="mt-1 block text-xs font-extrabold text-red-600">Payout ₹120</span></span>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-black text-[#102D59]">Airtel Payments Bank</span><span className="mt-1 block text-xs text-slate-500">New customers only</span><span className="mt-1 block text-xs font-extrabold text-red-600">Normal ₹100 · Self lead up to ₹130</span></span>
             <span className="flex shrink-0 items-center gap-1 rounded-full bg-red-50 px-3 py-2 text-xs font-extrabold text-red-600">View <ChevronRight className="h-3.5 w-3.5" /></span>
           </button>
         </div>
