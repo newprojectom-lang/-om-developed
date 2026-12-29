@@ -1,99 +1,59 @@
 import React from 'react';
-import { ArrowLeft, CheckCircle2, Coins, Gift, ShieldCheck, Trophy, LockKeyhole } from 'lucide-react';
+import { ArrowLeft, Check, Gift } from 'lucide-react';
 
 interface Props { onBack: () => void; }
 
-const DAYS_PER_STRIP = 7;
-const PREVIEW_CURRENT_DAY = 1;
+const CURRENT_DAY = 1;
+const days = Array.from({ length: 7 }, (_, index) => index + 1);
 
 export const DailyCheckInScreen: React.FC<Props> = ({ onBack }) => {
-  const stripStart = Math.floor((PREVIEW_CURRENT_DAY - 1) / DAYS_PER_STRIP) * DAYS_PER_STRIP + 1;
-  const stripEnd = Math.min(stripStart + DAYS_PER_STRIP - 1, 28);
-  const days = Array.from({ length: stripEnd - stripStart + 1 }, (_, index) => stripStart + index);
-
   return (
-    <section className="mx-auto w-full max-w-2xl space-y-3 px-3 py-4 pb-8">
-      <button type="button" onClick={onBack} className="inline-flex min-h-9 items-center gap-2 rounded-xl px-1 text-sm font-semibold text-slate-600">
+    <section className="om-daily mx-auto w-full max-w-xl px-4 pb-8 pt-3 text-black">
+      <button type="button" onClick={onBack} className="mb-3 inline-flex min-h-10 items-center gap-2 rounded-xl px-1 text-sm font-bold text-black transition active:scale-95">
         <ArrowLeft className="h-4 w-4" /> Home
       </button>
 
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#1257A5] to-[#278DDA] px-4 py-4 text-white shadow-md">
-        <div className="absolute -right-7 -top-10 h-28 w-28 rounded-full bg-white/10" />
-        <div className="relative flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25"><Gift className="h-5 w-5" /></span>
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-blue-100">OM EARNS REWARDS</p>
-              <h1 className="text-xl font-black leading-tight">Daily Check-in</h1>
-              <p className="mt-0.5 text-xs text-blue-100">Roz check-in karo, coins pao!</p>
-            </div>
-          </div>
-          <div className="shrink-0 rounded-xl border border-white/20 bg-white/15 px-3 py-2 text-right">
-            <p className="text-[10px] font-semibold text-blue-100">TOTAL REWARD</p>
-            <p className="text-2xl font-black leading-none">₹15</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-3 gap-2">
-        <div className="rounded-xl border border-blue-100 bg-white px-2 py-3 text-center shadow-sm">
-          <Coins className="mx-auto h-5 w-5 text-blue-600" />
-          <p className="mt-1 text-lg font-black leading-tight text-[#15599F]">₹0.50</p>
-          <p className="text-[10px] font-semibold text-slate-500">Daily coins</p>
-        </div>
-        <div className="rounded-xl border border-blue-100 bg-white px-2 py-3 text-center shadow-sm">
-          <Trophy className="mx-auto h-5 w-5 text-blue-600" />
-          <p className="mt-1 text-lg font-black leading-tight text-[#15599F]">₹1.00</p>
-          <p className="text-[10px] font-semibold text-slate-500">Day 28 bonus</p>
-        </div>
-        <div className="rounded-xl border border-blue-100 bg-white px-2 py-3 text-center shadow-sm">
-          <CheckCircle2 className="mx-auto h-5 w-5 text-blue-600" />
-          <p className="mt-1 text-lg font-black leading-tight text-[#15599F]">28</p>
-          <p className="text-[10px] font-semibold text-slate-500">Days streak</p>
-        </div>
-      </div>
-
-      <div className="rounded-2xl border border-blue-100 bg-white p-3 shadow-sm">
-        <div className="mb-3 flex items-center justify-between gap-2">
+      <div className="om-daily-card relative overflow-hidden rounded-3xl border border-blue-100 bg-white p-4 shadow-sm">
+        <div className="flex items-center gap-3">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-700"><Gift className="h-6 w-6" /></span>
           <div>
-            <h2 className="text-sm font-extrabold text-[#164F8C]">Your reward journey</h2>
-            <p className="text-[11px] text-slate-500">One week at a time · 7 days per strip</p>
+            <h1 className="text-xl font-black text-black">Daily Check-in</h1>
+            <p className="text-sm font-medium text-black">Roz aao aur reward pao</p>
           </div>
-          <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-extrabold text-blue-700">Days {stripStart}–{stripEnd}</span>
         </div>
 
-        <div className="grid grid-cols-7 gap-1.5">
+        <div className="mt-4 rounded-2xl bg-blue-50 p-3 text-center">
+          <p className="text-xs font-bold text-black">28 din poore karne par total reward</p>
+          <p className="mt-1 text-3xl font-black text-black">₹15</p>
+          <p className="mt-1 text-xs font-semibold text-black">₹0.50 har din + aakhri din ₹1 extra</p>
+        </div>
+
+        <div className="mt-4 flex items-center justify-between">
+          <h2 className="text-sm font-extrabold text-black">Pehle 7 din</h2>
+          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-black">Day 1 of 28</span>
+        </div>
+        <div className="mt-2 grid grid-cols-7 gap-1.5">
           {days.map((day) => (
-            <div key={day} className={`min-w-0 rounded-xl border px-1 py-2 text-center ${day === PREVIEW_CURRENT_DAY ? 'border-blue-400 bg-blue-50 ring-1 ring-blue-200' : 'border-slate-100 bg-[#F8FBFF]'}`}>
-              <p className="text-[9px] font-bold uppercase text-slate-500">Day</p>
-              <p className="text-base font-black leading-tight text-[#174F89]">{day}</p>
-              <Coins className="mx-auto mt-1 h-3.5 w-3.5 text-blue-500" />
-              <p className="mt-0.5 text-[9px] font-extrabold leading-tight text-blue-700">₹0.50</p>
-              {day === 28 && <span className="mt-1 block text-[8px] font-black text-amber-600">+₹1</span>}
+            <div key={day} className={`om-day-cell rounded-xl border p-2 text-center ${day === CURRENT_DAY ? 'border-blue-500 bg-blue-50' : 'border-slate-200 bg-white'}`}>
+              <p className="text-[10px] font-bold text-black">DAY</p>
+              <p className="text-lg font-black text-black">{day}</p>
+              <p className="mt-1 text-[10px] font-bold text-black">₹0.50</p>
+              {day === CURRENT_DAY && <span className="mt-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-white"><Check className="h-3 w-3" /></span>}
             </div>
           ))}
         </div>
 
-        <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-[#F0F7FF] px-3 py-2">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-blue-600"><LockKeyhole className="h-4 w-4" /></span>
-            <div><p className="text-[11px] font-extrabold text-[#164F8C]">28-day streak bonus</p><p className="text-[10px] text-slate-500">All days complete = extra ₹1</p></div>
-          </div>
-          <p className="shrink-0 text-sm font-black text-blue-700">₹15.00</p>
+        <div className="mt-4 space-y-2 rounded-2xl border border-slate-200 p-3">
+          <p className="text-sm font-extrabold text-black">Kaise milega?</p>
+          <p className="text-sm font-medium text-black">1. Har din app kholo.</p>
+          <p className="text-sm font-medium text-black">2. Check-in button dabao.</p>
+          <p className="text-sm font-medium text-black">3. 28 din lagatar poore karo.</p>
         </div>
-      </div>
 
-      <div className="rounded-2xl bg-gradient-to-r from-[#155DA8] to-[#258BD4] p-3 text-white shadow-sm">
-        <div className="flex items-center justify-between gap-3">
-          <div><p className="text-[10px] font-bold text-blue-100">TODAY'S CHECK-IN</p><p className="mt-0.5 text-lg font-black">Earn ₹0.50 coins</p></div>
-          <button type="button" disabled className="rounded-xl bg-white/20 px-4 py-2.5 text-xs font-extrabold text-white opacity-80">Coming Soon</button>
-        </div>
-        <p className="mt-2 text-[10px] text-blue-100">Check-in aur wallet reward abhi activate nahi hue hain.</p>
-      </div>
-
-      <div className="flex items-start gap-2 rounded-xl border border-blue-100 bg-white px-3 py-2.5 text-[10px] leading-4 text-slate-500">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
-        <span>Preview design: abhi streak save, daily claim aur wallet credit backend se connected nahi hain. 28 din lagatar complete karne par ₹14 daily rewards + ₹1 bonus = ₹15.</span>
+        <button type="button" disabled className="mt-4 w-full rounded-2xl bg-blue-600 px-4 py-3 text-sm font-extrabold text-white opacity-75">
+          Check-in abhi shuru nahi hua
+        </button>
+        <p className="mt-2 text-center text-[11px] font-medium text-black">Abhi sirf preview hai. Button aur wallet reward activate nahi hain.</p>
       </div>
     </section>
   );
