@@ -8,8 +8,8 @@ interface ExploreScreenProps {
 }
 
 const exploreItems = [
-  { title: 'Daily Check-in', description: 'Complete your daily streak and view the 28-day reward plan.', detail: '₹0.50 daily · ₹15 total', Icon: Gift, route: 'dailyBonus' as RouteView, tone: 'from-blue-600 to-cyan-500' },
-  { title: 'Watch Ads & Earn', description: 'Open the ad rewards area and see the available earning experience.', detail: 'Ad availability depends on integration', Icon: PlayCircle, route: 'watchEarn' as RouteView, tone: 'from-indigo-600 to-blue-500' },
+  { title: 'Daily Check-in', description: 'Complete your daily streak and view the 28-day reward plan.', detail: '₹0.50 daily · ₹15 total', Icon: Gift, route: 'dailyBonus' as RouteView, tone: 'from-[#1556A5] to-[#43A5E8]' },
+  { title: 'Watch Ads & Earn', description: 'Open the ad rewards area and see the available earning experience.', detail: 'Ad availability depends on integration', Icon: PlayCircle, route: 'watchEarn' as RouteView, tone: 'from-[#287BC6] to-[#123B78]' },
 ];
 
 export const ExploreScreen: React.FC<ExploreScreenProps> = ({ onNavigate, onBack }) => (
