@@ -122,7 +122,7 @@ useEffect(() => {
           <div className="w-full max-w-sm text-center text-white">
             <div className="relative mx-auto mb-6 flex h-40 w-40 items-center justify-center">
               <div className="absolute inset-2 rounded-full bg-cyan-300/10 blur-2xl" />
-              <img src="/om-developed-logo.png" alt="OM EARNS" className="relative h-36 w-36 object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.22)]" />
+              <img src="/om-earns-logo.svg" alt="OM EARNS" className="relative h-36 w-36 object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.22)]" />
             </div>
             <h2 className="text-3xl font-black tracking-tight">OM EARNS</h2>
             <p className="mt-2 text-sm font-semibold text-blue-100">India’s First Multitasking App</p>
