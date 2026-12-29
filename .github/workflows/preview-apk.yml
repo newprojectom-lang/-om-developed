@@ -1,4 +1,4 @@
-name: OM DEVELOPED Preview APK (No Login)
+name: OM EARNS Testing APK (Login Required)
 
 on:
   workflow_dispatch:
@@ -58,7 +58,7 @@ jobs:
       - name: Upload preview APK
         uses: actions/upload-artifact@v4
         with:
-          name: OM-DEVELOPED-TESTING-NO-LOGIN
+          name: OM-EARNS-TESTING-LOGIN-REQUIRED
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
