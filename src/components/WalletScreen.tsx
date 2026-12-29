@@ -27,7 +27,7 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ user, onRequireAuth,
   const [withdrawals, setWithdrawals] = useState<WalletRequest[]>([]);
   const [tab, setTab] = useState<'deposit' | 'withdraw'>('deposit');
   const [amount, setAmount] = useState('50');
-  const [depositUpiId, setDepositUpiId] = useState('');
+  const [depositUpiId, setDepositUpiId] = useState('8979466257@mbk');
   const [paymentStarted, setPaymentStarted] = useState(false);
   const [utr, setUtr] = useState('');
   const [upiId, setUpiId] = useState('');
@@ -52,7 +52,7 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ user, onRequireAuth,
   };
   useEffect(() => { load(); }, [user]);
   useEffect(() => {
-    fetch('/api/wallet/config').then(r => r.json()).then(data => setDepositUpiId(data.depositUpiId || '')).catch(() => setDepositUpiId(''));
+    fetch('/api/wallet/config').then(r => r.json()).then(data => { if (data.depositUpiId) setDepositUpiId(data.depositUpiId); }).catch(() => {});
   }, []);
   const openDepositPayment = () => {
     const value = Number(amount);
