@@ -26,7 +26,9 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ user, onRequireAuth,
   const [deposits, setDeposits] = useState<WalletRequest[]>([]);
   const [withdrawals, setWithdrawals] = useState<WalletRequest[]>([]);
   const [tab, setTab] = useState<'deposit' | 'withdraw'>('deposit');
-  const [amount, setAmount] = useState('100');
+  const [amount, setAmount] = useState('50');
+  const [depositUpiId, setDepositUpiId] = useState('');
+  const [paymentStarted, setPaymentStarted] = useState(false);
   const [utr, setUtr] = useState('');
   const [upiId, setUpiId] = useState('');
   const [accountName, setAccountName] = useState('');
@@ -49,13 +51,25 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ user, onRequireAuth,
     }
   };
   useEffect(() => { load(); }, [user]);
+  useEffect(() => {
+    fetch('/api/wallet/config').then(r => r.json()).then(data => setDepositUpiId(data.depositUpiId || '')).catch(() => setDepositUpiId(''));
+  }, []);
+  const openDepositPayment = () => {
+    const value = Number(amount);
+    if (!Number.isInteger(value) || value < 50) { setMessage({ ok: false, text: 'Minimum deposit ₹50 hai.' }); return; }
+    if (!depositUpiId) { setMessage({ ok: false, text: 'Deposit UPI ID abhi configure nahi hai.' }); return; }
+    const params = new URLSearchParams({ pa: depositUpiId, pn: 'OM EARNS', am: value.toFixed(2), cu: 'INR', tn: 'OM EARNS Wallet Deposit' });
+    window.location.href = 'upi://pay?' + params.toString();
+    setPaymentStarted(true);
+    setMessage({ ok: true, text: 'Payment complete karke wapas aao aur UTR enter karo.' });
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) { onRequireAuth(); return; }
     const value = Number(amount);
-    if (!Number.isInteger(value) || value < 100) {
-      setMessage({ ok: false, text: 'Minimum amount ₹100 hai.' }); return;
+    if (!Number.isInteger(value) || value < 50) {
+      setMessage({ ok: false, text: 'Minimum amount ₹50 hai.' }); return;
     }
     if (tab === 'deposit' && utr.trim().length < 6) {
       setMessage({ ok: false, text: 'Valid UTR / payment reference enter karein.' }); return;
@@ -70,7 +84,7 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ user, onRequireAuth,
     setBusy(false);
     if (!res.ok) { setMessage({ ok: false, text: res.error || 'Request submit nahi hui.' }); return; }
     setMessage({ ok: true, text: tab === 'deposit' ? 'Deposit request submit ho gayi. Verification ke baad balance update hoga.' : 'Withdrawal request submit ho gayi. Admin review ke baad status update hoga.' });
-    setUtr(''); setUpiId(''); setAccountName('');
+    setUtr(''); setUpiId(''); setAccountName(''); setPaymentStarted(false);
     await load();
   };
 
@@ -97,9 +111,12 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ user, onRequireAuth,
           </div>
           <form onSubmit={submit} className="mt-4 space-y-3 rounded-3xl bg-white p-5 shadow-sm">
             <h2 className="font-bold text-[#0B1F3A]">{tab === 'deposit' ? 'Deposit Amount' : 'Withdrawal Amount'}</h2>
-            <input type="number" min="100" step="1" value={amount} onChange={e => setAmount(e.target.value)} placeholder="Amount in ₹" className="min-h-12 w-full rounded-xl border border-sky-200 bg-[#F8FCFF] px-4 text-sm outline-none focus:border-blue-500" required />
+            <input type="number" min="50" step="1" value={amount} onChange={e => setAmount(e.target.value)} placeholder="Amount in ₹" className="min-h-12 w-full rounded-xl border border-sky-200 bg-[#F8FCFF] px-4 text-sm outline-none focus:border-blue-500" required />
             {tab === 'deposit' ? (
+              <>
+              {!paymentStarted && <button type="button" onClick={openDepositPayment} className="min-h-12 w-full rounded-xl bg-gradient-to-r from-[#1767B8] to-[#6036B8] text-sm font-extrabold text-white">Pay ₹{Number(amount || 0)} with UPI</button>}
               <input value={utr} onChange={e => setUtr(e.target.value)} placeholder="UTR / Payment Reference" className="min-h-12 w-full rounded-xl border border-sky-200 bg-[#F8FCFF] px-4 text-sm outline-none focus:border-blue-500" required />
+              </>
             ) : (
               <>
                 <input value={accountName} onChange={e => setAccountName(e.target.value)} placeholder="UPI account holder name" className="min-h-12 w-full rounded-xl border border-sky-200 bg-[#F8FCFF] px-4 text-sm outline-none focus:border-blue-500" required />
