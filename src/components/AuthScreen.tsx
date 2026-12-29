@@ -88,7 +88,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
       setMessage({ type: 'err', text: 'Google Sign-In is not configured on the server yet.' });
       return;
     }
-    setLoading(true);
+    setGoogleLoading(true);
     try {
       try { await GoogleSignIn.signOut(); } catch { /* no previous session */ }
       const result = await GoogleSignIn.signIn();
@@ -102,7 +102,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
     } catch (error) {
       setMessage({ type: 'err', text: error instanceof Error ? error.message : 'Google Login failed.' });
     } finally {
-      setLoading(false);
+      setGoogleLoading(false);
     }
   };
 
