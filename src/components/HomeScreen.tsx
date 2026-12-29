@@ -3,11 +3,14 @@ import {
   Bot, ChevronRight, Gift, Users, Wallet,
   Sparkles, CircleHelp, Star, Zap
 } from 'lucide-react';
-import type { RouteView } from '../types';
+import type { RouteView, UserProfile } from '../types';
 
 interface HomeScreenProps {
   onNavigate: (view: RouteView) => void;
+  user: UserProfile | null;
 }
+
+const OFFERWALL_URL = 'https://offerwall.gg/wall/24ce3f35b2cba29e5e6fdb6a9068e1ef';
 
 const quickActions = [
   { title: 'Daily Check-in', subtitle: '28-day check-in calendar', Icon: Gift, color: 'from-orange-400 to-pink-500', route: 'dailyBonus' as RouteView },
@@ -18,16 +21,26 @@ const mainActions = [
   { title: 'Bot Tasks', subtitle: 'Explore available tasks', Icon: Bot, color: 'bg-violet-50 text-violet-700', route: 'tasks' as RouteView },
 ];
 
-export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => (
+export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate, user }) => {
+  const openOfferwall = () => {
+    if (!user) {
+      onNavigate('auth');
+      return;
+    }
+    const url = `${OFFERWALL_URL}?userId=${encodeURIComponent(user.id)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
+  return (
   <section aria-label="Home" className="mx-auto w-full max-w-xl space-y-6 px-4 pb-8 pt-5 sm:max-w-3xl">
     <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#102D59] via-[#1556A5] to-[#6036B8] p-6 text-white shadow-xl">
       <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-white/10" />
       <div className="relative z-10 flex items-center justify-between gap-3">
         <div className="max-w-[65%]">
-<h1 className="mt-4 text-3xl font-black leading-tight">Watch & Earn</h1>
-          <p className="mt-2 text-sm leading-6 text-blue-100">Explore activities, complete tasks and enjoy your app experience.</p>
-          <button onClick={() => onNavigate('watchEarn')} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-[#164B91] shadow-lg active:scale-95">
-            Start Now <ChevronRight className="h-4 w-4" />
+          <h1 className="mt-4 text-3xl font-black leading-tight">Offerwall</h1>
+          <p className="mt-2 text-sm leading-6 text-blue-100">Complete partner offers and earn Offerwall Coins in your account.</p>
+          <button onClick={openOfferwall} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-[#164B91] shadow-lg active:scale-95">
+            Explore Offers <ChevronRight className="h-4 w-4" />
           </button>
         </div>
         <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-[28px] bg-white/15">
@@ -36,7 +49,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => (
       </div>
       <div className="relative z-10 mt-5 flex items-center gap-2 text-xs font-semibold text-blue-100">
         <Star className="h-4 w-4 fill-yellow-300 text-yellow-300" />
-        Discover features and rewards in one place
+        Earn rewards by completing eligible partner offers
       </div>
     </div>
 
@@ -113,4 +126,5 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => (
       <p className="mt-1 text-xs text-slate-400">Thanks for being with us!</p>
     </div>
   </section>
-);
+  );
+};
