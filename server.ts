@@ -723,6 +723,9 @@ app.post('/api/auth/google', async (req, res) => {
       db.deviceBindings[parsed.data.deviceId] = user.id;
       recordAccountIp(ipHash);
       saveDb(db);
+    } else if (!boundUserId) {
+      db.deviceBindings[parsed.data.deviceId] = user.id;
+      saveDb(db);
     }
 
     const token = signToken({
