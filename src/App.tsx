@@ -60,7 +60,7 @@ function readInitialView(): RouteView {
 }
 
 export default function App() {
-  const [view, setView] = useState<RouteView>(readInitialView);
+  const [view, setView] = useState<RouteView>(() => PREVIEW_MODE ? readInitialView() : 'auth');
   const [menuOpen, setMenuOpen] = useState(false);
   const [user, setUser] = useState<UserProfile | null>(PREVIEW_MODE ? PREVIEW_USER : null);
   const [welcomeOpen, setWelcomeOpen] = useState(false);
@@ -162,7 +162,7 @@ useEffect(() => {
           </button>
 
           {/* Three-dot menu (⋮) holding Profile, History, Watch & Earn, Wallet, Gmail, Install, Export, Sign In */}
-          {view !== 'admin' && (
+          {view !== 'admin' && view !== 'auth' && (
             <div ref={menuRef} className="absolute right-4 top-1/2 -translate-y-1/2">
               <button
                 type="button"
@@ -373,7 +373,6 @@ useEffect(() => {
               setUser(loggedInUser);
               navigate('home');
             }}
-            onBack={() => navigate('home')}
           />
         )}
         {view === 'admin' && <AdminPanel onExit={() => navigate('home')} />}
