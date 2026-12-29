@@ -110,7 +110,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
   };
 
   return (
-    <div className="relative isolate min-h-[calc(100dvh-56px)] overflow-hidden bg-[#EAF5FF] px-4 py-7 sm:py-10">
+    <div className="relative isolate min-h-[calc(100dvh-56px)] overflow-hidden bg-[#EAF5FF] px-3 py-3 sm:py-5">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute -left-24 top-8 h-72 w-72 rounded-full bg-sky-400/45 blur-[90px]" />
         <div className="absolute -right-24 top-24 h-80 w-80 rounded-full bg-emerald-400/35 blur-[100px]" />
@@ -119,39 +119,39 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
       </div>
 
       <div className="mx-auto w-full max-w-md animate-fade-up">
-        <button type="button" onClick={onBack} className="mb-4 inline-flex min-h-[42px] items-center gap-2 rounded-full border border-white/70 bg-white/55 px-4 text-sm font-semibold text-[#164477] shadow-sm backdrop-blur-xl hover:bg-white/80">
+        <button type="button" onClick={onBack} className="mb-2 inline-flex min-h-[36px] items-center gap-2 rounded-full border border-white/70 bg-white/55 px-4 text-sm font-semibold text-[#164477] shadow-sm backdrop-blur-xl hover:bg-white/80">
           <ArrowLeft className="h-4 w-4" /> Home
         </button>
 
-        <section className="relative overflow-hidden rounded-[2rem] border border-white/80 bg-white/35 p-4 shadow-[0_24px_70px_rgba(13,75,145,0.20)] backdrop-blur-2xl sm:p-6">
+        <section className="relative overflow-hidden rounded-[2rem] border border-white/80 bg-white/35 p-3 shadow-[0_24px_70px_rgba(13,75,145,0.20)] backdrop-blur-2xl sm:p-5">
           <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-emerald-300/35 blur-3xl" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-16 h-52 w-52 rounded-full bg-blue-400/30 blur-3xl" />
 
           <div className="relative text-center">
-            <div className="relative mx-auto mb-3 flex h-28 w-28 items-center justify-center rounded-full border border-cyan-200/80 bg-gradient-to-br from-[#062B73] via-[#0757B8] to-[#06316B] shadow-[0_0_0_5px_rgba(255,255,255,0.55),0_0_35px_rgba(0,153,255,0.55)]">
+            <div className="relative mx-auto mb-1 flex h-[4.2rem] w-[4.2rem] items-center justify-center rounded-full border border-cyan-200/80 bg-gradient-to-br from-[#062B73] via-[#0757B8] to-[#06316B] shadow-[0_0_0_5px_rgba(255,255,255,0.55),0_0_35px_rgba(0,153,255,0.55)]">
               <div className="absolute inset-1 rounded-full border border-cyan-300/70" />
-              <img src="/src/assets/images/app_icon_om_1798293584144.jpg" alt="OM logo" className="relative h-[5.4rem] w-[5.4rem] rounded-full object-cover" />
+              <img src="//om-earns-logo.svg" alt="OM logo" className="relative h-[3.24rem] w-[3.24rem] rounded-full object-contain bg-white" />
             </div>
-            <h1 className="text-3xl font-black tracking-tight text-[#092B61] sm:text-4xl">
+            <h1 className="text-2xl font-black tracking-tight text-[#092B61] sm:text-3xl">
               OM <span className="bg-gradient-to-r from-[#0875E8] to-[#16B84C] bg-clip-text text-transparent">EARNS</span>
             </h1>
-            <p className="mt-1 text-sm font-bold tracking-wide text-[#315B85]">Earn <span className="text-emerald-600">•</span> Learn <span className="text-emerald-600">•</span> Grow</p>
+            <p className="mt-0 text-xs font-bold tracking-wide text-[#315B85]">Earn <span className="text-emerald-600">•</span> Learn <span className="text-emerald-600">•</span> Grow</p>
           </div>
 
-          <div className="relative mt-6 rounded-2xl border border-white/90 bg-white/65 p-4 shadow-[0_8px_25px_rgba(21,91,159,0.10)] backdrop-blur-xl">
+          <div className="relative mt-3 rounded-2xl border border-white/90 bg-white/65 p-3 shadow-[0_8px_25px_rgba(21,91,159,0.10)] backdrop-blur-xl">
             <div className="flex items-center justify-center gap-3">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-lg shadow-emerald-600/25">
-                <ShieldCheck className="h-7 w-7" />
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-lg shadow-emerald-600/25">
+                <ShieldCheck className="h-6 w-6" />
               </span>
               <div className="text-left">
-                <h2 className="text-lg font-extrabold text-[#092B61]">Secure Login</h2>
-                <p className="text-sm font-bold text-emerald-700">One Account Per Device</p>
-                <p className="text-xs text-[#476582]">Your account, protected.</p>
+                <h2 className="text-base font-extrabold text-[#092B61]">Secure Login</h2>
+                <p className="text-xs font-bold text-emerald-700">One Account Per Device</p>
+                <p className="text-[11px] text-[#476582]">Your account, protected.</p>
               </div>
             </div>
           </div>
 
-          <form onSubmit={handlePasswordAuth} className="relative mt-5 space-y-3.5">
+          <form onSubmit={handlePasswordAuth} className="relative mt-3 space-y-2.5">
             {mode === 'signup' && (
               <label className="block">
                 <span className="mb-1.5 block pl-1 text-xs font-bold text-[#153D70]">Full Name</span>
@@ -162,7 +162,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
               <span className="mb-1.5 block pl-1 text-xs font-bold text-[#153D70]">Email Address</span>
               <span className="relative block">
                 <Mail className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#164B8B]" />
-                <input required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" className="min-h-[54px] w-full rounded-full border border-white bg-white/85 pl-12 pr-4 text-sm font-medium text-[#123A6B] shadow-[0_5px_16px_rgba(26,88,153,0.09)] outline-none placeholder:text-[#6684A7] focus:border-sky-400 focus:ring-2 focus:ring-sky-200" />
+                <input required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" className="min-h-[48px] w-full rounded-full border border-white bg-white/85 pl-12 pr-4 text-sm font-medium text-[#123A6B] shadow-[0_5px_16px_rgba(26,88,153,0.09)] outline-none placeholder:text-[#6684A7] focus:border-sky-400 focus:ring-2 focus:ring-sky-200" />
               </span>
             </label>
             <label className="block">
@@ -183,32 +183,32 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
               </div>
             )}
 
-            <button type="submit" disabled={loading || !email.trim() || !password || (mode === 'signup' && name.trim().length < 2)} className="flex min-h-[54px] w-full items-center justify-center gap-3 rounded-full border border-white/80 bg-gradient-to-r from-[#0878F9] via-[#087EEA] to-[#16C94A] text-base font-extrabold text-white shadow-[0_8px_22px_rgba(0,119,220,0.30)] transition hover:brightness-105 active:scale-[0.99] disabled:opacity-60">
+            <button type="submit" disabled={loading || !email.trim() || !password || (mode === 'signup' && name.trim().length < 2)} className="flex min-h-[48px] w-full items-center justify-center gap-3 rounded-full border border-white/80 bg-gradient-to-r from-[#0878F9] via-[#087EEA] to-[#16C94A] text-base font-extrabold text-white shadow-[0_8px_22px_rgba(0,119,220,0.30)] transition hover:brightness-105 active:scale-[0.99] disabled:opacity-60">
               {loading ? 'Please wait…' : mode === 'login' ? 'Login  →' : 'Create Account  →'}
             </button>
           </form>
 
           {mode === 'login' && (
-            <button type="button" onClick={handleForgotPassword} className="relative mt-3 min-h-[40px] w-full text-center text-sm font-extrabold text-[#0755B8] hover:text-emerald-700">
+            <button type="button" onClick={handleForgotPassword} className="relative mt-1 min-h-[32px] w-full text-center text-sm font-extrabold text-[#0755B8] hover:text-emerald-700">
               Forgot Password?
             </button>
           )}
 
-          <div className="relative my-3 flex items-center gap-3">
+          <div className="relative my-1.5 flex items-center gap-3">
             <div className="h-px flex-1 bg-gradient-to-r from-transparent via-sky-300 to-sky-200" />
             <span className="text-xs font-extrabold uppercase tracking-wider text-[#355A7E]">OR</span>
             <div className="h-px flex-1 bg-gradient-to-l from-transparent via-sky-300 to-sky-200" />
           </div>
 
-          <button type="button" onClick={handleGoogleLogin} disabled={loading} className="relative flex min-h-[52px] w-full items-center justify-center gap-3 rounded-full border border-white bg-white/85 text-sm font-extrabold text-[#173B67] shadow-[0_5px_16px_rgba(26,88,153,0.10)] transition hover:bg-white disabled:opacity-60">
+          <button type="button" onClick={handleGoogleLogin} disabled={loading} className="relative flex min-h-[46px] w-full items-center justify-center gap-3 rounded-full border border-white bg-white/85 text-sm font-extrabold text-[#173B67] shadow-[0_5px_16px_rgba(26,88,153,0.10)] transition hover:bg-white disabled:opacity-60">
             <span className="text-xl font-black text-[#4285F4]">G</span>
             {loading ? 'Please wait…' : 'Continue with Google'}
           </button>
 
-          <button type="button" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setMessage(null); }} className="relative mt-4 min-h-[44px] w-full text-center text-sm font-semibold text-[#315577]">
+          <button type="button" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setMessage(null); }} className="relative mt-1 min-h-[38px] w-full text-center text-sm font-semibold text-[#315577]">
             {mode === 'login' ? <>Don’t have an account? <span className="font-extrabold text-[#0755B8]">Sign Up</span></> : <>Already have an account? <span className="font-extrabold text-[#0755B8]">Login</span></>}
           </button>
-          <p className="relative mt-2 flex items-center justify-center gap-1.5 text-[10px] font-semibold text-[#55718E]">
+          <p className="relative mt-1 flex items-center justify-center gap-1.5 text-[10px] font-semibold text-[#55718E]">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
             Protected sign-in for OM EARNS members
           </p>
