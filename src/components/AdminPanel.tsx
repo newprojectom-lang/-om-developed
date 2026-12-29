@@ -361,7 +361,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
                 required
                 value={newTaskHandle}
                 onChange={(e) => setNewTaskHandle(e.target.value)}
-                placeholder="@BotHandle"
+                placeholder="Telegram bot URL (https://t.me/...)"
                 className="min-h-[42px] rounded-xl border border-[#BAE6FD] px-3 text-sm"
               />
               <input
