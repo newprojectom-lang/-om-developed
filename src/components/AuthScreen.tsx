@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import appIcon from '../assets/images/app_icon_om_1798293584144.jpg';
 import { Capacitor } from '@capacitor/core';
 import { GoogleSignIn } from '@capawesome/capacitor-google-sign-in';
 import { ArrowLeft, Eye, EyeOff, Mail, LockKeyhole, ShieldCheck } from 'lucide-react';
@@ -130,7 +131,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
           <div className="relative text-center">
             <div className="relative mx-auto mb-1 flex h-[4.2rem] w-[4.2rem] items-center justify-center rounded-full border border-cyan-200/80 bg-gradient-to-br from-[#062B73] via-[#0757B8] to-[#06316B] shadow-[0_0_0_5px_rgba(255,255,255,0.55),0_0_35px_rgba(0,153,255,0.55)]">
               <div className="absolute inset-1 rounded-full border border-cyan-300/70" />
-              <img src="//om-earns-logo.svg" alt="OM logo" className="relative h-[3.24rem] w-[3.24rem] rounded-full object-contain bg-white" />
+              <img src={appIcon} alt="OM EARNS app logo" className="relative h-[3.24rem] w-[3.24rem] rounded-full object-contain" />
             </div>
             <h1 className="text-2xl font-black tracking-tight text-[#092B61] sm:text-3xl">
               OM <span className="bg-gradient-to-r from-[#0875E8] to-[#16B84C] bg-clip-text text-transparent">EARNS</span>
