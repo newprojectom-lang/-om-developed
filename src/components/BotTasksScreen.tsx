@@ -3,6 +3,8 @@ import { ArrowLeft, Bot, CheckCircle2, Lock, Unlock } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import type { BotTask, BotTaskSubmission, UserProfile } from '../types';
 
+const ECASH_BOT_URL = 'https://t.me/ecashrefbot?start=8047685090';
+
 interface BotTasksScreenProps {
   user: UserProfile | null;
   onRequireAuth: () => void;
@@ -127,7 +129,7 @@ export const BotTasksScreen: React.FC<BotTasksScreenProps> = ({ user, onRequireA
 
               {open && (
                 <div className="border-t border-[#E0F2FE] bg-[#F8FCFF] px-5 py-5 space-y-4">
-                  <button type="button" onClick={() => window.open(task.botHandle.startsWith('http') ? task.botHandle : `https://t.me/${task.botHandle.replace(/^@/, '')}`, '_blank', 'noopener,noreferrer')} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#229ED9] px-4 text-sm font-extrabold text-white shadow-sm active:scale-[0.98]">Start Bot Task <Bot className="h-4 w-4"/></button>
+                  <button type="button" onClick={() => { const handle = task.botHandle?.trim(); const url = handle ? (handle.startsWith('http') ? handle : `https://t.me/${handle.replace(/^@/, '')}`) : ECASH_BOT_URL; window.open(url, '_blank', 'noopener,noreferrer'); }} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#229ED9] px-4 text-sm font-extrabold text-white shadow-sm active:scale-[0.98]">Start Bot Task <Bot className="h-4 w-4"/></button>
                   <p className="text-sm leading-relaxed text-[#0B1F3A]">{task.description}</p>
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
