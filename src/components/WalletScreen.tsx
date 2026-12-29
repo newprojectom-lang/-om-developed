@@ -45,8 +45,8 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ user, onRequireAuth,
       onRequireAuth();
       return;
     }
-    if (!Number.isInteger(Number(amountInr)) || Number(amountInr) < 25) {
-      setFeedback({ type: 'err', text: 'Minimum deposit amount is ₹25.' });
+    if (!Number.isInteger(Number(amountInr)) || Number(amountInr) < 100) {
+      setFeedback({ type: 'err', text: 'Minimum deposit amount is ₹100.' });
       return;
     }
     setFeedback(null);
@@ -150,8 +150,17 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ user, onRequireAuth,
             className="rounded-3xl bg-white p-6 shadow-[0_8px_28px_rgba(14,165,233,0.09)] space-y-4"
           >
             <h2 className="font-display text-base font-bold text-[#0B1F3A]">
-              Request Service Deposit
+              Add Money to Service Wallet
             </h2>
+            <div className="rounded-2xl border border-blue-100 bg-[#F0F8FF] p-4">
+              <p className="text-sm font-extrabold text-[#123B78]">Why add money?</p>
+              <p className="mt-1 text-xs leading-5 text-slate-600">Your approved wallet balance can be used for Agent Packs and eligible Bot Task unlocks. It is a service balance, separate from non-redeemable game points.</p>
+              <div className="mt-3 grid grid-cols-2 gap-2 text-xs font-semibold text-[#123B78]">
+                <span>40 Agents — ₹99</span><span>50 Agents — ₹120</span>
+                <span>80 Agents — ₹149</span><span>100 Agents — ₹199</span>
+              </div>
+              <p className="mt-2 text-[11px] leading-5 text-slate-500">Wallet top-up minimum is ₹100. The ₹99 Agent Pack can still be requested with its direct UPI payment option on the Agent page.</p>
+            </div>
             <div className="rounded-2xl border border-sky-200 bg-sky-50 p-4 space-y-2">
               <p className="text-sm font-bold text-[#0B1F3A]">Pay using UPI</p>
               <div className="flex flex-col items-center gap-2 rounded-xl bg-white p-3">
@@ -181,17 +190,17 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ user, onRequireAuth,
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
-                  Amount (₹) — Minimum ₹25
+                  Amount (₹) — Minimum ₹100
                 </label>
                 <input
                   type="number"
-                  min={25}
+                  min={100}
                   max={50000}
                   value={amountInr}
                   onChange={(e) => setAmountInr(e.target.value)}
                   className="w-full min-h-[44px] rounded-xl border border-[#BAE6FD] bg-[#F8FCFF] px-3.5 text-sm tabular-nums outline-none focus:border-[#0EA5E9]"
                 />
-                <p className="mt-1 text-xs font-medium text-slate-500">Minimum deposit: ₹25</p>
+                <p className="mt-1 text-xs font-medium text-slate-500">Minimum deposit: ₹100</p>
               </div>
               <div>
                 <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
@@ -215,9 +224,10 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ user, onRequireAuth,
                 onChange={(e) => setServicePurpose(e.target.value)}
                 className="w-full min-h-[44px] rounded-xl border border-[#BAE6FD] bg-[#F8FCFF] px-3.5 text-sm outline-none focus:border-[#0EA5E9]"
               >
-                <option value="Agent Offer / Bot Task">Agent Offer / Bot Task</option>
-                <option value="Authorized Bot Unlock">Authorized Bot Unlock</option>
+                <option value="Agent Pack purchase">Agent Pack purchase</option>
+                <option value="Bot Task unlock">Bot Task unlock</option>
                 <option value="Gmail Productivity Service">Gmail Productivity Service</option>
+                <option value="General service wallet balance">General service wallet balance</option>
               </select>
             </div>
             {feedback && (
