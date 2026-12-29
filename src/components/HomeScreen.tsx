@@ -54,6 +54,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate, user }) => {
       </div>
     </div>
 
+    <button type="button" onClick={() => onNavigate('campaign')} className="flex w-full items-center gap-3 rounded-2xl border border-red-100 bg-white p-3 text-left shadow-[0_5px_22px_rgba(20,70,120,0.08)] active:scale-[0.99]">
+      <span className="flex h-14 w-20 shrink-0 items-center justify-center rounded-xl bg-white p-1"><img src="https://images.seeklogo.com/logo-png/48/1/airtel-payments-logo-png_seeklogo-483061.png" alt="Airtel Payments Bank" className="h-full w-full object-contain" /></span>
+      <span className="min-w-0 flex-1"><span className="block text-sm font-black text-[#102D59]">Campaigns</span><span className="mt-1 block text-xs text-slate-500">Airtel Payments Bank · Earn up to ₹230</span></span>
+      <span className="rounded-full bg-red-50 px-3 py-2 text-xs font-extrabold text-red-600">View <ChevronRight className="inline h-3 w-3" /></span>
+    </button>
+
     <div>
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-lg font-extrabold text-[#102D59]">Quick Actions</h2>
