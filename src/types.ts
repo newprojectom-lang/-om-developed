@@ -1,6 +1,7 @@
 export type RouteView =
   | 'home'
   | 'explore'
+  | 'campaign'
   | 'agents'
   | 'refer'
   | 'tasks'
