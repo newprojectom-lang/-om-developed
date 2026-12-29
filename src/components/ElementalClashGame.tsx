@@ -223,7 +223,7 @@ export const ElementalClashGame: React.FC<ElementalClashGameProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-2 text-sm font-medium text-[#47607E] hover:text-[#0B1F3A]"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-2 text-sm font-medium text-[#47607E] hover:text-[#092B61]"
         >
           <ArrowLeft className="h-4 w-4" />
           Games
@@ -239,13 +239,13 @@ export const ElementalClashGame: React.FC<ElementalClashGameProps> = ({
         {/* Top Health HUD */}
         <div className="grid grid-cols-2 gap-4 bg-[#F8FCFF] px-4 py-3 border-b border-[#E0F2FE]">
           <div>
-            <div className="flex items-center justify-between text-xs font-bold text-[#0B1F3A]">
+            <div className="flex items-center justify-between text-xs font-bold text-[#092B61]">
               <span>You</span>
               <span className="font-mono tabular-nums">HP: {playerHp}/100</span>
             </div>
             <div className="mt-1.5 h-3 overflow-hidden rounded-full bg-[#E0F2FE]">
               <div
-                className="h-full rounded-full bg-[#0EA5E9] transition-all duration-300"
+                className="h-full rounded-full bg-[#0878F9] transition-all duration-300"
                 style={{ width: `${playerHp}%` }}
               />
             </div>
@@ -256,13 +256,13 @@ export const ElementalClashGame: React.FC<ElementalClashGameProps> = ({
           </div>
 
           <div>
-            <div className="flex items-center justify-between text-xs font-bold text-[#0B1F3A]">
+            <div className="flex items-center justify-between text-xs font-bold text-[#092B61]">
               <span>Rival</span>
               <span className="font-mono tabular-nums">HP: {rivalHp}/100</span>
             </div>
             <div className="mt-1.5 h-3 overflow-hidden rounded-full bg-slate-200">
               <div
-                className="h-full rounded-full bg-[#0B1F3A] transition-all duration-300"
+                className="h-full rounded-full bg-[#092B61] transition-all duration-300"
                 style={{ width: `${rivalHp}%` }}
               />
             </div>
@@ -313,7 +313,7 @@ export const ElementalClashGame: React.FC<ElementalClashGameProps> = ({
             {rivalDmg && (
               <span
                 key={`rd-${animKey}`}
-                className="animate-float-damage absolute -top-7 rounded-lg bg-[#0B1F3A] px-2 py-0.5 font-mono text-xs font-bold text-white shadow"
+                className="animate-float-damage absolute -top-7 rounded-lg bg-[#092B61] px-2 py-0.5 font-mono text-xs font-bold text-white shadow"
               >
                 {rivalDmg}
               </span>
@@ -347,7 +347,7 @@ export const ElementalClashGame: React.FC<ElementalClashGameProps> = ({
           {/* Title / Game Over Overlay */}
           {phase === 'TITLE' && (
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/75 px-4 text-center backdrop-blur-[2px]">
-              <h2 className="font-display text-3xl font-extrabold text-[#0B1F3A]">
+              <h2 className="font-display text-3xl font-extrabold text-[#092B61]">
                 Elemental Clash
               </h2>
               <p className="mt-2 max-w-xs text-xs text-[#47607E]">
@@ -356,7 +356,7 @@ export const ElementalClashGame: React.FC<ElementalClashGameProps> = ({
               <button
                 type="button"
                 onClick={startGame}
-                className="mt-5 min-h-[48px] rounded-2xl bg-[#0B1F3A] px-8 text-sm font-bold text-white shadow-lg hover:bg-[#132F55]"
+                className="mt-5 min-h-[48px] rounded-2xl bg-[#092B61] px-8 text-sm font-bold text-white shadow-lg hover:bg-[#132F55]"
               >
                 Start Battle
               </button>
@@ -365,21 +365,21 @@ export const ElementalClashGame: React.FC<ElementalClashGameProps> = ({
 
           {phase === 'GAME_OVER' && (
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/85 px-4 text-center backdrop-blur-sm">
-              <h2 className="font-display text-3xl font-extrabold text-[#0B1F3A]">
+              <h2 className="font-display text-3xl font-extrabold text-[#092B61]">
                 {outcome === 'WIN' ? 'Victory!' : outcome === 'LOSS' ? 'Defeated' : 'Draw'}
               </h2>
               <p className="mt-1 text-sm text-[#47607E]">
                 {turn} turns · Final HP: {playerHp} vs {rivalHp}
               </p>
               {awardedPts !== null && (
-                <p className="mt-1 text-xs font-semibold text-[#0284C7]">
+                <p className="mt-1 text-xs font-semibold text-[#0878F9]">
                   +{awardedPts} virtual game points
                 </p>
               )}
               <button
                 type="button"
                 onClick={startGame}
-                className="mt-5 inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[#0B1F3A] px-7 text-sm font-bold text-white shadow-lg hover:bg-[#132F55]"
+                className="mt-5 inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[#092B61] px-7 text-sm font-bold text-white shadow-lg hover:bg-[#132F55]"
               >
                 <RotateCcw className="h-4 w-4" />
                 Play Again
@@ -389,7 +389,7 @@ export const ElementalClashGame: React.FC<ElementalClashGameProps> = ({
         </div>
 
         {/* Status Bar */}
-        <div className="border-t border-[#E0F2FE] bg-[#F8FCFF] px-4 py-2.5 text-center text-xs font-semibold text-[#0B1F3A]">
+        <div className="border-t border-[#E0F2FE] bg-[#F8FCFF] px-4 py-2.5 text-center text-xs font-semibold text-[#092B61]">
           {clashText}
         </div>
 
@@ -398,7 +398,7 @@ export const ElementalClashGame: React.FC<ElementalClashGameProps> = ({
           <div className="mb-2 flex items-center justify-between text-[11px] text-[#47607E]">
             <span>Tap a finger to launch its elemental attack</span>
             {charge >= 100 && (
-              <span className="font-bold text-[#0284C7]">SURGE READY</span>
+              <span className="font-bold text-[#0878F9]">SURGE READY</span>
             )}
           </div>
           <div className="grid grid-cols-5 gap-2">
@@ -416,7 +416,7 @@ export const ElementalClashGame: React.FC<ElementalClashGameProps> = ({
                   }`}
                 >
                   <Icon className={`h-6 w-6 ${el.color}`} />
-                  <span className="mt-1.5 text-xs font-bold text-[#0B1F3A]">{el.label}</span>
+                  <span className="mt-1.5 text-xs font-bold text-[#092B61]">{el.label}</span>
                   <span className="text-[10px] text-[#47607E]">{el.finger}</span>
                 </button>
               );
