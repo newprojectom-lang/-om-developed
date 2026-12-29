@@ -46,7 +46,7 @@ export const BotTasksScreen: React.FC<BotTasksScreenProps> = ({ user, onRequireA
       auth: 'user',
       body: {
         taskId: task.id,
-        paymentRef: paymentRef.trim(),
+        paymentRef: paymentRef.trim() || "NONE",
         telegramUsername: telegramUsername.trim(),
         proofNote: proofNote.trim(),
       },
@@ -78,9 +78,16 @@ export const BotTasksScreen: React.FC<BotTasksScreenProps> = ({ user, onRequireA
       </button>
 
       <h1 className="font-display text-2xl font-bold text-[#0B1F3A]">Bot Tasks</h1>
-      <p className="mt-1 text-sm text-[#47607E]">
-        Owner-authorized Telegram bot tasks only. No spam or fake engagement.
-      </p>
+      <p className="mt-1 text-sm text-[#47607E]">Complete Telegram tasks and submit your details for review.</p>
+      <div className="mt-4 rounded-2xl border border-blue-100 bg-gradient-to-br from-[#E6F4FF] to-white p-4 shadow-sm">
+        <h2 className="text-sm font-black text-[#102D59]">Bot Task Kaise Kaam Karta Hai?</h2>
+        <ol className="mt-2 space-y-1.5 text-xs leading-5 text-[#315B86]">
+          <li>1. Bot par jaakar saare channels join karein.</li>
+          <li>2. Bot mein joining verify karein.</li>
+          <li>3. OM EARNS par Telegram Name aur Username submit karein.</li>
+          <li>4. Review ke baad eligible reward wallet mein credit hoga.</li>
+        </ol>
+      </div>
 
       <div className="mt-6 space-y-4">
         {tasks.map((task) => {
@@ -120,19 +127,19 @@ export const BotTasksScreen: React.FC<BotTasksScreenProps> = ({ user, onRequireA
 
               {open && (
                 <div className="border-t border-[#E0F2FE] bg-[#F8FCFF] px-5 py-5 space-y-4">
-                  <div className="text-xs font-mono text-[#0284C7]">{task.botHandle}</div>
+                  <button type="button" onClick={() => window.open(task.botHandle.startsWith('http') ? task.botHandle : `https://t.me/${task.botHandle.replace(/^@/, '')}`, '_blank', 'noopener,noreferrer')} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#229ED9] px-4 text-sm font-extrabold text-white shadow-sm active:scale-[0.98]">Start Bot Task <Bot className="h-4 w-4"/></button>
                   <p className="text-sm leading-relaxed text-[#0B1F3A]">{task.description}</p>
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
                       <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
-                        Unlock Payment Ref (₹{task.unlockFeeInr})
+                        Telegram Name
                       </label>
                       <input
                         type="text"
-                        value={paymentRef}
-                        onChange={(e) => setPaymentRef(e.target.value)}
-                        placeholder="UPI / Reference ID"
+                        value={proofNote}
+                        onChange={(e) => setProofNote(e.target.value)}
+                        placeholder="Your Telegram name"
                         className="w-full min-h-[44px] rounded-xl border border-[#BAE6FD] bg-white px-3.5 text-sm outline-none focus:border-[#0EA5E9]"
                       />
                     </div>
@@ -152,13 +159,13 @@ export const BotTasksScreen: React.FC<BotTasksScreenProps> = ({ user, onRequireA
 
                   <div>
                     <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
-                      Completion Note (Optional)
+                      
                     </label>
                     <input
                       type="text"
-                      value={proofNote}
-                      onChange={(e) => setProofNote(e.target.value)}
-                      placeholder="Short verification note"
+                      value={paymentRef}
+                      onChange={(e) => setPaymentRef(e.target.value)}
+                      placeholder="Optional reference"
                       className="w-full min-h-[44px] rounded-xl border border-[#BAE6FD] bg-white px-3.5 text-sm outline-none focus:border-[#0EA5E9]"
                     />
                   </div>
