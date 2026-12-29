@@ -47,6 +47,7 @@ interface DatabaseSchema {
   users: DbUser[];
   deviceBindings: Record<string, string>; // deviceId -> userId
   registrationIpEvents: Array<{ ipHash: string; createdAt: number }>;
+  passwordResetTokens: Array<{ userId: string; tokenHash: string; expiresAt: number }>;
   agentOffers: Array<{
     id: string;
     title: string;
@@ -175,6 +176,7 @@ const DEFAULT_DB: DatabaseSchema = {
   users: [],
   deviceBindings: {},
   registrationIpEvents: [],
+  passwordResetTokens: [],
   agentOffers: [
     { id: 'offer_40_99_v2', title: '40 Agents', priceInr: 99, agentsCount: 40, description: 'Starter pack · 40 agent slots', deliveryNote: 'Processed after payment verification. Only lawful opt-in business contacts are provided.', active: true },
     { id: 'offer_50_149_v2', title: '50 Agents', priceInr: 149, agentsCount: 50, description: 'Growth pack · 50 agent slots', deliveryNote: 'Processed after payment verification. Only lawful opt-in business contacts are provided.', active: true },
@@ -640,6 +642,58 @@ app.post('/api/auth/password/login', (req, res) => {
   }
   const token = signToken({ sub: user.id, role: 'user', exp: Date.now() + 7 * 24 * 60 * 60 * 1000 });
   res.json({ ok: true, token, user: sanitizeUser(user) });
+});
+
+// Email password reset. Configure RESEND_API_KEY, MAIL_FROM and APP_URL on the server.
+app.post('/api/auth/password/request-reset', async (req, res) => {
+  const parsed = z.object({ email: z.string().trim().email().max(254) }).safeParse(req.body);
+  if (!parsed.success) { res.status(400).json({ ok: false, error: 'Enter a valid email address.' }); return; }
+  const user = db.users.find((u) => u.email.toLowerCase() === parsed.data.email.toLowerCase() && Boolean(u.passwordHash));
+  // Keep account existence private. Do not reveal whether an email is registered.
+  if (!user) { res.json({ ok: true, message: 'If an account exists for this email, a reset link has been sent.' }); return; }
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const from = process.env.MAIL_FROM?.trim();
+  const appUrl = (process.env.APP_URL || '').trim().replace(/\/$/, '');
+  if (!apiKey || !from || !appUrl) {
+    res.status(503).json({ ok: false, error: 'Password reset email is not configured on the server. Please configure RESEND_API_KEY, MAIL_FROM and APP_URL.' });
+    return;
+  }
+  try {
+    const rawToken = crypto.randomBytes(32).toString('hex');
+    const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+    db.passwordResetTokens = (db.passwordResetTokens || []).filter((t) => t.expiresAt > Date.now() && t.userId !== user.id);
+    db.passwordResetTokens.push({ userId: user.id, tokenHash, expiresAt: Date.now() + 30 * 60 * 1000 });
+    saveDb(db);
+    const resetUrl = `${appUrl}/?resetToken=${rawToken}`;
+    const mail = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from, to: [user.email], subject: 'Reset your OM EARNS password',
+        html: `<p>We received a request to reset your OM EARNS password.</p><p><a href="${resetUrl}">Reset Password</a></p><p>This link expires in 30 minutes. If you did not request this, ignore this email.</p>`,
+      }),
+    });
+    if (!mail.ok) throw new Error('Email provider rejected the request.');
+    res.json({ ok: true, message: 'If an account exists for this email, a reset link has been sent.' });
+  } catch {
+    db.passwordResetTokens = (db.passwordResetTokens || []).filter((t) => t.userId !== user.id);
+    saveDb(db);
+    res.status(502).json({ ok: false, error: 'Could not send the reset email. Please try again later.' });
+  }
+});
+
+app.post('/api/auth/password/reset', (req, res) => {
+  const parsed = z.object({ token: z.string().min(32).max(200), password: passwordSchema }).safeParse(req.body);
+  if (!parsed.success) { res.status(400).json({ ok: false, error: parsed.error.issues[0]?.message || 'Invalid reset request.' }); return; }
+  const tokenHash = crypto.createHash('sha256').update(parsed.data.token).digest('hex');
+  const entry = (db.passwordResetTokens || []).find((t) => t.tokenHash === tokenHash && t.expiresAt > Date.now());
+  if (!entry) { res.status(400).json({ ok: false, error: 'This password reset link is invalid or has expired. Request a new link.' }); return; }
+  const user = db.users.find((u) => u.id === entry.userId && Boolean(u.passwordHash));
+  if (!user) { res.status(400).json({ ok: false, error: 'This password reset link is invalid or has expired.' }); return; }
+  user.passwordHash = hashPassword(parsed.data.password);
+  db.passwordResetTokens = (db.passwordResetTokens || []).filter((t) => t.tokenHash !== tokenHash && t.userId !== user.id);
+  saveDb(db);
+  res.json({ ok: true, message: 'Password updated successfully. Please log in.' });
 });
 
 // Real Google ID token verification when GOOGLE_OAUTH_CLIENT_ID is configured
