@@ -5,6 +5,7 @@ import {
   LogIn,
   LogOut,
   Mail,
+  Headset,
   MoreVertical,
   PlayCircle,
   Smartphone,
@@ -130,7 +131,7 @@ useEffect(() => {
   };
 
   return (
-    <div className="min-h-screen bg-[#EAF5FF] text-[#092B61]">
+    <div className="app-shell-bg min-h-screen text-[#092B61]">
       {welcomeOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-gradient-to-br from-[#092B61] via-[#0878F9] to-[#16C94A] px-6">
           <div className="w-full max-w-sm text-center text-white">
@@ -187,6 +188,19 @@ useEffect(() => {
                     <User className="h-4 w-4 text-[#0878F9]" />
                     Profile
                   </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      window.location.href = 'https://wa.me/918979466257?text=' + encodeURIComponent('Hello OM EARNS Support, I need help.');
+                    }}
+                    className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-semibold text-[#092B61] hover:bg-[#EFF7FF]"
+                  >
+                    <Headset className="h-4 w-4 text-[#16A34A]" />
+                    Help &amp; Support
+                  </button>
+                  <div className="my-1 h-px bg-[#DCEEFF]" />
                   <button
                     type="button"
                     role="menuitem"
