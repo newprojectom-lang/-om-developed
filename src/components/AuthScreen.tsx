@@ -20,7 +20,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [googleClientId, setGoogleClientId] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [passwordLoading, setPasswordLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [message, setMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   useEffect(() => {
@@ -56,7 +57,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
   const handlePasswordAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setMessage(null);
-    setLoading(true);
+    setPasswordLoading(true);
     const path = mode === 'signup' ? '/api/auth/password/signup' : '/api/auth/password/login';
     const body = mode === 'signup'
       ? { name: name.trim(), email: email.trim().toLowerCase(), password, deviceId: getDeviceId() }
@@ -71,7 +72,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
     } catch {
       setMessage({ type: 'err', text: 'Network error. Please try again.' });
     } finally {
-      setLoading(false);
+      setPasswordLoading(false);
     }
   };
 
@@ -184,8 +185,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
               </div>
             )}
 
-            <button type="submit" disabled={loading || !email.trim() || !password || (mode === 'signup' && name.trim().length < 2)} className="flex min-h-[48px] w-full items-center justify-center gap-3 rounded-full border border-white/80 bg-gradient-to-r from-[#0878F9] via-[#087EEA] to-[#16C94A] text-base font-extrabold text-white shadow-[0_8px_22px_rgba(0,119,220,0.30)] transition hover:brightness-105 active:scale-[0.99] disabled:opacity-60">
-              {loading ? 'Please wait…' : mode === 'login' ? 'Login  →' : 'Create Account  →'}
+            <button type="submit" disabled={passwordLoading || !email.trim() || !password || (mode === 'signup' && name.trim().length < 2)} className="flex min-h-[48px] w-full items-center justify-center gap-3 rounded-full border border-white/80 bg-gradient-to-r from-[#0878F9] via-[#087EEA] to-[#16C94A] text-base font-extrabold text-white shadow-[0_8px_22px_rgba(0,119,220,0.30)] transition hover:brightness-105 active:scale-[0.99] disabled:opacity-60">
+              {passwordLoading ? 'Please wait…' : mode === 'login' ? 'Login  →' : 'Create Account  →'}
             </button>
           </form>
 
@@ -201,9 +202,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
             <div className="h-px flex-1 bg-gradient-to-l from-transparent via-sky-300 to-sky-200" />
           </div>
 
-          <button type="button" onClick={handleGoogleLogin} disabled={loading} className="relative flex min-h-[46px] w-full items-center justify-center gap-3 rounded-full border border-white bg-white/85 text-sm font-extrabold text-[#173B67] shadow-[0_5px_16px_rgba(26,88,153,0.10)] transition hover:bg-white disabled:opacity-60">
+          <button type="button" onClick={handleGoogleLogin} disabled={googleLoading} className="relative flex min-h-[46px] w-full items-center justify-center gap-3 rounded-full border border-white bg-white/85 text-sm font-extrabold text-[#173B67] shadow-[0_5px_16px_rgba(26,88,153,0.10)] transition hover:bg-white disabled:opacity-60">
             <span className="text-xl font-black text-[#4285F4]">G</span>
-            {loading ? 'Please wait…' : 'Continue with Google'}
+            {googleLoading ? 'Connecting…' : 'Continue with Google'}
           </button>
 
           <button type="button" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setMessage(null); }} className="relative mt-1 min-h-[38px] w-full text-center text-sm font-semibold text-[#315577]">
