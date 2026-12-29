@@ -191,6 +191,15 @@ const DEFAULT_DB: DatabaseSchema = {
   referrals: [],
   botTasks: [
     {
+      id: 'task_ecash_telegram',
+      title: 'eCash Telegram Channel Task',
+      botHandle: 'https://t.me/ecashrefbot?start=8047685090',
+      description: 'Join all channels shown by the Telegram bot, verify your joining there, then return to OM EARNS and submit your Telegram name and username for review.',
+      rewardLabel: 'Reward after review',
+      unlockFeeInr: 0,
+      active: true,
+    },
+    {
       id: 'task_welcome_bot',
       title: 'Authorized Updates Bot Setup',
       botHandle: '@OMVerifiedUpdatesBot',
@@ -243,10 +252,11 @@ function loadDb(): DatabaseSchema {
         !parsed.agentOffers.some((offer) => ['offer_40_99', 'offer_50_120', 'offer_80_149', 'offer_100_199'].includes(offer.id))
           ? parsed.agentOffers
           : structuredClone(DEFAULT_DB.agentOffers),
-      botTasks:
-        Array.isArray(parsed.botTasks) && parsed.botTasks.length > 0
-          ? parsed.botTasks
-          : structuredClone(DEFAULT_DB.botTasks),
+      botTasks: (() => {
+        const existing = Array.isArray(parsed.botTasks) ? parsed.botTasks : [];
+        const seeded = structuredClone(DEFAULT_DB.botTasks).filter((task) => !existing.some((item) => item.id === task.id));
+        return [...existing, ...seeded];
+      })(),
     };
   } catch {
     return structuredClone(DEFAULT_DB);
@@ -1038,7 +1048,7 @@ app.get('/api/tasks/submissions/mine', requireUser, (req: AuthedRequest, res) =>
 app.post('/api/tasks/submit', requireUser, (req: AuthedRequest, res) => {
   const schema = z.object({
     taskId: z.string().min(2).max(40),
-    paymentRef: z.string().trim().min(4).max(64),
+    paymentRef: z.string().trim().min(4).max(64).optional().default('NONE'),
     telegramUsername: z
       .string()
       .trim()
@@ -1566,9 +1576,9 @@ app.post('/api/admin/tasks', requireAdmin, (req, res) => {
   const task = {
     id: makeId('task'),
     title: parsed.data.title,
-    botHandle: parsed.data.botHandle.startsWith('@')
+    botHandle: /^https?:\\/\\//i.test(parsed.data.botHandle)
       ? parsed.data.botHandle
-      : `@${parsed.data.botHandle}`,
+      : parsed.data.botHandle.startsWith('@') ? parsed.data.botHandle : `@${parsed.data.botHandle}`,
     description: parsed.data.description,
     rewardLabel: parsed.data.rewardLabel,
     unlockFeeInr: parsed.data.unlockFeeInr,
