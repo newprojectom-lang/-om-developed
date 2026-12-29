@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   Clock,
   Download,
@@ -12,21 +12,22 @@ import {
   Wallet,
 } from 'lucide-react';
 import { HomeScreen } from './components/HomeScreen';
-import { ExploreScreen } from './components/ExploreScreen';
-import { CampaignScreen } from './components/CampaignScreen';
-import { OngoingScreen } from './components/OngoingScreen';
-import { LeaderboardScreen } from './components/LeaderboardScreen';
-import { DailyCheckInScreen } from './components/DailyCheckInScreen';
-import { AgentsScreen } from './components/AgentsScreen';
-import { ReferScreen } from './components/ReferScreen';
-import { BotTasksScreen } from './components/BotTasksScreen';
-import { MyTasksScreen } from './components/MyTasksScreen';
-import { WatchAndEarnScreen } from './components/WatchAndEarnScreen';
-import { WalletScreen } from './components/WalletScreen';
-import { HistoryScreen, ProfileScreen } from './components/ProfileHistoryScreens';
-import { GmailProductivityScreen } from './components/GmailProductivityScreen';
-import { AuthScreen } from './components/AuthScreen';
-import { AdminPanel } from './components/AdminPanel';
+const ExploreScreen = lazy(() => import('./components/ExploreScreen').then((m) => ({ default: m.ExploreScreen })));
+const CampaignScreen = lazy(() => import('./components/CampaignScreen').then((m) => ({ default: m.CampaignScreen })));
+const OngoingScreen = lazy(() => import('./components/OngoingScreen').then((m) => ({ default: m.OngoingScreen })));
+const LeaderboardScreen = lazy(() => import('./components/LeaderboardScreen').then((m) => ({ default: m.LeaderboardScreen })));
+const DailyCheckInScreen = lazy(() => import('./components/DailyCheckInScreen').then((m) => ({ default: m.DailyCheckInScreen })));
+const AgentsScreen = lazy(() => import('./components/AgentsScreen').then((m) => ({ default: m.AgentsScreen })));
+const ReferScreen = lazy(() => import('./components/ReferScreen').then((m) => ({ default: m.ReferScreen })));
+const BotTasksScreen = lazy(() => import('./components/BotTasksScreen').then((m) => ({ default: m.BotTasksScreen })));
+const MyTasksScreen = lazy(() => import('./components/MyTasksScreen').then((m) => ({ default: m.MyTasksScreen })));
+const WatchAndEarnScreen = lazy(() => import('./components/WatchAndEarnScreen').then((m) => ({ default: m.WatchAndEarnScreen })));
+const WalletScreen = lazy(() => import('./components/WalletScreen').then((m) => ({ default: m.WalletScreen })));
+const HistoryScreen = lazy(() => import('./components/ProfileHistoryScreens').then((m) => ({ default: m.HistoryScreen })));
+const ProfileScreen = lazy(() => import('./components/ProfileHistoryScreens').then((m) => ({ default: m.ProfileScreen })));
+const GmailProductivityScreen = lazy(() => import('./components/GmailProductivityScreen').then((m) => ({ default: m.GmailProductivityScreen })));
+const AuthScreen = lazy(() => import('./components/AuthScreen').then((m) => ({ default: m.AuthScreen })));
+const AdminPanel = lazy(() => import('./components/AdminPanel').then((m) => ({ default: m.AdminPanel })));
 import { apiRequest, setUserToken } from './lib/api';
 import { usePWAInstall } from './hooks/usePWAInstall';
 import type { RouteView, UserProfile } from './types';
@@ -79,7 +80,7 @@ export default function App() {
 
   useEffect(() => {
     setWelcomeOpen(true);
-    const timer = window.setTimeout(() => setWelcomeOpen(false), 3000);
+    const timer = window.setTimeout(() => setWelcomeOpen(false), 900);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -287,6 +288,7 @@ useEffect(() => {
       )}
 
       <main className="pb-28">
+        <Suspense fallback={<div className="mx-auto flex min-h-[45vh] max-w-xl items-center justify-center px-4 text-sm font-semibold text-[#47607E]">Loading…</div>}>
         {view === 'home' && <HomeScreen onNavigate={navigate} user={user} />}
         {view === 'explore' && <ExploreScreen onNavigate={navigate} onBack={() => navigate('home')} user={user} />}\n        {view === 'quickExplore' && <ExploreScreen onNavigate={navigate} onBack={() => navigate('home')} user={user} quickOnly />}
         {view === 'campaign' && <CampaignScreen onBack={() => navigate('home')} user={user} onRequireAuth={() => navigate('auth')} />}
@@ -360,6 +362,7 @@ useEffect(() => {
           />
         )}
         {view === 'admin' && <AdminPanel onExit={() => navigate('home')} />}
+        </Suspense>
       </main>
 
       {view !== 'admin' && view !== 'auth' && (
