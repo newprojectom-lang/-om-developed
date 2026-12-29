@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   Bot, ChevronRight, Gift, Users, Wallet,
-  Sparkles, CircleHelp, Star, Zap
+  CircleHelp, Star, ListTodo
 } from 'lucide-react';
 import type { RouteView, UserProfile } from '../types';
 
@@ -14,6 +14,7 @@ const OFFERWALL_URL = 'https://offerwall.gg/wall/24ce3f35b2cba29e5e6fdb6a9068e1e
 
 const quickActions = [
   { title: 'Daily Check-in', subtitle: '28-day check-in calendar', Icon: Gift, color: 'from-orange-400 to-pink-500', route: 'dailyBonus' as RouteView },
+  { title: 'My Tasks', subtitle: 'Add and manage your tasks', Icon: ListTodo, color: 'from-violet-500 to-indigo-600', route: 'myTasks' as RouteView },
 ];
 
 const mainActions = [
@@ -68,25 +69,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate, user }) => {
             <span className="mt-1 text-[10px] leading-4 text-slate-500">{subtitle}</span>
           </button>
         ))}
-      </div>
-    </div>
-
-    <div>
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-lg font-extrabold text-[#102D59]">Top Offers for You</h2>
-        <Sparkles className="h-5 w-5 text-orange-400" />
-      </div>
-      <div className="grid grid-cols-2 gap-3">
-        <button onClick={() => onNavigate('refer')} className="rounded-2xl bg-gradient-to-br from-pink-500 to-rose-600 p-4 text-left text-white shadow-lg">
-          <Users className="mb-3 h-8 w-8" />
-          <div className="font-extrabold">More Work Coming Soon</div>
-          <div className="mt-1 text-xs text-white/80">New opportunities after referrals</div>
-        </button>
-        <button onClick={() => onNavigate('tasks')} className="rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-700 p-4 text-left text-white shadow-lg">
-          <Zap className="mb-3 h-8 w-8" />
-          <div className="font-extrabold">New Tasks Coming Soon</div>
-          <div className="mt-1 text-xs text-white/80">More tasks are on the way</div>
-        </button>
       </div>
     </div>
 
