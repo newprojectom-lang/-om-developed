@@ -114,15 +114,15 @@ export const ReferScreen: React.FC<ReferScreenProps> = ({
         <div className="mt-6 space-y-5">
           {/* Unique Referral Code Card */}
           <div className="rounded-3xl border border-blue-100 bg-gradient-to-br from-white to-blue-50 p-6 shadow-[0_8px_28px_rgba(14,165,233,0.12)] animate-fade-up">
-            <div className="text-xs font-medium text-[#47607E]">Your Referral Code</div>
+            <div className="text-sm font-extrabold tracking-wide text-[#1556A5]">YOUR INVITE CODE</div>
             <div className="mt-2 flex items-center justify-between gap-3 rounded-2xl bg-[#EDF7FF] px-4 py-3">
-              <span className="font-mono text-xl font-semibold tracking-wider text-[#0B1F3A]">
+              <span className="font-display text-2xl font-extrabold tracking-wider text-[#0B1F3A]">
                 {user.referralCode}
               </span>
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-white px-3.5 text-xs font-semibold text-[#0B1F3A] shadow-sm hover:bg-[#E0F2FE]"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#1556A5] px-4 text-sm font-extrabold text-white shadow-md hover:bg-[#10457F]"
               >
                 {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
                 {copied ? 'Copied' : 'Copy'}
@@ -131,21 +131,22 @@ export const ReferScreen: React.FC<ReferScreenProps> = ({
 
             <div className="mt-6">
               <div className="flex items-baseline justify-between">
-                <span className="text-sm font-semibold text-[#0B1F3A]">Progress to 5 Agents</span>
-                <span className="font-mono text-sm font-semibold text-[#0284C7] tabular-nums">
+                <span className="text-base font-extrabold text-[#0B1F3A]">Invite 10 friends · Unlock 5 Agents</span>
+                <span className="font-mono text-base font-extrabold text-[#0284C7] tabular-nums">
                   {progressToNext} / 10
                 </span>
               </div>
-              <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-[#E0F2FE]">
+              <div className="mt-3 h-3.5 w-full overflow-hidden rounded-full bg-[#D8EEFF] ring-1 ring-inset ring-blue-100">
                 <div
-                  className="h-full rounded-full bg-[#0EA5E9] transition-transform duration-300"
+                  className="h-full rounded-full bg-gradient-to-r from-[#1688D4] to-[#1556A5] transition-all duration-500"
                   style={{ width: `${pct}%` }}
                 />
               </div>
-              <div className="mt-2 text-xs text-[#47607E] tabular-nums">
-                Total verified: {verifiedCount} · Rewards claimed:{' '}
-                {user.referralRewardBatchesClaimed * 5} Agents
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <div className="rounded-2xl border border-blue-100 bg-white px-3 py-3"><div className="text-[11px] font-bold uppercase tracking-wide text-[#64809B]">Verified invites</div><div className="mt-1 text-xl font-black tabular-nums text-[#102D59]">{verifiedCount}</div></div>
+                <div className="rounded-2xl border border-blue-100 bg-white px-3 py-3"><div className="text-[11px] font-bold uppercase tracking-wide text-[#64809B]">Agents earned</div><div className="mt-1 text-xl font-black tabular-nums text-[#102D59]">{user.referralRewardBatchesClaimed * 5}</div></div>
               </div>
+              <p className="mt-3 text-xs font-semibold text-[#47607E]">Every 10 genuine, admin-verified invites unlock 5 Agents.</p>
             </div>
           </div>
 
