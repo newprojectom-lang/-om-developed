@@ -11,7 +11,7 @@ interface HomeScreenProps {
 }
 
 const quickActions = [
-  { title: 'Daily Check-in', subtitle: 'Build your 28-day reward streak', Icon: Gift, color: 'from-[#1556A5] to-[#43A5E8]', route: 'dailyBonus' as RouteView },
+  { title: 'Daily Check-in', subtitle: 'Build your 28-day reward streak', Icon: Gift, color: 'from-[#0755B8] to-[#43A5E8]', route: 'dailyBonus' as RouteView },
   { title: 'Watch Ads & Earn', subtitle: 'Watch up to 20 ads daily', Icon: CirclePlay, color: 'from-[#287BC6] to-[#123B78]', route: 'watchEarn' as RouteView },
 ];
 
@@ -25,7 +25,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate, user }) => {
 
   return (
   <section aria-label="Home" className="mx-auto w-full max-w-xl space-y-5 px-4 pb-8 pt-2 sm:max-w-3xl">
-    <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#102D59] via-[#1556A5] to-[#6036B8] p-6 text-white shadow-xl">
+    <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#102D59] via-[#0755B8] to-[#0878F9] p-6 text-white shadow-xl">
       <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-white/10" />
       <div className="relative z-10 flex items-center justify-between gap-3">
         <div className="max-w-[65%]">
@@ -48,7 +48,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate, user }) => {
     <div>
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-lg font-extrabold text-[#102D59]">Quick Actions</h2>
-        <button type="button" onClick={() => onNavigate('quickExplore')} className="rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-black text-[#1556A5] shadow-sm active:scale-95">Explore</button>
+        <button type="button" onClick={() => onNavigate('quickExplore')} className="rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-black text-[#0755B8] shadow-sm active:scale-95">Explore</button>
       </div>
       <div className="grid grid-cols-2 gap-3">
         {quickActions.map(({title,subtitle,Icon,color,route}) => (
