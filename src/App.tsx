@@ -25,6 +25,24 @@ import { setUserToken } from './lib/api';
 import { usePWAInstall } from './hooks/usePWAInstall';
 import type { RouteView, UserProfile } from './types';
 
+const PREVIEW_MODE = import.meta.env.VITE_PREVIEW_MODE === 'true';
+
+const PREVIEW_USER: UserProfile = {
+  id: 'om-developed-preview-user',
+  name: 'Preview Tester',
+  mobile: '9999999999',
+  email: 'preview@om-developed.local',
+  authMethod: 'mobile_otp',
+  referralCode: 'PREVIEW01',
+  referredByCode: null,
+  verifiedReferralsCount: 0,
+  referralRewardBatchesClaimed: 0,
+  agentsBalance: 0,
+  walletBalanceInr: 0,
+  gamePointsBalance: 0,
+  createdAt: 0,
+};
+
 function readInitialView(): RouteView {
   if (typeof window === 'undefined') return 'home';
   const p = window.location.pathname.toLowerCase();
@@ -36,7 +54,7 @@ function readInitialView(): RouteView {
 export default function App() {
   const [view, setView] = useState<RouteView>(readInitialView);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const [user, setUser] = useState<UserProfile | null>(PREVIEW_MODE ? PREVIEW_USER : null);
   const [welcomeOpen, setWelcomeOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const { isInstallable, isInstalled, install } = usePWAInstall();
@@ -196,7 +214,11 @@ useEffect(() => {
                     Download Project ZIP
                   </button>
                   <div className="my-1 h-px bg-[#E0F2FE]" />
-                  {user ? (
+                  {PREVIEW_MODE ? (
+                    <div className="px-4 py-3 text-xs font-bold text-amber-700 bg-amber-50">
+                      PREVIEW MODE · Login disabled
+                    </div>
+                  ) : user ? (
                     <button
                       type="button"
                       role="menuitem"
@@ -223,6 +245,12 @@ useEffect(() => {
           )}
         </div>
       </header>
+
+      {PREVIEW_MODE && (
+        <div className="sticky top-14 z-20 bg-amber-100 px-3 py-2 text-center text-xs font-bold text-amber-900">
+          TESTING APK · Preview account · Payments and data changes are disabled
+        </div>
+      )}
 
       <main className="pb-28">
         {view === 'home' && <HomeScreen onNavigate={navigate} user={user} />}
