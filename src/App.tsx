@@ -130,9 +130,9 @@ useEffect(() => {
   };
 
   return (
-    <div className="min-h-screen bg-[#EDF7FF] text-[#0B1F3A]">
+    <div className="min-h-screen bg-[#EAF5FF] text-[#092B61]">
       {welcomeOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-gradient-to-br from-[#071B38] via-[#123B78] to-[#6036B8] px-6">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-gradient-to-br from-[#092B61] via-[#0878F9] to-[#16C94A] px-6">
           <div className="w-full max-w-sm text-center text-white">
             <div className="relative mx-auto mb-6 flex h-40 w-40 items-center justify-center">
               <div className="absolute inset-2 rounded-full bg-cyan-300/10 blur-2xl" />
@@ -147,14 +147,14 @@ useEffect(() => {
       )}
 
       {/* Clean single-row top bar: Brand wordmark + three-dot menu (⋮) */}
-      <header className="app-header sticky top-0 z-30 border-b border-[#D6EEFF] bg-white/90 backdrop-blur-md">
+      <header className="app-header sticky top-0 z-30 border-b border-[#B9DCFF] bg-white/90 backdrop-blur-md">
         <div className="relative mx-auto flex h-14 max-w-4xl items-center justify-center px-4">
           <button
             type="button"
             onClick={() => navigate('home')}
-            className="flex items-center justify-center gap-2 font-display text-lg font-extrabold tracking-tight text-[#0B1F3A] whitespace-nowrap"
+            className="flex items-center justify-center gap-2 font-display text-lg font-extrabold tracking-tight text-[#092B61] whitespace-nowrap"
           >
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#B8D9F4] bg-white px-4 py-2 text-sm font-extrabold tracking-wide text-[#1556A5] shadow-sm">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#B9DCFF] bg-white px-4 py-2 text-sm font-extrabold tracking-wide text-[#0755B8] shadow-sm">
               <span aria-hidden="true" className="text-base">🇮🇳</span>
               <span>Made in India</span>
             </span>
@@ -168,7 +168,7 @@ useEffect(() => {
                 aria-label="Open menu"
                 aria-expanded={menuOpen}
                 onClick={() => setMenuOpen((o) => !o)}
-                className="flex h-11 w-11 items-center justify-center rounded-xl text-[#0B1F3A] transition-colors hover:bg-[#E0F2FE] focus-visible:outline-2 focus-visible:outline-[#0EA5E9]"
+                className="flex h-11 w-11 items-center justify-center rounded-xl text-[#092B61] transition-colors hover:bg-[#DCEEFF] focus-visible:outline-2 focus-visible:outline-[#0878F9]"
               >
                 <MoreVertical className="h-5 w-5" />
               </button>
@@ -176,15 +176,15 @@ useEffect(() => {
               {menuOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 top-12 z-50 w-56 overflow-hidden rounded-2xl bg-white py-1.5 shadow-[0_14px_38px_rgba(11,31,58,0.16)] border border-[#E0F2FE]"
+                  className="absolute right-0 top-12 z-50 w-56 overflow-hidden rounded-2xl bg-white py-1.5 shadow-[0_14px_38px_rgba(11,31,58,0.16)] border border-[#DCEEFF]"
                 >
                   <button
                     type="button"
                     role="menuitem"
                     onClick={() => navigate('profile')}
-                    className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-medium text-[#0B1F3A] hover:bg-[#EDF7FF]"
+                    className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-medium text-[#0B1F3A] hover:bg-[#EFF7FF]"
                   >
-                    <User className="h-4 w-4 text-[#0284C7]" />
+                    <User className="h-4 w-4 text-[#0878F9]" />
                     Profile
                   </button>
                   <button
@@ -196,7 +196,7 @@ useEffect(() => {
                     <Clock className="h-4 w-4 text-[#0284C7]" />
                     History
                   </button>
-                  <div className="my-1 h-px bg-[#E0F2FE]" />
+                  <div className="my-1 h-px bg-[#DCEEFF]" />
                   <button
                     type="button"
                     role="menuitem"
@@ -369,8 +369,8 @@ useEffect(() => {
       {view !== 'admin' && view !== 'auth' && (
         <nav id="OM_BOTTOM_NAV" className="fixed inset-x-0 bottom-0 z-40 border-t border-sky-100 bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-5px_20px_rgba(15,50,90,0.08)] backdrop-blur">
           <div className="mx-auto flex h-16 max-w-xl items-center justify-around">
-            <button onClick={() => navigate('home')} className={`flex flex-col items-center gap-1 text-[10px] font-bold ${view === 'home' ? 'text-blue-700' : 'text-slate-400'}`}><span className="text-lg">⌂</span>Home</button>
-            <button onClick={() => navigate('ongoing')} className={`flex flex-col items-center gap-1 text-[10px] font-bold ${view === 'ongoing' ? 'text-emerald-600' : 'text-slate-400'}`}><span className="text-lg">◷</span>Ongoing</button>
+            <button onClick={() => navigate('home')} className={`flex flex-col items-center gap-1 text-[10px] font-bold ${view === 'home' ? 'text-[#0755B8]' : 'text-slate-400'}`}><span className="text-lg">⌂</span>Home</button>
+            <button onClick={() => navigate('ongoing')} className={`flex flex-col items-center gap-1 text-[10px] font-bold ${view === 'ongoing' ? 'text-[#10A83D]' : 'text-slate-400'}`}><span className="text-lg">◷</span>Ongoing</button>
             <button onClick={() => navigate("leaderboard")} className={`flex flex-col items-center gap-1 text-[10px] font-bold ${view === "leaderboard" ? "text-blue-700" : "text-slate-400"}`}><span className="text-lg">🏆</span>Leaderboard</button>
             <button onClick={() => navigate('wallet')} className={`flex flex-col items-center gap-1 text-[10px] font-bold ${view === 'wallet' ? 'text-blue-700' : 'text-slate-400'}`}><span className="text-lg">▣</span>Wallet</button>
             <button onClick={() => navigate('refer')} className={`flex flex-col items-center gap-1 text-[10px] font-bold ${view === 'refer' ? 'text-blue-700' : 'text-slate-400'}`}><span className="text-lg">♧</span>Refer</button>
