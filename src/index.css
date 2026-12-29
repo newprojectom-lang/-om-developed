@@ -4,21 +4,85 @@
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --color-sky-canvas: #EDF7FF;
-  --color-sky-soft: #E0F2FE;
-  --color-sky-tint: #BAE6FD;
-  --color-sky-accent: #0EA5E9;
-  --color-sky-deep: #0284C7;
-  --color-navy: #0B1F3A;
-  --color-navy-muted: #47607E;
+
+  /* OM EARNS brand palette: blue + white + green */
+  --color-sky-canvas: #EAF5FF;
+  --color-sky-soft: #DCEEFF;
+  --color-sky-tint: #B9DCFF;
+  --color-sky-accent: #0878F9;
+  --color-sky-deep: #0755B8;
+  --color-navy: #092B61;
+  --color-navy-muted: #476582;
+
+  --color-blue-50: #EFF7FF;
+  --color-blue-100: #DCEEFF;
+  --color-blue-200: #B9DCFF;
+  --color-blue-300: #82BEFF;
+  --color-blue-400: #459BFF;
+  --color-blue-500: #0878F9;
+  --color-blue-600: #0768D8;
+  --color-blue-700: #0755B8;
+  --color-blue-800: #0A438A;
+  --color-blue-900: #092B61;
+  --color-indigo-50: #EFF7FF;
+  --color-indigo-100: #DCEEFF;
+  --color-indigo-200: #B9DCFF;
+  --color-indigo-300: #82BEFF;
+  --color-indigo-400: #459BFF;
+  --color-indigo-500: #0878F9;
+  --color-indigo-600: #0768D8;
+  --color-indigo-700: #0755B8;
+  --color-indigo-800: #0A438A;
+  --color-indigo-900: #092B61;
+  --color-violet-50: #EFF7FF;
+  --color-violet-100: #DCEEFF;
+  --color-violet-200: #B9DCFF;
+  --color-violet-300: #82BEFF;
+  --color-violet-400: #459BFF;
+  --color-violet-500: #0878F9;
+  --color-violet-600: #0768D8;
+  --color-violet-700: #0755B8;
+  --color-violet-800: #0A438A;
+  --color-violet-900: #092B61;
+  --color-purple-50: #EFF7FF;
+  --color-purple-100: #DCEEFF;
+  --color-purple-200: #B9DCFF;
+  --color-purple-300: #82BEFF;
+  --color-purple-400: #459BFF;
+  --color-purple-500: #0878F9;
+  --color-purple-600: #0768D8;
+  --color-purple-700: #0755B8;
+  --color-purple-800: #0A438A;
+  --color-purple-900: #092B61;
+
+  --color-green-50: #EDFFF3;
+  --color-green-100: #D5FBE2;
+  --color-green-200: #A9F2C2;
+  --color-green-300: #72E99B;
+  --color-green-400: #39D96D;
+  --color-green-500: #16C94A;
+  --color-green-600: #10A83D;
+  --color-green-700: #0B8531;
+  --color-green-800: #086B29;
+  --color-green-900: #064F20;
+  --color-emerald-50: #EDFFF3;
+  --color-emerald-100: #D5FBE2;
+  --color-emerald-200: #A9F2C2;
+  --color-emerald-300: #72E99B;
+  --color-emerald-400: #39D96D;
+  --color-emerald-500: #16C94A;
+  --color-emerald-600: #10A83D;
+  --color-emerald-700: #0B8531;
+  --color-emerald-800: #086B29;
+  --color-emerald-900: #064F20;
 }
 
 @layer base {
   html,
   body {
     font-family: var(--font-sans);
-    background-color: #EDF7FF;
-    color: #0B1F3A;
+    background-color: #EAF5FF;
+    color: #092B61;
     -webkit-tap-highlight-color: transparent;
   }
 
