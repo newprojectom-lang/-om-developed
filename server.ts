@@ -685,6 +685,11 @@ app.post('/api/auth/google', async (req, res) => {
     let user = db.users.find((u) => u.email.toLowerCase() === info.email!.toLowerCase());
     const boundUserId = db.deviceBindings[parsed.data.deviceId];
 
+    if (user?.authMethod === 'password') {
+      res.status(409).json({ ok: false, error: 'This email uses password login. Please sign in with your email and password.' });
+      return;
+    }
+
     if (boundUserId && boundUserId !== user?.id) {
       res.status(409).json({ ok: false, error: 'This device is already linked to another account. Multiple accounts are not allowed.' });
       return;
