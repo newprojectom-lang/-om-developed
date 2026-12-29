@@ -114,7 +114,7 @@ export const BotTasksScreen: React.FC<BotTasksScreenProps> = ({ user, onRequireA
                       {task.title}
                     </span>
                     <span className="block text-xs text-[#47607E]">
-                      Unlock ₹{task.unlockFeeInr} · {task.rewardLabel}
+                      {task.unlockFeeInr > 0 ? `Unlock ₹${task.unlockFeeInr} · ` : ""}{task.rewardLabel}
                     </span>
                   </span>
                 </span>
@@ -155,19 +155,6 @@ export const BotTasksScreen: React.FC<BotTasksScreenProps> = ({ user, onRequireA
                         className="w-full min-h-[44px] rounded-xl border border-[#BAE6FD] bg-white px-3.5 text-sm outline-none focus:border-[#0EA5E9]"
                       />
                     </div>
-                  </div>
-
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
-                      
-                    </label>
-                    <input
-                      type="text"
-                      value={paymentRef}
-                      onChange={(e) => setPaymentRef(e.target.value)}
-                      placeholder="Optional reference"
-                      className="w-full min-h-[44px] rounded-xl border border-[#BAE6FD] bg-white px-3.5 text-sm outline-none focus:border-[#0EA5E9]"
-                    />
                   </div>
 
                   {feedback && (
