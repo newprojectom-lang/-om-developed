@@ -45,6 +45,10 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ user, onRequireAuth,
       onRequireAuth();
       return;
     }
+    if (!Number.isInteger(Number(amountInr)) || Number(amountInr) < 25) {
+      setFeedback({ type: 'err', text: 'Minimum deposit amount is ₹25.' });
+      return;
+    }
     setFeedback(null);
     setSubmitting(true);
     const res = await apiRequest('/api/wallet/deposit', {
@@ -177,16 +181,17 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ user, onRequireAuth,
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
-                  Amount (₹)
+                  Amount (₹) — Minimum ₹25
                 </label>
                 <input
                   type="number"
-                  min={30}
+                  min={25}
                   max={50000}
                   value={amountInr}
                   onChange={(e) => setAmountInr(e.target.value)}
                   className="w-full min-h-[44px] rounded-xl border border-[#BAE6FD] bg-[#F8FCFF] px-3.5 text-sm tabular-nums outline-none focus:border-[#0EA5E9]"
                 />
+                <p className="mt-1 text-xs font-medium text-slate-500">Minimum deposit: ₹25</p>
               </div>
               <div>
                 <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
