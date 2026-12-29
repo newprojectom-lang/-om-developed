@@ -182,7 +182,7 @@ useEffect(() => {
                     type="button"
                     role="menuitem"
                     onClick={() => navigate('profile')}
-                    className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-medium text-[#0B1F3A] hover:bg-[#EFF7FF]"
+                    className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-medium text-[#092B61] hover:bg-[#EFF7FF]"
                   >
                     <User className="h-4 w-4 text-[#0878F9]" />
                     Profile
@@ -191,9 +191,9 @@ useEffect(() => {
                     type="button"
                     role="menuitem"
                     onClick={() => navigate('history')}
-                    className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-medium text-[#0B1F3A] hover:bg-[#EDF7FF]"
+                    className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-medium text-[#092B61] hover:bg-[#EFF7FF]"
                   >
-                    <Clock className="h-4 w-4 text-[#0284C7]" />
+                    <Clock className="h-4 w-4 text-[#0878F9]" />
                     History
                   </button>
                   <div className="my-1 h-px bg-[#DCEEFF]" />
@@ -201,7 +201,7 @@ useEffect(() => {
                     type="button"
                     role="menuitem"
                     onClick={() => navigate('watchEarn')}
-                    className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-semibold text-[#0B1F3A] hover:bg-[#EDF7FF]"
+                    className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-semibold text-[#092B61] hover:bg-[#EFF7FF]"
                   >
                     <PlayCircle className="h-4 w-4 text-blue-600" />
                     Watch Ads & Earn
@@ -210,18 +210,18 @@ useEffect(() => {
                     type="button"
                     role="menuitem"
                     onClick={() => navigate('wallet')}
-                    className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-medium text-[#0B1F3A] hover:bg-[#EDF7FF]"
+                    className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-medium text-[#092B61] hover:bg-[#EFF7FF]"
                   >
-                    <Wallet className="h-4 w-4 text-[#0284C7]" />
+                    <Wallet className="h-4 w-4 text-[#0878F9]" />
                     Wallet
                   </button>
                   <button
                     type="button"
                     role="menuitem"
                     onClick={() => navigate('gmail')}
-                    className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-medium text-[#0B1F3A] hover:bg-[#EDF7FF]"
+                    className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-medium text-[#092B61] hover:bg-[#EFF7FF]"
                   >
-                    <Mail className="h-4 w-4 text-[#0284C7]" />
+                    <Mail className="h-4 w-4 text-[#0878F9]" />
                     Gmail Productivity
                   </button>
                   <div className="my-1 h-px bg-[#E0F2FE]" />
@@ -233,9 +233,9 @@ useEffect(() => {
                         setMenuOpen(false);
                         await install();
                       }}
-                      className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-medium text-[#0B1F3A] hover:bg-[#EDF7FF]"
+                      className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-medium text-[#092B61] hover:bg-[#EFF7FF]"
                     >
-                      <Smartphone className="h-4 w-4 text-[#0284C7]" />
+                      <Smartphone className="h-4 w-4 text-[#0878F9]" />
                       Install App
                     </button>
                   )}
@@ -243,9 +243,9 @@ useEffect(() => {
                     type="button"
                     role="menuitem"
                     onClick={handleDownloadZip}
-                    className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-medium text-[#0B1F3A] hover:bg-[#EDF7FF]"
+                    className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-medium text-[#092B61] hover:bg-[#EFF7FF]"
                   >
-                    <Download className="h-4 w-4 text-[#0284C7]" />
+                    <Download className="h-4 w-4 text-[#0878F9]" />
                     Download Project ZIP
                   </button>
                   <div className="my-1 h-px bg-[#E0F2FE]" />
@@ -268,9 +268,9 @@ useEffect(() => {
                       type="button"
                       role="menuitem"
                       onClick={() => navigate('auth')}
-                      className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-semibold text-[#0B1F3A] hover:bg-[#EDF7FF]"
+                      className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-semibold text-[#092B61] hover:bg-[#EFF7FF]"
                     >
-                      <LogIn className="h-4 w-4 text-[#0284C7]" />
+                      <LogIn className="h-4 w-4 text-[#0878F9]" />
                       Sign In
                     </button>
                   )}
