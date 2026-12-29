@@ -16,6 +16,7 @@ import { DailyCheckInScreen } from './components/DailyCheckInScreen';
 import { AgentsScreen } from './components/AgentsScreen';
 import { ReferScreen } from './components/ReferScreen';
 import { BotTasksScreen } from './components/BotTasksScreen';
+import { MyTasksScreen } from './components/MyTasksScreen';
 import { WalletScreen } from './components/WalletScreen';
 import { HistoryScreen, ProfileScreen } from './components/ProfileHistoryScreens';
 import { GmailProductivityScreen } from './components/GmailProductivityScreen';
@@ -270,6 +271,7 @@ useEffect(() => {
             onBack={() => navigate('home')}
           />
         )}
+        {view === 'myTasks' && <MyTasksScreen userId={user?.id || 'preview-user'} onBack={() => navigate('home')} />}
         {view === 'tasks' && (
           <BotTasksScreen
             user={user}
