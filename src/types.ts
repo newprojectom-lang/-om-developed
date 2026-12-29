@@ -23,7 +23,7 @@ export interface UserProfile {
   name: string;
   mobile: string;
   email: string;
-  authMethod: 'mobile_otp' | 'google';
+  authMethod: 'mobile_otp' | 'google' | 'password';
   referralCode: string;
   referredByCode: string | null;
   verifiedReferralsCount: number;
