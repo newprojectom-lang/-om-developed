@@ -56,7 +56,8 @@ export async function apiRequest<T = Record<string, unknown>>(
   const { method = 'GET', body, auth = 'none' } = options;
 
   // Preview APK is read-only: never submit deposits, purchases, admin actions, or auth mutations.
-  if (PREVIEW_MODE && method !== 'GET') {
+  const isAuthenticationRequest = path.startsWith('/api/auth/');
+  if (PREVIEW_MODE && method !== 'GET' && !isAuthenticationRequest) {
     return {
       ok: false,
       error: 'Preview mode: changes and payments are disabled in this testing APK.',
