@@ -203,7 +203,7 @@ useEffect(() => {
                     onClick={() => navigate('watchEarn')}
                     className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-semibold text-[#0B1F3A] hover:bg-[#EDF7FF]"
                   >
-                    <PlayCircle className="h-4 w-4 text-violet-600" />
+                    <PlayCircle className="h-4 w-4 text-blue-600" />
                     Watch Ads & Earn
                   </button>
                   <button
