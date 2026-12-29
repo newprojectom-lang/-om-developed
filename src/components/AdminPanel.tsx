@@ -408,7 +408,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
                       {s.taskTitle} · {s.telegramUsername}
                     </div>
                     <div className="text-xs text-[#47607E]">
-                      {s.userName} · Ref {s.paymentRef} · {s.status}
+                      {s.userName} · Telegram: {s.telegramUsername} · Name: {s.proofNote || '—'} · {s.status}
                     </div>
                   </div>
                   {s.status === 'PENDING' && (
