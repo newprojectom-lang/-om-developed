@@ -8,7 +8,7 @@ import type { UserProfile } from '../types';
 
 interface AuthScreenProps {
   onSuccess: (user: UserProfile) => void;
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 let googleInitPromise: Promise<void> | null = null;
@@ -120,9 +120,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
       </div>
 
       <div className="mx-auto w-full max-w-md animate-fade-up">
-        <button type="button" onClick={onBack} className="mb-2 inline-flex min-h-[36px] items-center gap-2 rounded-full border border-white/70 bg-white/55 px-4 text-sm font-semibold text-[#164477] shadow-sm backdrop-blur-xl hover:bg-white/80">
+        {onBack && <button type="button" onClick={onBack} className="mb-2 inline-flex min-h-[36px] items-center gap-2 rounded-full border border-white/70 bg-white/55 px-4 text-sm font-semibold text-[#164477] shadow-sm backdrop-blur-xl hover:bg-white/80">
           <ArrowLeft className="h-4 w-4" /> Home
-        </button>
+        </button>}
 
         <section className="relative overflow-hidden rounded-[2rem] border border-white/80 bg-white/35 p-3 shadow-[0_24px_70px_rgba(13,75,145,0.20)] backdrop-blur-2xl sm:p-5">
           <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-emerald-300/35 blur-3xl" />
