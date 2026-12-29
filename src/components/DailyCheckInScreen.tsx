@@ -4,7 +4,6 @@ import { ArrowLeft, CheckCircle2, Gift, ShieldCheck, Trophy } from 'lucide-react
 interface Props { onBack: () => void; }
 
 export const DailyCheckInScreen: React.FC<Props> = ({ onBack }) => {
-  const progressDots = Array.from({ length: 28 }, (_, i) => i);
   return (
     <section className="mx-auto w-full max-w-xl space-y-5 px-4 py-6 pb-10">
       <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-slate-600">
@@ -33,8 +32,7 @@ export const DailyCheckInScreen: React.FC<Props> = ({ onBack }) => {
       </div>
       <div className="rounded-3xl border border-blue-100 bg-white p-5 shadow-sm">
         <div className="flex items-center justify-between gap-3"><div><h2 className="font-extrabold text-[#123B78]">Your 28-day streak</h2><p className="mt-1 text-xs text-slate-500">A simple progress view — no crowded calendar.</p></div><span className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-black text-blue-700">0 / 28</span></div>
-        <div className="mt-5 grid grid-cols-7 gap-3">{progressDots.map(day => <span key={day} className="aspect-square rounded-full border border-blue-200 bg-[#EFF7FF]" />)}</div>
-        <div className="mt-4 flex items-center justify-between text-xs text-slate-500"><span>Start</span><span>28-day finish</span></div>
+        <div className="mt-5 flex items-center justify-between text-sm font-bold text-[#123B78]"><span>Day 1</span><span>Day 28</span></div><div className="mt-2 h-3 overflow-hidden rounded-full bg-[#E5F1FC]"><div className="h-full w-0 rounded-full bg-gradient-to-r from-[#1767B8] to-[#48A9E8]" /></div><p className="mt-2 text-center text-xs text-slate-500">0 of 28 days completed</p>
       </div>
       <div className="rounded-2xl border border-sky-100 bg-[#F0F8FF] p-4">
         <div className="flex items-center gap-2 text-[#123B78]"><Trophy className="h-5 w-5" /><p className="text-sm font-extrabold">How the reward works</p></div>
