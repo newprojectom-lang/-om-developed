@@ -29,7 +29,7 @@ interface DbUser {
   name: string;
   mobile: string;
   email: string;
-  authMethod: 'mobile_otp' | 'google' | 'password';
+  authMethod: 'google' | 'password';
   passwordHash?: string;
   referralCode: string;
   referredByCode: string | null;
@@ -492,7 +492,6 @@ app.get('/api/auth/config', (_req, res) => {
     ok: true,
     googleConfigured: Boolean(process.env.GOOGLE_OAUTH_CLIENT_ID?.trim()),
     googleClientId: process.env.GOOGLE_OAUTH_CLIENT_ID?.trim() || null,
-    smsConfigured: Boolean(process.env.SMS_PROVIDER_KEY?.trim()),
   });
 });
 
