@@ -118,12 +118,17 @@ useEffect(() => {
   return (
     <div className="min-h-screen bg-[#EDF7FF] text-[#0B1F3A]">
       {welcomeOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/45 px-6">
-          <div className="w-full max-w-md rounded-[28px] bg-white px-8 py-9 text-center shadow-2xl">
-            <img src="/om-developed-logo.png" alt="OM EARNS" className="mx-auto mb-4 h-28 w-28 object-contain drop-shadow-md" />
-            <h2 className="text-3xl font-black tracking-tight text-[#102D59]">Welcome Back!</h2>
-            <p className="mt-2 text-base font-semibold text-[#1767B8]">Welcome to OM EARNS</p>
-            <p className="mt-1 text-xs text-slate-500">India’s First Multitasking App</p>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-gradient-to-br from-[#071B38] via-[#123B78] to-[#6036B8] px-6">
+          <div className="w-full max-w-sm text-center text-white">
+            <div className="relative mx-auto mb-6 flex h-40 w-40 items-center justify-center">
+              <div className="absolute inset-0 rounded-full border-4 border-white/20 border-t-white animate-spin" />
+              <div className="absolute inset-3 rounded-full border-2 border-cyan-200/50 animate-pulse" />
+              <img src="/om-developed-logo.png" alt="OM EARNS" className="relative h-28 w-28 rounded-2xl bg-white object-contain p-2 shadow-2xl" />
+            </div>
+            <h2 className="text-3xl font-black tracking-tight">OM EARNS</h2>
+            <p className="mt-2 text-sm font-semibold text-blue-100">India’s First Multitasking App</p>
+            <div className="mx-auto mt-7 h-1.5 w-48 overflow-hidden rounded-full bg-white/20"><div className="h-full w-1/2 rounded-full bg-cyan-300 animate-[om-loading_1.2s_ease-in-out_infinite]" /></div>
+            <p className="mt-3 text-xs font-medium tracking-[0.25em] text-white/70">LOADING EXPERIENCE</p>
           </div>
         </div>
       )}
