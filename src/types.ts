@@ -181,12 +181,14 @@ export interface AdminDashboardData {
   botTasks: BotTask[];
   taskSubmissions: BotTaskSubmission[];
   depositRequests: DepositRequest[];
+  withdrawalRequests: Array<{ id: string; userId: string; userName: string; amountInr: number; upiId: string; accountName: string; status: RequestStatus; createdAt: number; resolvedAt?: number }>;
   gmailRequests: GmailServiceRequest[];
   stats: {
     usersCount: number;
     pendingAgentRequests: number;
     pendingReferrals: number;
     pendingDeposits: number;
+    pendingWithdrawals: number;
     pendingTasks: number;
     pendingGmail: number;
   };
