@@ -1563,7 +1563,7 @@ app.post('/api/admin/referrals/:id/resolve', requireAdmin, (req, res) => {
 app.post('/api/admin/tasks', requireAdmin, (req, res) => {
   const schema = z.object({
     title: z.string().trim().min(3).max(60),
-    botHandle: z.string().trim().min(3).max(40),
+    botHandle: z.string().trim().min(3).max(200),
     description: z.string().trim().min(8).max(200),
     rewardLabel: z.string().trim().min(3).max(40),
     unlockFeeInr: z.number().int().min(0).max(5000),
