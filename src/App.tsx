@@ -35,22 +35,6 @@ import type { RouteView, UserProfile } from './types';
 
 const PREVIEW_MODE = import.meta.env.VITE_PREVIEW_MODE === 'true';
 
-const PREVIEW_USER: UserProfile = {
-  id: 'om-developed-preview-user',
-  name: 'Preview Tester',
-  mobile: '9999999999',
-  email: 'preview@om-developed.local',
-  authMethod: 'password',
-  referralCode: 'PREVIEW01',
-  referredByCode: null,
-  verifiedReferralsCount: 0,
-  referralRewardBatchesClaimed: 0,
-  agentsBalance: 0,
-  walletBalanceInr: 0,
-  gamePointsBalance: 0,
-  createdAt: 0,
-};
-
 function readInitialView(): RouteView {
   if (typeof window === 'undefined') return 'home';
   const p = window.location.pathname.toLowerCase();
