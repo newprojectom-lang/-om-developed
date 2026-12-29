@@ -9,6 +9,7 @@ export type RouteView =
   | 'dailyBonus'
   | 'wallet'
   | 'ongoing'
+  | 'leaderboard'
   | 'profile'
   | 'history'
   | 'gmail'
