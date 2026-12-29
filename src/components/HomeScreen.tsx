@@ -13,7 +13,7 @@ interface HomeScreenProps {
 const OFFERWALL_URL = 'https://offerwall.gg/wall/24ce3f35b2cba29e5e6fdb6a9068e1ef';
 
 const quickActions = [
-  { title: 'Daily Check-in', subtitle: '28-day check-in calendar', Icon: Gift, color: 'from-orange-400 to-pink-500', route: 'dailyBonus' as RouteView },
+  { title: 'Daily Check-in', subtitle: 'Build your 28-day reward streak', Icon: Gift, color: 'from-blue-500 to-cyan-500', route: 'dailyBonus' as RouteView },
   { title: 'Watch Ads & Earn', subtitle: 'Watch up to 20 ads daily', Icon: CirclePlay, color: 'from-sky-500 to-blue-700', route: 'watchEarn' as RouteView },
 ];
 
@@ -57,7 +57,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate, user }) => {
     <div>
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-lg font-extrabold text-[#102D59]">Quick Actions</h2>
-        <button type="button" onClick={() => document.getElementById('explore-more')?.scrollIntoView({ behavior: 'smooth' })} className="text-sm font-extrabold text-[#1556A5]">Explore</button>
+        <button type="button" onClick={() => onNavigate('explore')} className="rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-black text-[#1556A5] shadow-sm active:scale-95">Explore</button>
       </div>
       <div className="grid grid-cols-1 gap-3">
         {quickActions.map(({title,subtitle,Icon,color,route}) => (
