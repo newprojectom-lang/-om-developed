@@ -1,0 +1,61 @@
+name: OM EARNS Server Bundle
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'server.ts'
+      - 'src/**'
+      - 'index.html'
+      - 'vite.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/server-bundle.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-server:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build frontend and server
+        run: npm run build
+
+      - name: Verify build outputs
+        run: |
+          test -s dist/index.html
+          test -s dist-server/server.js
+          echo "Frontend and server bundles are present."
+
+      - name: Package VisiHost deployment
+        run: |
+          mkdir -p visihost-deploy
+          cp -R dist visihost-deploy/dist
+          cp -R dist-server visihost-deploy/dist-server
+          cp package.json visihost-deploy/package.json
+          cp package-lock.json visihost-deploy/package-lock.json
+          cd visihost-deploy
+          zip -qr ../OM-EARNS-VISIHOST-DEPLOY.zip .
+
+      - name: Upload VisiHost deployment package
+        uses: actions/upload-artifact@v4
+        with:
+          name: OM-EARNS-VISIHOST-DEPLOY
+          path: OM-EARNS-VISIHOST-DEPLOY.zip
+          if-no-files-found: error
+          retention-days: 14
