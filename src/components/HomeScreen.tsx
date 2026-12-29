@@ -13,13 +13,13 @@ interface HomeScreenProps {
 const OFFERWALL_URL = 'https://offerwall.gg/wall/24ce3f35b2cba29e5e6fdb6a9068e1ef';
 
 const quickActions = [
-  { title: 'Daily Check-in', subtitle: 'Build your 28-day reward streak', Icon: Gift, color: 'from-blue-500 to-cyan-500', route: 'dailyBonus' as RouteView },
-  { title: 'Watch Ads & Earn', subtitle: 'Watch up to 20 ads daily', Icon: CirclePlay, color: 'from-sky-500 to-blue-700', route: 'watchEarn' as RouteView },
+  { title: 'Daily Check-in', subtitle: 'Build your 28-day reward streak', Icon: Gift, color: 'from-[#1556A5] to-[#43A5E8]', route: 'dailyBonus' as RouteView },
+  { title: 'Watch Ads & Earn', subtitle: 'Watch up to 20 ads daily', Icon: CirclePlay, color: 'from-[#287BC6] to-[#123B78]', route: 'watchEarn' as RouteView },
 ];
 
 const mainActions = [
   { title: 'Agent Buy / Sell', subtitle: 'Explore agent services', Icon: Users, color: 'bg-blue-50 text-blue-700', route: 'agents' as RouteView },
-  { title: 'Bot Tasks', subtitle: 'Explore available tasks', Icon: Bot, color: 'bg-violet-50 text-violet-700', route: 'tasks' as RouteView },
+  { title: 'Bot Tasks', subtitle: 'Explore available tasks', Icon: Bot, color: 'bg-blue-50 text-blue-700', route: 'tasks' as RouteView },
 ];
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate, user }) => {
@@ -59,7 +59,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate, user }) => {
         <h2 className="text-lg font-extrabold text-[#102D59]">Quick Actions</h2>
         <button type="button" onClick={() => onNavigate('explore')} className="rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-black text-[#1556A5] shadow-sm active:scale-95">Explore</button>
       </div>
-      <div className="grid grid-cols-1 gap-3">
+      <div className="grid grid-cols-2 gap-3">
         {quickActions.map(({title,subtitle,Icon,color,route}) => (
           <button key={title} onClick={() => onNavigate(route)} className="flex min-h-32 flex-col items-start rounded-2xl bg-white p-3 text-left shadow-[0_5px_22px_rgba(20,70,120,0.08)] active:scale-95">
             <span className={`mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${color} text-white`}>
@@ -84,9 +84,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate, user }) => {
             <ChevronRight className="h-5 w-5 text-slate-400" />
           </button>
         ))}
-        <div className="flex min-h-[82px] items-center justify-between rounded-2xl border border-dashed border-violet-200 bg-violet-50 p-4">
+        <div className="flex min-h-[82px] items-center justify-between rounded-2xl border border-dashed border-blue-200 bg-[#F0F8FF] p-4">
           <span className="flex items-center gap-4">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-100 text-violet-700"><CircleHelp className="h-6 w-6" /></span>
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-blue-700"><CircleHelp className="h-6 w-6" /></span>
             <span><span className="block font-extrabold text-[#102D59]">Play Quiz & Earn</span><span className="mt-1 block text-xs text-slate-500">Coming Soon</span></span>
           </span>
           <span className="rounded-full bg-violet-100 px-2 py-1 text-[10px] font-bold text-violet-700">SOON</span>
@@ -94,7 +94,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate, user }) => {
       </div>
     </div>
 
-    <button onClick={() => onNavigate('wallet')} className="flex w-full items-center justify-between rounded-3xl bg-gradient-to-r from-[#5B35B5] to-[#8749D6] p-5 text-left text-white shadow-lg">
+    <button onClick={() => onNavigate('wallet')} className="flex w-full items-center justify-between rounded-3xl bg-gradient-to-r from-[#123B78] to-[#287BC6] p-5 text-left text-white shadow-lg">
       <span>
         <span className="block text-lg font-black">Withdrawal</span>
         <span className="mt-1 block text-xs text-white/80">Wallet features are being prepared</span>
