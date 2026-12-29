@@ -43,13 +43,13 @@ export const PlayAndEarnScreen: React.FC<PlayAndEarnScreenProps> = ({
           <button
             type="button"
             onClick={onBack}
-            className="mb-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-2 text-sm font-medium text-[#47607E] hover:text-[#0B1F3A]"
+            className="mb-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-2 text-sm font-medium text-[#47607E] hover:text-[#092B61]"
           >
             <ArrowLeft className="h-4 w-4" />
             Home
           </button>
 
-          <h1 className="font-display text-2xl font-bold text-[#0B1F3A]">Play and Earn</h1>
+          <h1 className="font-display text-2xl font-bold text-[#092B61]">Play and Earn</h1>
           <p className="mt-1 text-sm text-[#47607E]">
             Virtual non-redeemable points only. No cash winnings or withdrawals.
           </p>
@@ -61,10 +61,10 @@ export const PlayAndEarnScreen: React.FC<PlayAndEarnScreenProps> = ({
               onClick={() => setSelectedGame('red_green')}
               className="flex flex-col items-start rounded-3xl bg-white p-6 text-left shadow-[0_8px_28px_rgba(14,165,233,0.10)] transition-transform active:scale-[0.99] hover:bg-[#F7FCFF]"
             >
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E0F2FE] text-[#0B1F3A]">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E0F2FE] text-[#092B61]">
                 <CircleDot className="h-6 w-6" />
               </span>
-              <span className="mt-4 font-display text-xl font-bold text-[#0B1F3A]">
+              <span className="mt-4 font-display text-xl font-bold text-[#092B61]">
                 Red Ball / Green Ball
               </span>
               <span className="mt-1 text-xs text-[#47607E]">
@@ -77,10 +77,10 @@ export const PlayAndEarnScreen: React.FC<PlayAndEarnScreenProps> = ({
               onClick={() => setSelectedGame('elemental')}
               className="flex flex-col items-start rounded-3xl bg-white p-6 text-left shadow-[0_8px_28px_rgba(14,165,233,0.10)] transition-transform active:scale-[0.99] hover:bg-[#F7FCFF]"
             >
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E0F2FE] text-[#0B1F3A]">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E0F2FE] text-[#092B61]">
                 <Flame className="h-6 w-6" />
               </span>
-              <span className="mt-4 font-display text-xl font-bold text-[#0B1F3A]">
+              <span className="mt-4 font-display text-xl font-bold text-[#092B61]">
                 Elemental Clash
               </span>
               <span className="mt-1 text-xs text-[#47607E]">
