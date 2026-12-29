@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
-  <defs><clipPath id="originalMark"><rect x="14" y="8" width="572" height="432" rx="10"/></clipPath></defs>
+  <defs><clipPath id="originalMark"><rect x="14" y="8" width="586" height="462"/></clipPath></defs>
   <rect x="0" y="0" width="600" height="600" rx="70" fill="#FFFFFF"/>
   <image href="/om-developed-logo.png" x="0" y="0" width="600" height="600" preserveAspectRatio="none" clip-path="url(#originalMark)"/>
-  <text x="300" y="535" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="70" font-weight="900" letter-spacing="1" fill="#102D59">OM EARNS</text>
+  <text x="300" y="548" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="70" font-weight="900" letter-spacing="1" fill="#102D59">OM EARNS</text>
 </svg>
