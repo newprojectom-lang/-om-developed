@@ -107,7 +107,7 @@ export const AgentsScreen: React.FC<AgentsScreenProps> = ({
           return (
             <div
               key={offer.id}
-              className="overflow-hidden rounded-3xl bg-white shadow-[0_8px_28px_rgba(14,165,233,0.09)]"
+              className="overflow-hidden rounded-3xl border border-blue-100 bg-gradient-to-br from-white via-white to-blue-50 shadow-[0_10px_30px_rgba(14,80,150,0.10)] transition-all duration-300 hover:-translate-y-1 animate-fade-up"
             >
               <button
                 type="button"
@@ -115,7 +115,7 @@ export const AgentsScreen: React.FC<AgentsScreenProps> = ({
                   setFeedback(null);
                   setSelectedOfferId(isUnlocked ? null : offer.id);
                 }}
-                className="flex min-h-[76px] w-full items-center justify-between gap-4 px-5 py-5 text-left transition-colors hover:bg-[#F7FCFF]"
+                className="flex min-h-[88px] w-full items-center justify-between gap-4 px-5 py-5 text-left transition-colors hover:bg-[#F7FCFF]"
               >
                 <span className="flex items-center gap-4">
                   <span
@@ -129,8 +129,8 @@ export const AgentsScreen: React.FC<AgentsScreenProps> = ({
                     {offer.title}
                   </span>
                 </span>
-                <span className="text-xs font-medium text-[#47607E] shrink-0">
-                  {isUnlocked ? 'Hide' : 'Locked · Tap'}
+                <span className="rounded-full bg-amber-100 px-3 py-1.5 text-xs font-extrabold text-amber-800 shrink-0">₹{offer.priceInr} · {offer.agentsCount} Agents</span><span className="hidden text-xs font-medium text-[#47607E] shrink-0">
+                  {isUnlocked ? 'Hide' : 'View package'}
                 </span>
               </button>
 
