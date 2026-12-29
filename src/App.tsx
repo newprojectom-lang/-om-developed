@@ -107,6 +107,10 @@ useEffect(() => {
 
   const navigate = (next: RouteView) => {
     setMenuOpen(false);
+    if (!PREVIEW_MODE && !user && next !== 'auth') {
+      setView('auth');
+      return;
+    }
     setView(next);
     if (next === 'home' && (window.location.pathname === '/admin' || window.location.hash === '#/admin')) {
       window.history.replaceState({}, '', '/');
@@ -117,7 +121,7 @@ useEffect(() => {
     setUserToken(null);
     setUser(null);
     setMenuOpen(false);
-    setView('home');
+    setView('auth');
   };
 
   const handleDownloadZip = () => {
@@ -148,7 +152,7 @@ useEffect(() => {
       )}
 
       {/* Clean single-row top bar: Brand wordmark + three-dot menu (⋮) */}
-      <header className="app-header sticky top-0 z-30 border-b border-[#B9DCFF] bg-white/90 backdrop-blur-md">
+      <header className={`app-header sticky top-0 z-30 border-b border-[#B9DCFF] bg-white/90 backdrop-blur-md ${view === 'auth' ? 'hidden' : ''}`}>
         <div className="relative mx-auto flex h-14 max-w-4xl items-center justify-center px-4">
           <button
             type="button"
@@ -371,7 +375,7 @@ useEffect(() => {
           <AuthScreen
             onSuccess={(loggedInUser) => {
               setUser(loggedInUser);
-              navigate('home');
+              setView('home');
             }}
           />
         )}
