@@ -10,7 +10,7 @@ interface ExploreScreenProps {
 }
 const OFFERWALL_URL = 'https://offerwall.gg/wall/24ce3f35b2cba29e5e6fdb6a9068e1ef';
 const exploreItems = [
-  { title: 'Daily Check-in', description: 'Complete your daily streak and view the 28-day reward plan.', detail: '₹0.50 daily · ₹15 total', Icon: Gift, route: 'dailyBonus' as RouteView, tone: 'from-[#1556A5] to-[#43A5E8]' },
+  { title: 'Daily Check-in', description: 'Complete your daily streak and view the 28-day reward plan.', detail: '₹0.50 daily · ₹15 total', Icon: Gift, route: 'dailyBonus' as RouteView, tone: 'from-[#0755B8] to-[#43A5E8]' },
   { title: 'Watch Ads & Earn', description: 'Open the ad rewards area and see the available earning experience.', detail: 'Ad availability depends on integration', Icon: PlayCircle, route: 'watchEarn' as RouteView, tone: 'from-[#287BC6] to-[#123B78]' },
 ];
 type ExploreTab = 'offerwalls' | 'campaigns';
@@ -37,7 +37,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({ onNavigate, onBack
       </div>
       {activeTab === 'offerwalls' ? (
         <div className="space-y-3"><div><h2 className="text-lg font-black text-[#102D59]">Available Offerwalls</h2><p className="mt-1 text-xs text-slate-500">Complete partner offers and earn rewards.</p></div>
-          <button type="button" onClick={openOfferwall} className="flex min-h-[100px] w-full items-center gap-4 rounded-2xl border border-blue-100 bg-gradient-to-r from-[#102D59] via-[#1556A5] to-[#287BC6] p-4 text-left text-white shadow-lg active:scale-[0.99]">
+          <button type="button" onClick={openOfferwall} className="flex min-h-[100px] w-full items-center gap-4 rounded-2xl border border-blue-100 bg-gradient-to-r from-[#102D59] via-[#0755B8] to-[#287BC6] p-4 text-left text-white shadow-lg active:scale-[0.99]">
             <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/15"><Gift className="h-8 w-8 text-yellow-300" /></span>
             <span className="min-w-0 flex-1"><span className="block text-base font-black">GG Offerwall</span><span className="mt-1 block text-xs text-blue-100">Open available partner offers</span></span><ExternalLink className="h-5 w-5 shrink-0 text-white" />
           </button>
