@@ -21,6 +21,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [googleClientId, setGoogleClientId] = useState('');
+  const [googleConfigLoading, setGoogleConfigLoading] = useState(true);
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [message, setMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -29,23 +30,34 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
     let active = true;
     apiRequest<{ googleConfigured: boolean; googleClientId?: string }>('/api/auth/config')
       .then(async (res) => {
-        if (!active || !res.ok) return;
+        if (!active) return;
+        if (!res.ok) {
+          setMessage({ type: 'err', text: res.error || 'Could not load Google login settings.' });
+          return;
+        }
         const clientId = res.data.googleClientId || '';
-        if (clientId && Capacitor.isNativePlatform()) {
-          try {
-            googleInitPromise ??= GoogleSignIn.initialize({ clientId });
-            await googleInitPromise;
-            if (active) setGoogleClientId(clientId);
-          } catch {
-            googleInitPromise = null;
-            if (active) setMessage({ type: 'err', text: 'Google Sign-In initialization failed. Please try again.' });
-          }
-        } else if (active && !clientId) {
+        if (!clientId) {
           setMessage({ type: 'err', text: 'Google Login is not configured on the server yet.' });
+          return;
+        }
+        setGoogleClientId(clientId);
+        if (!Capacitor.isNativePlatform()) {
+          setMessage({ type: 'err', text: 'Google Login is available in the Android app.' });
+          return;
+        }
+        try {
+          googleInitPromise ??= GoogleSignIn.initialize({ clientId });
+          await googleInitPromise;
+        } catch (error) {
+          googleInitPromise = null;
+          if (active) setMessage({ type: 'err', text: error instanceof Error ? 'Google initialization failed: ' + error.message : 'Google Sign-In initialization failed.' });
         }
       })
-      .catch(() => {
-        if (active) setMessage({ type: 'err', text: 'Could not load login settings. Please try again.' });
+      .catch((error) => {
+        if (active) setMessage({ type: 'err', text: error instanceof Error ? 'Login settings request failed: ' + error.message : 'Could not load login settings.' });
+      })
+      .finally(() => {
+        if (active) setGoogleConfigLoading(false);
       });
     return () => { active = false; };
   }, []);
@@ -85,11 +97,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
       return;
     }
     if (!googleClientId) {
-      setMessage({ type: 'err', text: 'Google Sign-In is not configured on the server yet.' });
+      setMessage({ type: 'err', text: googleConfigLoading ? 'Google login is still loading. Please wait a moment.' : 'Google Client ID was not received from the server.' });
       return;
     }
     setGoogleLoading(true);
     try {
+      if (googleInitPromise) await googleInitPromise;
       try { await GoogleSignIn.signOut(); } catch { /* no previous session */ }
       const result = await GoogleSignIn.signIn();
       if (!result.idToken) throw new Error('Google did not return an ID token.');
@@ -205,9 +218,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
             <div className="h-px flex-1 bg-gradient-to-l from-transparent via-sky-300 to-sky-200" />
           </div>
 
-          <button type="button" onClick={handleGoogleLogin} disabled={googleLoading} className="relative flex min-h-[46px] w-full items-center justify-center gap-3 rounded-full border border-white bg-white/85 text-sm font-extrabold text-[#173B67] shadow-[0_5px_16px_rgba(26,88,153,0.10)] transition hover:bg-white disabled:opacity-60">
+          <button type="button" onClick={handleGoogleLogin} disabled={googleLoading || googleConfigLoading} className="relative flex min-h-[46px] w-full items-center justify-center gap-3 rounded-full border border-white bg-white/85 text-sm font-extrabold text-[#173B67] shadow-[0_5px_16px_rgba(26,88,153,0.10)] transition hover:bg-white disabled:opacity-60">
             <span className="text-xl font-black text-[#4285F4]">G</span>
-            {googleLoading ? 'Connecting…' : 'Continue with Google'}
+            {googleConfigLoading ? 'Loading Google…' : googleLoading ? 'Connecting…' : 'Continue with Google'}
           </button>
 
           <button type="button" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setMessage(null); }} className="relative mt-1 min-h-[38px] w-full text-center text-sm font-semibold text-[#315577]">
