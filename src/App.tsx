@@ -86,14 +86,14 @@ export default function App() {
   }, []);
 
 useEffect(() => {
-    const onPop = () => setView(readInitialView());
+    const onPop = () => setView(!PREVIEW_MODE && !user ? 'auth' : readInitialView());
     window.addEventListener('popstate', onPop);
     window.addEventListener('hashchange', onPop);
     return () => {
       window.removeEventListener('popstate', onPop);
       window.removeEventListener('hashchange', onPop);
     };
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     const onClickOutside = (e: MouseEvent) => {
