@@ -119,9 +119,11 @@ useEffect(() => {
     <div className="min-h-screen bg-[#EDF7FF] text-[#0B1F3A]">
       {welcomeOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/45 px-6">
-          <div className="w-full max-w-sm rounded-3xl bg-white p-7 text-center shadow-2xl">
-            <h2 className="text-2xl font-black text-[#102D59]">Welcome Back!</h2>
-            <p className="mt-2 text-sm text-slate-500">Welcome to OM EARNS</p>
+          <div className="w-full max-w-md rounded-[28px] bg-white px-8 py-9 text-center shadow-2xl">
+            <img src="/om-developed-logo.png" alt="OM EARNS" className="mx-auto mb-4 h-28 w-28 object-contain drop-shadow-md" />
+            <h2 className="text-3xl font-black tracking-tight text-[#102D59]">Welcome Back!</h2>
+            <p className="mt-2 text-base font-semibold text-[#1767B8]">Welcome to OM EARNS</p>
+            <p className="mt-1 text-xs text-slate-500">India’s First Multitasking App</p>
           </div>
         </div>
       )}
