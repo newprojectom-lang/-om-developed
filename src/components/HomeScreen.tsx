@@ -10,8 +10,6 @@ interface HomeScreenProps {
   user: UserProfile | null;
 }
 
-const OFFERWALL_URL = 'https://offerwall.gg/wall/24ce3f35b2cba29e5e6fdb6a9068e1ef';
-
 const quickActions = [
   { title: 'Daily Check-in', subtitle: 'Build your 28-day reward streak', Icon: Gift, color: 'from-[#1556A5] to-[#43A5E8]', route: 'dailyBonus' as RouteView },
   { title: 'Watch Ads & Earn', subtitle: 'Watch up to 20 ads daily', Icon: CirclePlay, color: 'from-[#287BC6] to-[#123B78]', route: 'watchEarn' as RouteView },
@@ -23,14 +21,7 @@ const mainActions = [
 ];
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate, user }) => {
-  const openOfferwall = () => {
-    if (!user) {
-      onNavigate('auth');
-      return;
-    }
-    const url = `${OFFERWALL_URL}?userId=${encodeURIComponent(user.id)}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
-  };
+
 
   return (
   <section aria-label="Home" className="mx-auto w-full max-w-xl space-y-5 px-4 pb-8 pt-2 sm:max-w-3xl">
@@ -38,9 +29,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate, user }) => {
       <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-white/10" />
       <div className="relative z-10 flex items-center justify-between gap-3">
         <div className="max-w-[65%]">
-          <h1 className="mt-0 text-3xl font-black leading-tight">Offerwall</h1>
-          <p className="mt-2 text-sm leading-6 text-blue-100">Complete partner offers and earn Offerwall Coins in your account.</p>
-          <button onClick={openOfferwall} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-[#164B91] shadow-lg active:scale-95">
+          <h1 className="mt-0 text-3xl font-black leading-tight">High Payout Task</h1>
+          <p className="mt-2 text-sm leading-6 text-blue-100">Explore high payout offerwalls and account opening campaigns.</p>
+          <button onClick={() => onNavigate('explore')} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-[#164B91] shadow-lg active:scale-95">
             Explore Offers <ChevronRight className="h-4 w-4" />
           </button>
         </div>
@@ -50,13 +41,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate, user }) => {
       </div>
       <div className="relative z-10 mt-5 flex items-center gap-2 text-xs font-semibold text-blue-100">
         <Star className="h-4 w-4 fill-yellow-300 text-yellow-300" />
-        Earn rewards by completing eligible partner offers
+        Offerwalls & Account Open · Explore available tasks
       </div>
     </div>
 
     <button type="button" onClick={() => onNavigate('campaign')} className="flex w-full items-center gap-3 rounded-2xl border border-red-100 bg-white p-3 text-left shadow-[0_5px_22px_rgba(20,70,120,0.08)] active:scale-[0.99]">
       <span className="flex h-14 w-20 shrink-0 items-center justify-center rounded-xl bg-white p-1"><img src="https://images.seeklogo.com/logo-png/48/1/airtel-payments-logo-png_seeklogo-483061.png" alt="Airtel Payments Bank" className="h-full w-full object-contain" /></span>
-      <span className="min-w-0 flex-1"><span className="block text-sm font-black text-[#102D59]">Campaigns</span><span className="mt-1 block text-xs text-slate-500">Airtel Payments Bank · Earn up to ₹230</span></span>
+      <span className="min-w-0 flex-1"><span className="block text-sm font-black text-[#102D59]">Campaigns</span><span className="mt-1 block text-xs text-slate-500">Airtel Payments Bank · Earn ₹120</span></span>
       <span className="rounded-full bg-red-50 px-3 py-2 text-xs font-extrabold text-red-600">View <ChevronRight className="inline h-3 w-3" /></span>
     </button>
 
