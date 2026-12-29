@@ -10,13 +10,20 @@ interface AgentsScreenProps {
   onBack: () => void;
 }
 
+const DEFAULT_AGENT_OFFERS: AgentOffer[] = [
+  { id: 'offer_40_99_v2', title: '40 Agents', priceInr: 99, agentsCount: 40, description: 'Starter pack · 40 agent slots', deliveryNote: 'Processed after payment verification. Only lawful opt-in business contacts are provided.', active: true },
+  { id: 'offer_50_149_v2', title: '50 Agents', priceInr: 149, agentsCount: 50, description: 'Growth pack · 50 agent slots', deliveryNote: 'Processed after payment verification. Only lawful opt-in business contacts are provided.', active: true },
+  { id: 'offer_100_199_v2', title: '100 Agents', priceInr: 199, agentsCount: 100, description: 'Pro pack · 100 agent slots', deliveryNote: 'Processed after payment verification. Only lawful opt-in business contacts are provided.', active: true },
+  { id: 'offer_140_249_v2', title: '140 Agents', priceInr: 249, agentsCount: 140, description: 'Ultimate pack · 140 agent slots', deliveryNote: 'Processed after payment verification. Only lawful opt-in business contacts are provided.', active: true },
+];
+
 export const AgentsScreen: React.FC<AgentsScreenProps> = ({
   user,
   onRequireAuth,
   onUserUpdated,
   onBack,
 }) => {
-  const [offers, setOffers] = useState<AgentOffer[]>([]);
+  const [offers, setOffers] = useState<AgentOffer[]>(DEFAULT_AGENT_OFFERS);
   const [selectedOfferId, setSelectedOfferId] = useState<string | null>(null);
   const [requests, setRequests] = useState<AgentRequest[]>([]);
   const [paymentMethod, setPaymentMethod] = useState<'UPI_REF' | 'WALLET'>('UPI_REF');
@@ -27,7 +34,7 @@ export const AgentsScreen: React.FC<AgentsScreenProps> = ({
 
   useEffect(() => {
     apiRequest<{ offers: AgentOffer[] }>('/api/catalog/agents').then((res) => {
-      if (res.ok) setOffers(res.data.offers || []);
+      if (res.ok && res.data.offers?.length) setOffers(res.data.offers);
     });
   }, []);
 
