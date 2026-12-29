@@ -60,9 +60,9 @@ function readInitialView(): RouteView {
 }
 
 export default function App() {
-  const [view, setView] = useState<RouteView>(() => PREVIEW_MODE ? readInitialView() : 'auth');
+  const [view, setView] = useState<RouteView>('auth');
   const [menuOpen, setMenuOpen] = useState(false);
-  const [user, setUser] = useState<UserProfile | null>(PREVIEW_MODE ? PREVIEW_USER : null);
+  const [user, setUser] = useState<UserProfile | null>(null);
   const [welcomeOpen, setWelcomeOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const { isInstallable, isInstalled, install } = usePWAInstall();
@@ -86,7 +86,7 @@ export default function App() {
   }, []);
 
 useEffect(() => {
-    const onPop = () => setView(!PREVIEW_MODE && !user ? 'auth' : readInitialView());
+    const onPop = () => setView(!user ? 'auth' : readInitialView());
     window.addEventListener('popstate', onPop);
     window.addEventListener('hashchange', onPop);
     return () => {
@@ -107,7 +107,7 @@ useEffect(() => {
 
   const navigate = (next: RouteView) => {
     setMenuOpen(false);
-    if (!PREVIEW_MODE && !user && next !== 'auth') {
+    if (!user && next !== 'auth') {
       setView('auth');
       return;
     }
@@ -269,7 +269,7 @@ useEffect(() => {
                   <div className="my-1 h-px bg-[#E0F2FE]" />
                   {PREVIEW_MODE ? (
                     <div className="px-4 py-3 text-xs font-bold text-amber-700 bg-amber-50">
-                      PREVIEW MODE · Login disabled
+                      PREVIEW MODE · Payments and changes disabled
                     </div>
                   ) : user ? (
                     <button
