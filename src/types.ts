@@ -104,7 +104,7 @@ export interface BotTaskSubmission {
 export interface WalletTransaction {
   id: string;
   userId: string;
-  type: 'DEPOSIT' | 'AGENT_PURCHASE' | 'AGENT_REFUND' | 'TASK_UNLOCK' | 'POINTS_GAME';
+  type: 'DEPOSIT' | 'AGENT_PURCHASE' | 'AGENT_REFUND' | 'TASK_UNLOCK' | 'TASK_REWARD' | 'POINTS_GAME';
   currency: 'INR' | 'POINTS';
   amount: number;
   description: string;
