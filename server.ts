@@ -244,6 +244,7 @@ const DEFAULT_DB: DatabaseSchema = {
   taskSubmissions: [],
   walletTransactions: [],
   depositRequests: [],
+  withdrawalRequests: [],
   redGreenHistory: [],
   elementalHistory: [],
   gmailRequests: [],
@@ -1117,13 +1118,13 @@ app.get('/api/wallet/summary', requireUser, (req: AuthedRequest, res) => {
     agentsBalance: user.agentsBalance,
     transactions: db.walletTransactions.filter((t) => t.userId === user.id).slice(0, 40),
     depositRequests: db.depositRequests.filter((d) => d.userId === user.id).slice(0, 20),
+    withdrawalRequests: (db.withdrawalRequests || []).filter((w) => w.userId === user.id).slice(0, 20),
   });
 });
 
 app.post('/api/wallet/deposit', requireUser, (req: AuthedRequest, res) => {
   const schema = z.object({
     amountInr: z.number().int().min(100, 'Minimum deposit amount is ₹100.').max(50000),
-    servicePurpose: z.string().trim().min(3).max(80),
     utrReference: z.string().trim().min(6).max(64),
   });
   const parsed = schema.safeParse(req.body);
@@ -1147,7 +1148,7 @@ app.post('/api/wallet/deposit', requireUser, (req: AuthedRequest, res) => {
     userName: user.name,
     userMobile: user.mobile || user.email,
     amountInr: parsed.data.amountInr,
-    servicePurpose: parsed.data.servicePurpose,
+    servicePurpose: 'Wallet deposit',
     utrReference: parsed.data.utrReference,
     status: 'PENDING' as const,
     createdAt: Date.now(),
@@ -1159,7 +1160,7 @@ app.post('/api/wallet/deposit', requireUser, (req: AuthedRequest, res) => {
     type: 'DEPOSIT',
     currency: 'INR',
     amount: parsed.data.amountInr,
-    description: `Deposit request · ${parsed.data.servicePurpose}`,
+    description: 'Deposit request',
     reference: parsed.data.utrReference,
     status: 'PENDING',
     createdAt: Date.now(),
@@ -1167,6 +1168,41 @@ app.post('/api/wallet/deposit', requireUser, (req: AuthedRequest, res) => {
   saveDb(db);
   res.json({ ok: true, depositRequest: reqRecord });
 });
+
+
+app.post('/api/wallet/withdraw', requireUser, (req: AuthedRequest, res) => {
+  const schema = z.object({
+    amountInr: z.number().int().min(100, 'Minimum withdrawal amount is ₹100.').max(50000),
+    upiId: z.string().trim().min(5).max(100).regex(/^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+$/, 'Enter a valid UPI ID.'),
+    accountName: z.string().trim().min(2).max(60),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: parsed.error.issues[0].message });
+    return;
+  }
+  const user = db.users.find((u) => u.id === req.userId)!;
+  if (parsed.data.amountInr > user.walletBalanceInr) {
+    res.status(400).json({ ok: false, error: 'Insufficient wallet balance.' });
+    return;
+  }
+  const pending = (db.withdrawalRequests || []).some((w) => w.userId === user.id && w.status === 'PENDING');
+  if (pending) {
+    res.status(409).json({ ok: false, error: 'You already have a pending withdrawal request.' });
+    return;
+  }
+  const request = {
+    id: makeId('wd'), userId: user.id, userName: user.name,
+    userMobile: user.mobile || user.email, amountInr: parsed.data.amountInr,
+    upiId: parsed.data.upiId, accountName: parsed.data.accountName,
+    status: 'PENDING' as const, createdAt: Date.now(),
+  };
+  if (!db.withdrawalRequests) db.withdrawalRequests = [];
+  db.withdrawalRequests.unshift(request);
+  saveDb(db);
+  res.json({ ok: true, withdrawalRequest: request });
+});
+
 
 // ---------------- PLAY & EARN: RED BALL / GREEN BALL (PYTHON BACKEND) ----------------
 app.get('/api/game/red-green/history', requireUser, (req: AuthedRequest, res) => {
@@ -1391,12 +1427,14 @@ app.get('/api/admin/dashboard', requireAdmin, (_req, res) => {
       botTasks: db.botTasks,
       taskSubmissions: db.taskSubmissions.slice(0, 60),
       depositRequests: db.depositRequests.slice(0, 60),
+      withdrawalRequests: (db.withdrawalRequests || []).slice(0, 60),
       gmailRequests: db.gmailRequests.slice(0, 60),
       stats: {
         usersCount: db.users.length,
         pendingAgentRequests: db.agentRequests.filter((r) => r.status === 'PENDING').length,
         pendingReferrals: db.referrals.filter((r) => r.status === 'PENDING').length,
         pendingDeposits: db.depositRequests.filter((r) => r.status === 'PENDING').length,
+        pendingWithdrawals: (db.withdrawalRequests || []).filter((r) => r.status === 'PENDING').length,
         pendingTasks: db.taskSubmissions.filter((r) => r.status === 'PENDING').length,
         pendingGmail: db.gmailRequests.filter((r) => r.status === 'PENDING').length,
       },
@@ -1480,6 +1518,33 @@ app.post('/api/admin/deposits/:id/resolve', requireAdmin, (req, res) => {
   }
   saveDb(db);
   res.json({ ok: true, deposit: dep });
+});
+
+
+app.post('/api/admin/withdrawals/:id/resolve', requireAdmin, (req, res) => {
+  const schema = z.object({ action: z.enum(['APPROVED', 'REJECTED']) });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: 'Invalid action.' });
+    return;
+  }
+  const item = (db.withdrawalRequests || []).find((w) => w.id === req.params.id);
+  if (!item || item.status !== 'PENDING') {
+    res.status(404).json({ ok: false, error: 'Pending withdrawal not found.' });
+    return;
+  }
+  const user = db.users.find((u) => u.id === item.userId);
+  if (parsed.data.action === 'APPROVED') {
+    if (!user || user.walletBalanceInr < item.amountInr) {
+      res.status(400).json({ ok: false, error: 'User wallet balance is no longer sufficient.' });
+      return;
+    }
+    user.walletBalanceInr -= item.amountInr;
+  }
+  item.status = parsed.data.action;
+  item.resolvedAt = Date.now();
+  saveDb(db);
+  res.json({ ok: true, withdrawal: item });
 });
 
 app.post('/api/admin/referrals/:id/resolve', requireAdmin, (req, res) => {
