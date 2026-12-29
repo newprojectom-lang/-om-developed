@@ -117,7 +117,7 @@ interface DatabaseSchema {
   walletTransactions: Array<{
     id: string;
     userId: string;
-    type: 'DEPOSIT' | 'AGENT_PURCHASE' | 'AGENT_REFUND' | 'TASK_UNLOCK' | 'POINTS_GAME';
+    type: 'DEPOSIT' | 'AGENT_PURCHASE' | 'AGENT_REFUND' | 'TASK_UNLOCK' | 'TASK_REWARD' | 'POINTS_GAME';
     currency: 'INR' | 'POINTS';
     amount: number;
     description: string;
@@ -195,7 +195,7 @@ const DEFAULT_DB: DatabaseSchema = {
       title: 'eCash Telegram Channel Task',
       botHandle: 'https://t.me/ecashrefbot?start=8047685090',
       description: 'Join all channels shown by the Telegram bot, verify your joining there, then return to OM EARNS and submit your Telegram name and username for review.',
-      rewardLabel: 'Reward after review',
+      rewardLabel: 'Reward rate pending',
       unlockFeeInr: 0,
       active: true,
     },
@@ -1614,6 +1614,26 @@ app.post('/api/admin/task-submissions/:id/resolve', requireAdmin, (req, res) => 
   }
   sub.status = parsed.data.action;
   sub.resolvedAt = Date.now();
+  if (parsed.data.action === 'APPROVED') {
+    const task = db.botTasks.find((item) => item.id === sub.taskId);
+    const rewardMatch = task?.rewardLabel.match(/₹\\s*(\\d+(?:\\.\\d+)?)/);
+    const rewardInr = rewardMatch ? Number(rewardMatch[1]) : 0;
+    const user = db.users.find((item) => item.id === sub.userId);
+    if (user && Number.isFinite(rewardInr) && rewardInr > 0) {
+      user.walletBalanceInr += rewardInr;
+      db.walletTransactions.unshift({
+        id: makeId('tx'),
+        userId: user.id,
+        type: 'TASK_REWARD',
+        currency: 'INR',
+        amount: rewardInr,
+        description: `Bot task reward: ${sub.taskTitle}`,
+        reference: sub.id,
+        status: 'APPROVED',
+        createdAt: Date.now(),
+      });
+    }
+  }
   saveDb(db);
   res.json({ ok: true, submission: sub });
 });
