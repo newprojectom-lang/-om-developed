@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { GoogleSignIn } from '@capawesome/capacitor-google-sign-in';
-import { ArrowLeft, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Mail, LockKeyhole, ShieldCheck } from 'lucide-react';
 import { apiRequest, getDeviceId, setUserToken } from '../lib/api';
 import type { UserProfile } from '../types';
 
@@ -17,6 +17,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [googleClientId, setGoogleClientId] = useState('');
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -59,16 +60,18 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
     const body = mode === 'signup'
       ? { name: name.trim(), email: email.trim().toLowerCase(), password, deviceId: getDeviceId() }
       : { email: email.trim().toLowerCase(), password, deviceId: getDeviceId() };
-    const res = await apiRequest<{ token: string; user: UserProfile }>(path, {
-      method: 'POST',
-      body,
-    });
-    setLoading(false);
-    if (!res.ok) {
-      setMessage({ type: 'err', text: res.error || 'Could not sign in.' });
-      return;
+    try {
+      const res = await apiRequest<{ token: string; user: UserProfile }>(path, { method: 'POST', body });
+      if (!res.ok) {
+        setMessage({ type: 'err', text: res.error || 'Could not sign in.' });
+        return;
+      }
+      finishLogin(res.data);
+    } catch {
+      setMessage({ type: 'err', text: 'Network error. Please try again.' });
+    } finally {
+      setLoading(false);
     }
-    finishLogin(res.data);
   };
 
   const handleGoogleLogin = async () => {
@@ -93,76 +96,123 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
       if (!res.ok) throw new Error(res.error || 'Google login verification failed.');
       finishLogin(res.data);
     } catch (error) {
-      setMessage({
-        type: 'err',
-        text: error instanceof Error ? error.message : 'Google Login failed.',
-      });
+      setMessage({ type: 'err', text: error instanceof Error ? error.message : 'Google Login failed.' });
     } finally {
       setLoading(false);
     }
   };
 
+  const handleForgotPassword = () => {
+    setMessage({
+      type: 'err',
+      text: 'Email password reset is not connected yet. Please contact support to recover your account.',
+    });
+  };
+
   return (
-    <div className="mx-auto w-full max-w-md px-4 py-6 animate-fade-up">
-      <button type="button" onClick={onBack} className="mb-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-2 text-sm font-medium text-[#47607E] hover:text-[#0B1F3A]">
-        <ArrowLeft className="h-4 w-4" /> Home
-      </button>
+    <div className="relative isolate min-h-[calc(100dvh-56px)] overflow-hidden bg-[#EAF5FF] px-4 py-7 sm:py-10">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <div className="absolute -left-24 top-8 h-72 w-72 rounded-full bg-sky-400/45 blur-[90px]" />
+        <div className="absolute -right-24 top-24 h-80 w-80 rounded-full bg-emerald-400/35 blur-[100px]" />
+        <div className="absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-blue-500/25 blur-[90px]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white/45 via-sky-100/25 to-emerald-100/45" />
+      </div>
 
-      <div className="rounded-3xl bg-white p-6 shadow-[0_10px_34px_rgba(14,165,233,0.12)] sm:p-8">
-        <div className="mb-6 text-center">
-          <img src="/src/assets/images/app_icon_om_1798293584144.jpg" alt="OM EARNS" className="mx-auto h-14 w-14 rounded-2xl object-cover shadow-sm" />
-          <h1 className="mt-3 font-display text-2xl font-bold text-[#0B1F3A]">
-            {mode === 'login' ? 'Welcome Back' : 'Create Account'}
-          </h1>
-          <p className="mt-1 text-xs text-[#47607E]">One account per device protection enabled.</p>
-        </div>
+      <div className="mx-auto w-full max-w-md animate-fade-up">
+        <button type="button" onClick={onBack} className="mb-4 inline-flex min-h-[42px] items-center gap-2 rounded-full border border-white/70 bg-white/55 px-4 text-sm font-semibold text-[#164477] shadow-sm backdrop-blur-xl hover:bg-white/80">
+          <ArrowLeft className="h-4 w-4" /> Home
+        </button>
 
-        <form onSubmit={handlePasswordAuth} className="space-y-4">
-          {mode === 'signup' && (
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">Full Name</label>
-              <input required minLength={2} maxLength={40} value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter your name" className="w-full min-h-[46px] rounded-xl border border-[#BAE6FD] bg-[#F8FCFF] px-3.5 text-sm outline-none focus:border-[#0EA5E9]" />
+        <section className="relative overflow-hidden rounded-[2rem] border border-white/80 bg-white/35 p-4 shadow-[0_24px_70px_rgba(13,75,145,0.20)] backdrop-blur-2xl sm:p-6">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-emerald-300/35 blur-3xl" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-16 h-52 w-52 rounded-full bg-blue-400/30 blur-3xl" />
+
+          <div className="relative text-center">
+            <div className="relative mx-auto mb-3 flex h-28 w-28 items-center justify-center rounded-full border border-cyan-200/80 bg-gradient-to-br from-[#062B73] via-[#0757B8] to-[#06316B] shadow-[0_0_0_5px_rgba(255,255,255,0.55),0_0_35px_rgba(0,153,255,0.55)]">
+              <div className="absolute inset-1 rounded-full border border-cyan-300/70" />
+              <img src="/src/assets/images/app_icon_om_1798293584144.jpg" alt="OM logo" className="relative h-[5.4rem] w-[5.4rem] rounded-full object-cover" />
             </div>
-          )}
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">Email Address</label>
-            <input required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" className="w-full min-h-[46px] rounded-xl border border-[#BAE6FD] bg-[#F8FCFF] px-3.5 text-sm outline-none focus:border-[#0EA5E9]" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">Password</label>
-            <input required type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={mode === 'signup' ? 8 : 1} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={mode === 'signup' ? 'Create a strong password' : 'Enter your password'} className="w-full min-h-[46px] rounded-xl border border-[#BAE6FD] bg-[#F8FCFF] px-3.5 text-sm outline-none focus:border-[#0EA5E9]" />
-            {mode === 'signup' && <p className="mt-1 text-[10px] text-[#64748B]">8+ characters, uppercase, lowercase, number and symbol.</p>}
+            <h1 className="text-3xl font-black tracking-tight text-[#092B61] sm:text-4xl">
+              OM <span className="bg-gradient-to-r from-[#0875E8] to-[#16B84C] bg-clip-text text-transparent">EARNS</span>
+            </h1>
+            <p className="mt-1 text-sm font-bold tracking-wide text-[#315B85]">Earn <span className="text-emerald-600">•</span> Learn <span className="text-emerald-600">•</span> Grow</p>
           </div>
 
-          {message && (
-            <div className={`rounded-xl px-3.5 py-2.5 text-xs font-medium ${message.type === 'ok' ? 'bg-[#E0F2FE] text-[#0B1F3A]' : 'bg-red-50 text-red-700'}`}>
-              {message.text}
+          <div className="relative mt-6 rounded-2xl border border-white/90 bg-white/65 p-4 shadow-[0_8px_25px_rgba(21,91,159,0.10)] backdrop-blur-xl">
+            <div className="flex items-center justify-center gap-3">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-lg shadow-emerald-600/25">
+                <ShieldCheck className="h-7 w-7" />
+              </span>
+              <div className="text-left">
+                <h2 className="text-lg font-extrabold text-[#092B61]">Secure Login</h2>
+                <p className="text-sm font-bold text-emerald-700">One Account Per Device</p>
+                <p className="text-xs text-[#476582]">Your account, protected.</p>
+              </div>
             </div>
+          </div>
+
+          <form onSubmit={handlePasswordAuth} className="relative mt-5 space-y-3.5">
+            {mode === 'signup' && (
+              <label className="block">
+                <span className="mb-1.5 block pl-1 text-xs font-bold text-[#153D70]">Full Name</span>
+                <input required minLength={2} maxLength={40} value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter your name" autoComplete="name" className="min-h-[52px] w-full rounded-2xl border border-white bg-white/80 px-4 text-sm font-medium text-[#123A6B] shadow-[0_5px_16px_rgba(26,88,153,0.08)] outline-none placeholder:text-[#6684A7] focus:border-sky-400 focus:ring-2 focus:ring-sky-200" />
+              </label>
+            )}
+            <label className="block">
+              <span className="mb-1.5 block pl-1 text-xs font-bold text-[#153D70]">Email Address</span>
+              <span className="relative block">
+                <Mail className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#164B8B]" />
+                <input required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" className="min-h-[54px] w-full rounded-full border border-white bg-white/85 pl-12 pr-4 text-sm font-medium text-[#123A6B] shadow-[0_5px_16px_rgba(26,88,153,0.09)] outline-none placeholder:text-[#6684A7] focus:border-sky-400 focus:ring-2 focus:ring-sky-200" />
+              </span>
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block pl-1 text-xs font-bold text-[#153D70]">Password</span>
+              <span className="relative block">
+                <LockKeyhole className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#164B8B]" />
+                <input required type={showPassword ? 'text' : 'password'} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={mode === 'signup' ? 8 : 1} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={mode === 'signup' ? 'Create a strong password' : 'Enter your password'} className="min-h-[54px] w-full rounded-full border border-white bg-white/85 pl-12 pr-12 text-sm font-medium text-[#123A6B] shadow-[0_5px_16px_rgba(26,88,153,0.09)] outline-none placeholder:text-[#6684A7] focus:border-sky-400 focus:ring-2 focus:ring-sky-200" />
+                <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'} className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-[#315B85] hover:bg-sky-100">
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                </button>
+              </span>
+              {mode === 'signup' && <span className="mt-1.5 block pl-2 text-[11px] text-[#56718F]">Use at least 8 characters with a strong mix.</span>}
+            </label>
+
+            {message && (
+              <div role="alert" className={`rounded-xl border px-3.5 py-2.5 text-xs font-semibold ${message.type === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-rose-200 bg-rose-50 text-rose-700'}`}>
+                {message.text}
+              </div>
+            )}
+
+            <button type="submit" disabled={loading || !email.trim() || !password || (mode === 'signup' && name.trim().length < 2)} className="flex min-h-[54px] w-full items-center justify-center gap-3 rounded-full border border-white/80 bg-gradient-to-r from-[#0878F9] via-[#087EEA] to-[#16C94A] text-base font-extrabold text-white shadow-[0_8px_22px_rgba(0,119,220,0.30)] transition hover:brightness-105 active:scale-[0.99] disabled:opacity-60">
+              {loading ? 'Please wait…' : mode === 'login' ? 'Login  →' : 'Create Account  →'}
+            </button>
+          </form>
+
+          {mode === 'login' && (
+            <button type="button" onClick={handleForgotPassword} className="relative mt-3 min-h-[40px] w-full text-center text-sm font-extrabold text-[#0755B8] hover:text-emerald-700">
+              Forgot Password?
+            </button>
           )}
 
-          <button type="submit" disabled={loading || !email.trim() || !password || (mode === 'signup' && name.trim().length < 2)} className="flex min-h-[48px] w-full items-center justify-center rounded-2xl bg-[#0B1F3A] text-sm font-semibold text-white hover:bg-[#132F55] disabled:opacity-60">
-            {loading ? 'Please wait…' : mode === 'login' ? 'Login' : 'Create Account'}
+          <div className="relative my-3 flex items-center gap-3">
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-sky-300 to-sky-200" />
+            <span className="text-xs font-extrabold uppercase tracking-wider text-[#355A7E]">OR</span>
+            <div className="h-px flex-1 bg-gradient-to-l from-transparent via-sky-300 to-sky-200" />
+          </div>
+
+          <button type="button" onClick={handleGoogleLogin} disabled={loading} className="relative flex min-h-[52px] w-full items-center justify-center gap-3 rounded-full border border-white bg-white/85 text-sm font-extrabold text-[#173B67] shadow-[0_5px_16px_rgba(26,88,153,0.10)] transition hover:bg-white disabled:opacity-60">
+            <span className="text-xl font-black text-[#4285F4]">G</span>
+            {loading ? 'Please wait…' : 'Continue with Google'}
           </button>
-        </form>
 
-        <div className="my-5 flex items-center gap-3">
-          <div className="h-px flex-1 bg-[#E0F2FE]" />
-          <span className="text-xs text-[#47607E]">or</span>
-          <div className="h-px flex-1 bg-[#E0F2FE]" />
-        </div>
-
-        <button type="button" onClick={handleGoogleLogin} disabled={loading} className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl border border-[#BAE6FD] bg-white text-sm font-semibold text-[#0B1F3A] hover:bg-[#F7FCFF] disabled:opacity-60">
-          {loading ? 'Please wait…' : 'Continue with Google'}
-        </button>
-
-        <button type="button" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setMessage(null); }} className="mt-4 min-h-[42px] w-full text-xs font-semibold text-[#0369A1]">
-          {mode === 'login' ? "Don't have an account? Sign Up" : 'Already have an account? Login'}
-        </button>
-
-        <p className="mt-3 flex items-center justify-center gap-1.5 text-[10px] text-[#47607E]">
-          <ShieldCheck className="h-3.5 w-3.5 text-[#0284C7]" />
-          One account per device. Multiple-account abuse is restricted.
-        </p>
+          <button type="button" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setMessage(null); }} className="relative mt-4 min-h-[44px] w-full text-center text-sm font-semibold text-[#315577]">
+            {mode === 'login' ? <>Don’t have an account? <span className="font-extrabold text-[#0755B8]">Sign Up</span></> : <>Already have an account? <span className="font-extrabold text-[#0755B8]">Login</span></>}
+          </button>
+          <p className="relative mt-2 flex items-center justify-center gap-1.5 text-[10px] font-semibold text-[#55718E]">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+            Protected sign-in for OM EARNS members
+          </p>
+        </section>
       </div>
     </div>
   );
