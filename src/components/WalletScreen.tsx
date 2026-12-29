@@ -102,7 +102,7 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ user, onRequireAuth,
           </button>
         </div>
       ) : (
-        <div className="mt-6 space-y-5">
+        <div className="mt-4 space-y-4">
           {/* Separate Balances */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="rounded-3xl bg-white p-6 shadow-[0_8px_28px_rgba(14,165,233,0.09)]">
@@ -134,9 +134,9 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ user, onRequireAuth,
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 rounded-full border border-[#0DB889] bg-white p-1">
+          <div className="grid grid-cols-2 gap-2 rounded-full border border-blue-200 bg-white p-1">
             <button type="button" onClick={() => setWalletTab('deposit')}
-              className={`rounded-full px-4 py-3 text-sm font-bold ${walletTab === 'deposit' ? 'bg-[#0DB889] text-white' : 'text-slate-700'}`}>
+              className={`rounded-full px-4 py-3 text-sm font-bold ${walletTab === 'deposit' ? 'bg-[#1767B8] text-white' : 'text-slate-700'}`}>
               Deposit
             </button>
             <button type="button" onClick={() => setWalletTab('withdraw')}
@@ -152,22 +152,13 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ user, onRequireAuth,
             <h2 className="font-display text-base font-bold text-[#0B1F3A]">
               Add Money to Service Wallet
             </h2>
-            <div className="rounded-2xl border border-blue-100 bg-[#F0F8FF] p-4">
-              <p className="text-sm font-extrabold text-[#123B78]">Why add money?</p>
-              <p className="mt-1 text-xs leading-5 text-slate-600">Your approved wallet balance can be used for Agent Packs and eligible Bot Task unlocks. It is a service balance, separate from non-redeemable game points.</p>
-              <div className="mt-3 grid grid-cols-2 gap-2 text-xs font-semibold text-[#123B78]">
-                <span>40 Agents — ₹99</span><span>50 Agents — ₹120</span>
-                <span>80 Agents — ₹149</span><span>100 Agents — ₹199</span>
-              </div>
-              <p className="mt-2 text-[11px] leading-5 text-slate-500">Wallet top-up minimum is ₹100. The ₹99 Agent Pack can still be requested with its direct UPI payment option on the Agent page.</p>
-            </div>
             <div className="rounded-2xl border border-sky-200 bg-sky-50 p-4 space-y-2">
               <p className="text-sm font-bold text-[#0B1F3A]">Pay using UPI</p>
               <div className="flex flex-col items-center gap-2 rounded-xl bg-white p-3">
                 <img
                   src="/laxmi-devi-upi-qr.jpg"
                   alt="Laxmi Devi UPI Payment QR Code"
-                  className="h-auto max-h-64 w-full max-w-64 rounded-lg object-contain"
+                  className="h-auto max-h-36 w-full max-w-36 rounded-lg object-contain"
                 />
                 <p className="text-xs font-semibold text-slate-600">
                   Scan this QR using your UPI app
@@ -177,7 +168,7 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ user, onRequireAuth,
               <p className="select-all break-all text-sm font-bold text-[#0B1F3A]">8979466257@mbk</p>
               <a
                 href={`upi://pay?pa=8979466257%40mbk&pn=Laxmi%20Devi&am=${encodeURIComponent(amountInr)}&cu=INR&tn=OM%20DEVELOPED%20Service%20Deposit`}
-                className="flex min-h-11 items-center justify-center rounded-xl bg-[#0DB889] px-4 text-sm font-bold text-white"
+                className="flex min-h-11 items-center justify-center rounded-xl bg-[#1767B8] px-4 text-sm font-bold text-white"
               >
                 Open UPI App to Pay ₹{amountInr || '0'}
               </a>
@@ -249,13 +240,13 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ user, onRequireAuth,
           </form>
           ) : (
             <div className="rounded-3xl bg-white p-6 text-center shadow-sm">
-              <WalletIcon className="mx-auto mb-3 h-10 w-10 text-[#0DB889]" />
+              <WalletIcon className="mx-auto mb-3 h-10 w-10 text-[#1767B8]" />
               <h2 className="text-lg font-bold text-slate-900">Withdrawal</h2>
               <p className="mt-2 text-sm text-slate-600">Withdrawal requests are coming soon.</p>
               <p className="mt-2 text-xs text-slate-400">Payout verification and admin approval backend must be completed before withdrawals are enabled.</p>
             </div>
           )}
-          <div className="rounded-3xl bg-[#0DB889] p-4 text-white">
+          <div className="rounded-3xl bg-gradient-to-r from-[#123B78] to-[#287BC6] p-4 text-white">
             <p className="text-xs font-semibold text-white/80">Total Service Balance</p>
             <p className="mt-1 text-3xl font-black">₹{balanceInr}</p>
           </div>
