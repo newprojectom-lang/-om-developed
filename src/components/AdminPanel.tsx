@@ -7,7 +7,7 @@ interface AdminPanelProps {
   onExit: () => void;
 }
 
-type AdminTab = 'agents' | 'deposits' | 'referrals' | 'tasks' | 'gmail';
+type AdminTab = 'agents' | 'deposits' | 'withdrawals' | 'referrals' | 'tasks' | 'gmail';
 
 export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
   const [needsSetup, setNeedsSetup] = useState(false);
@@ -189,6 +189,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
           [
             ['agents', `Agents (${data?.stats.pendingAgentRequests ?? 0})`],
             ['deposits', `Deposits (${data?.stats.pendingDeposits ?? 0})`],
+            ['withdrawals', `Withdrawals (${data?.stats.pendingWithdrawals ?? 0})`],
             ['referrals', `Referrals (${data?.stats.pendingReferrals ?? 0})`],
             ['tasks', `Tasks (${data?.stats.pendingTasks ?? 0})`],
             ['gmail', `Gmail (${data?.stats.pendingGmail ?? 0})`],
@@ -280,6 +281,24 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
                     </button>
                   </div>
                 )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {tab === 'withdrawals' && (
+          <div className="divide-y divide-[#E0F2FE] rounded-3xl bg-white shadow-sm">
+            {(data?.withdrawalRequests || []).length === 0 && <div className="p-6 text-center text-sm text-[#47607E]">No withdrawal requests yet.</div>}
+            {(data?.withdrawalRequests || []).map((w) => (
+              <div key={w.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                <div>
+                  <div className="text-sm font-semibold text-[#0B1F3A]">{w.userName} · ₹{w.amountInr}</div>
+                  <div className="text-xs text-[#47607E]">UPI: {w.upiId} · Name: {w.accountName} · {w.status}</div>
+                </div>
+                {w.status === 'PENDING' && <div className="flex gap-2">
+                  <button type="button" onClick={() => resolveItem(`/api/admin/withdrawals/${w.id}/resolve`, 'APPROVED')} className="min-h-[38px] rounded-xl bg-emerald-600 px-3 text-xs font-semibold text-white">Approve</button>
+                  <button type="button" onClick={() => resolveItem(`/api/admin/withdrawals/${w.id}/resolve`, 'REJECTED')} className="min-h-[38px] rounded-xl bg-red-600 px-3 text-xs font-semibold text-white">Reject</button>
+                </div>}
               </div>
             ))}
           </div>
