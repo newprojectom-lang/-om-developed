@@ -121,9 +121,8 @@ useEffect(() => {
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-gradient-to-br from-[#071B38] via-[#123B78] to-[#6036B8] px-6">
           <div className="w-full max-w-sm text-center text-white">
             <div className="relative mx-auto mb-6 flex h-40 w-40 items-center justify-center">
-              <div className="absolute inset-0 rounded-full border-4 border-white/20 border-t-white animate-spin" />
-              <div className="absolute inset-3 rounded-full border-2 border-cyan-200/50 animate-pulse" />
-              <img src="/om-developed-logo.png" alt="OM EARNS" className="relative h-28 w-28 rounded-2xl bg-white object-contain p-2 shadow-2xl" />
+              <div className="absolute inset-2 rounded-full bg-cyan-300/10 blur-2xl" />
+              <img src="/om-developed-logo.png" alt="OM EARNS" className="relative h-36 w-36 object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.22)]" />
             </div>
             <h2 className="text-3xl font-black tracking-tight">OM EARNS</h2>
             <p className="mt-2 text-sm font-semibold text-blue-100">India’s First Multitasking App</p>
