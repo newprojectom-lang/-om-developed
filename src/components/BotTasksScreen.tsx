@@ -73,13 +73,13 @@ export const BotTasksScreen: React.FC<BotTasksScreenProps> = ({ user, onRequireA
       <button
         type="button"
         onClick={onBack}
-        className="mb-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-2 text-sm font-medium text-[#47607E] hover:text-[#0B1F3A]"
+        className="mb-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-2 text-sm font-medium text-[#47607E] hover:text-[#092B61]"
       >
         <ArrowLeft className="h-4 w-4" />
         Home
       </button>
 
-      <h1 className="font-display text-2xl font-bold text-[#0B1F3A]">Bot Tasks</h1>
+      <h1 className="font-display text-2xl font-bold text-[#092B61]">Bot Tasks</h1>
       <p className="mt-1 text-sm text-[#47607E]">Complete Telegram tasks and submit your details for review.</p>
       <div className="mt-4 rounded-2xl border border-blue-100 bg-gradient-to-br from-[#E6F4FF] to-white p-4 shadow-sm">
         <h2 className="text-sm font-black text-[#102D59]">Bot Task Kaise Kaam Karta Hai?</h2>
@@ -108,11 +108,11 @@ export const BotTasksScreen: React.FC<BotTasksScreenProps> = ({ user, onRequireA
                 className="flex min-h-[80px] w-full items-center justify-between gap-4 px-5 py-4 text-left hover:bg-[#F7FCFF]"
               >
                 <span className="flex items-center gap-4 min-w-0">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#E0F2FE] text-[#0B1F3A]">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#E0F2FE] text-[#092B61]">
                     <Bot className="h-5 w-5" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block truncate font-display text-base font-bold text-[#0B1F3A]">
+                    <span className="block truncate font-display text-base font-bold text-[#092B61]">
                       {task.title}
                     </span>
                     <span className="block text-xs text-[#47607E]">
@@ -121,7 +121,7 @@ export const BotTasksScreen: React.FC<BotTasksScreenProps> = ({ user, onRequireA
                   </span>
                 </span>
                 {open ? (
-                  <Unlock className="h-4 w-4 shrink-0 text-[#0284C7]" />
+                  <Unlock className="h-4 w-4 shrink-0 text-[#0878F9]" />
                 ) : (
                   <Lock className="h-4 w-4 shrink-0 text-[#47607E]" />
                 )}
@@ -130,11 +130,11 @@ export const BotTasksScreen: React.FC<BotTasksScreenProps> = ({ user, onRequireA
               {open && (
                 <div className="border-t border-[#E0F2FE] bg-[#F8FCFF] px-5 py-5 space-y-4">
                   <button type="button" onClick={() => { const handle = task.botHandle?.trim(); const url = handle ? (handle.startsWith('http') ? handle : `https://t.me/${handle.replace(/^@/, '')}`) : ECASH_BOT_URL; window.open(url, '_blank', 'noopener,noreferrer'); }} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#229ED9] px-4 text-sm font-extrabold text-white shadow-sm active:scale-[0.98]">Start Bot Task <Bot className="h-4 w-4"/></button>
-                  <p className="text-sm leading-relaxed text-[#0B1F3A]">{task.description}</p>
+                  <p className="text-sm leading-relaxed text-[#092B61]">{task.description}</p>
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
+                      <label className="mb-1 block text-xs font-semibold text-[#092B61]">
                         Telegram Name
                       </label>
                       <input
@@ -142,11 +142,11 @@ export const BotTasksScreen: React.FC<BotTasksScreenProps> = ({ user, onRequireA
                         value={proofNote}
                         onChange={(e) => setProofNote(e.target.value)}
                         placeholder="Your Telegram name"
-                        className="w-full min-h-[44px] rounded-xl border border-[#BAE6FD] bg-white px-3.5 text-sm outline-none focus:border-[#0EA5E9]"
+                        className="w-full min-h-[44px] rounded-xl border border-[#BAE6FD] bg-white px-3.5 text-sm outline-none focus:border-[#0878F9]"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
+                      <label className="mb-1 block text-xs font-semibold text-[#092B61]">
                         Telegram Username
                       </label>
                       <input
@@ -154,7 +154,7 @@ export const BotTasksScreen: React.FC<BotTasksScreenProps> = ({ user, onRequireA
                         value={telegramUsername}
                         onChange={(e) => setTelegramUsername(e.target.value)}
                         placeholder="@yourusername"
-                        className="w-full min-h-[44px] rounded-xl border border-[#BAE6FD] bg-white px-3.5 text-sm outline-none focus:border-[#0EA5E9]"
+                        className="w-full min-h-[44px] rounded-xl border border-[#BAE6FD] bg-white px-3.5 text-sm outline-none focus:border-[#0878F9]"
                       />
                     </div>
                   </div>
@@ -163,7 +163,7 @@ export const BotTasksScreen: React.FC<BotTasksScreenProps> = ({ user, onRequireA
                     <div
                       className={`rounded-xl px-3.5 py-2.5 text-xs font-medium ${
                         feedback.type === 'ok'
-                          ? 'bg-[#E0F2FE] text-[#0B1F3A]'
+                          ? 'bg-[#E0F2FE] text-[#092B61]'
                           : 'bg-red-50 text-red-700'
                       }`}
                     >
@@ -175,7 +175,7 @@ export const BotTasksScreen: React.FC<BotTasksScreenProps> = ({ user, onRequireA
                     type="button"
                     disabled={submitting}
                     onClick={() => handleSubmit(task)}
-                    className="w-full min-h-[48px] rounded-2xl bg-[#0B1F3A] text-sm font-semibold text-white hover:bg-[#132F55] disabled:opacity-60"
+                    className="w-full min-h-[48px] rounded-2xl bg-[#092B61] text-sm font-semibold text-white hover:bg-[#132F55] disabled:opacity-60"
                   >
                     {submitting
                       ? 'Submitting…'
@@ -192,19 +192,19 @@ export const BotTasksScreen: React.FC<BotTasksScreenProps> = ({ user, onRequireA
 
       {submissions.length > 0 && (
         <div className="mt-8">
-          <h2 className="mb-3 font-display text-base font-bold text-[#0B1F3A]">
+          <h2 className="mb-3 font-display text-base font-bold text-[#092B61]">
             Your Task Submissions
           </h2>
           <div className="divide-y divide-[#E0F2FE] rounded-3xl bg-white shadow-[0_6px_22px_rgba(14,165,233,0.08)]">
             {submissions.map((s) => (
               <div key={s.id} className="flex items-center justify-between gap-3 px-5 py-4">
                 <div className="min-w-0">
-                  <div className="truncate text-sm font-semibold text-[#0B1F3A]">{s.taskTitle}</div>
+                  <div className="truncate text-sm font-semibold text-[#092B61]">{s.taskTitle}</div>
                   <div className="text-xs text-[#47607E]">
                     {s.telegramUsername} · Ref {s.paymentRef}
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B1F3A] shrink-0">
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#092B61] shrink-0">
                   {s.status === 'APPROVED' && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />}
                   {s.status}
                 </span>
