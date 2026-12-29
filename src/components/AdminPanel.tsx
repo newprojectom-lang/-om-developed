@@ -102,7 +102,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
         <button
           type="button"
           onClick={onExit}
-          className="mb-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-2 text-sm font-medium text-[#47607E] hover:text-[#0B1F3A]"
+          className="mb-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-2 text-sm font-medium text-[#47607E] hover:text-[#092B61]"
         >
           <ArrowLeft className="h-4 w-4" />
           Exit
@@ -113,11 +113,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
           className="rounded-3xl bg-white p-7 shadow-[0_12px_36px_rgba(14,165,233,0.14)] space-y-4"
         >
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0B1F3A] text-white">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#092B61] text-white">
               <Shield className="h-5 w-5" />
             </span>
             <div>
-              <h1 className="font-display text-xl font-bold text-[#0B1F3A]">
+              <h1 className="font-display text-xl font-bold text-[#092B61]">
                 {needsSetup ? 'Set Admin Password' : 'Admin Sign In'}
               </h1>
               <p className="text-xs text-[#47607E]">
@@ -133,7 +133,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder={needsSetup ? 'Choose a strong password' : 'Admin password'}
-            className="w-full min-h-[46px] rounded-xl border border-[#BAE6FD] bg-[#F8FCFF] px-3.5 text-sm outline-none focus:border-[#0EA5E9]"
+            className="w-full min-h-[46px] rounded-xl border border-[#BAE6FD] bg-[#F8FCFF] px-3.5 text-sm outline-none focus:border-[#0878F9]"
           />
 
           {authError && <p className="text-xs font-medium text-red-600">{authError}</p>}
@@ -141,7 +141,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full min-h-[48px] rounded-2xl bg-[#0B1F3A] text-sm font-semibold text-white hover:bg-[#132F55]"
+            className="w-full min-h-[48px] rounded-2xl bg-[#092B61] text-sm font-semibold text-white hover:bg-[#132F55]"
           >
             {loading ? 'Checking…' : needsSetup ? 'Claim Admin Access' : 'Sign In'}
           </button>
@@ -154,7 +154,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
     <div className="mx-auto w-full max-w-4xl px-4 py-6 animate-fade-up">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold text-[#0B1F3A]">Admin Console</h1>
+          <h1 className="font-display text-2xl font-bold text-[#092B61]">Admin Console</h1>
           <p className="text-xs text-[#47607E] tabular-nums">
             Users: {data?.stats.usersCount ?? 0} · Pending Agents:{' '}
             {data?.stats.pendingAgentRequests ?? 0} · Pending Deposits:{' '}
@@ -176,7 +176,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
           <button
             type="button"
             onClick={onExit}
-            className="min-h-[40px] rounded-xl bg-[#0B1F3A] px-4 text-xs font-semibold text-white"
+            className="min-h-[40px] rounded-xl bg-[#092B61] px-4 text-xs font-semibold text-white"
           >
             App
           </button>
@@ -200,7 +200,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
             type="button"
             onClick={() => setTab(key)}
             className={`min-h-[40px] shrink-0 rounded-xl px-4 text-xs font-semibold transition-colors whitespace-nowrap ${
-              tab === key ? 'bg-[#0B1F3A] text-white' : 'bg-white text-[#47607E]'
+              tab === key ? 'bg-[#092B61] text-white' : 'bg-white text-[#47607E]'
             }`}
           >
             {label}
@@ -217,7 +217,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
             {(data?.agentRequests || []).map((r) => (
               <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <div>
-                  <div className="text-sm font-semibold text-[#0B1F3A]">
+                  <div className="text-sm font-semibold text-[#092B61]">
                     {r.userName} · {r.offerTitle}
                   </div>
                   <div className="text-xs text-[#47607E]">
@@ -256,7 +256,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
             {(data?.depositRequests || []).map((d) => (
               <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <div>
-                  <div className="text-sm font-semibold text-[#0B1F3A] tabular-nums">
+                  <div className="text-sm font-semibold text-[#092B61] tabular-nums">
                     {d.userName} · ₹{d.amountInr}
                   </div>
                   <div className="text-xs text-[#47607E]">
@@ -292,7 +292,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
             {(data?.withdrawalRequests || []).map((w) => (
               <div key={w.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <div>
-                  <div className="text-sm font-semibold text-[#0B1F3A]">{w.userName} · ₹{w.amountInr}</div>
+                  <div className="text-sm font-semibold text-[#092B61]">{w.userName} · ₹{w.amountInr}</div>
                   <div className="text-xs text-[#47607E]">UPI: {w.upiId} · Name: {w.accountName} · {w.status}</div>
                 </div>
                 {w.status === 'PENDING' && <div className="flex gap-2">
@@ -312,7 +312,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
             {(data?.referrals || []).map((ref) => (
               <div key={ref.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <div>
-                  <div className="text-sm font-semibold text-[#0B1F3A]">
+                  <div className="text-sm font-semibold text-[#092B61]">
                     Code {ref.referrerCode} ← {ref.referredName}
                   </div>
                   <div className="text-xs text-[#47607E]">
@@ -391,7 +391,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
               />
               <button
                 type="submit"
-                className="sm:col-span-2 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#0B1F3A] text-xs font-semibold text-white"
+                className="sm:col-span-2 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#092B61] text-xs font-semibold text-white"
               >
                 <Plus className="h-4 w-4" /> Add Authorized Bot Task
               </button>
@@ -404,7 +404,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
               {(data?.taskSubmissions || []).map((s) => (
                 <div key={s.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                   <div>
-                    <div className="text-sm font-semibold text-[#0B1F3A]">
+                    <div className="text-sm font-semibold text-[#092B61]">
                       {s.taskTitle} · {s.telegramUsername}
                     </div>
                     <div className="text-xs text-[#47607E]">
@@ -443,7 +443,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
             {(data?.gmailRequests || []).map((g) => (
               <div key={g.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <div>
-                  <div className="text-sm font-semibold text-[#0B1F3A]">
+                  <div className="text-sm font-semibold text-[#092B61]">
                     {g.serviceType.replace(/_/g, ' ')} · {g.contactEmail}
                   </div>
                   <div className="text-xs text-[#47607E]">
