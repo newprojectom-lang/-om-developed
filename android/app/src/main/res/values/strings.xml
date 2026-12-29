@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">OM DEVELOPED</string>
-    <string name="title_activity_main">OM DEVELOPED</string>
+    <string name="app_name">OM EARNS</string>
+    <string name="title_activity_main">OM EARNS</string>
     <string name="package_name">com.omdeveloped.app</string>
     <string name="custom_url_scheme">com.omdeveloped.app</string>
     <string name="admob_app_id">ca-app-pub-4148122687152684~7116024212</string>
