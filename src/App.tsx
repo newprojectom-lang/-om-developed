@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { HomeScreen } from './components/HomeScreen';
 import { ExploreScreen } from './components/ExploreScreen';
+import { CampaignScreen } from './components/CampaignScreen';
 import { OngoingScreen } from './components/OngoingScreen';
 import { LeaderboardScreen } from './components/LeaderboardScreen';
 import { DailyCheckInScreen } from './components/DailyCheckInScreen';
@@ -276,6 +277,7 @@ useEffect(() => {
       <main className="pb-28">
         {view === 'home' && <HomeScreen onNavigate={navigate} user={user} />}
         {view === 'explore' && <ExploreScreen onNavigate={navigate} onBack={() => navigate('home')} />}
+        {view === 'campaign' && <CampaignScreen onBack={() => navigate('home')} />}
         {view === 'agents' && (
           <AgentsScreen
             user={user}
