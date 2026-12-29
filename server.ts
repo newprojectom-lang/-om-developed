@@ -1103,7 +1103,7 @@ app.get('/api/wallet/summary', requireUser, (req: AuthedRequest, res) => {
 
 app.post('/api/wallet/deposit', requireUser, (req: AuthedRequest, res) => {
   const schema = z.object({
-    amountInr: z.number().int().min(30).max(50000),
+    amountInr: z.number().int().min(25, 'Minimum deposit amount is ₹25.').max(50000),
     servicePurpose: z.string().trim().min(3).max(80),
     utrReference: z.string().trim().min(6).max(64),
   });
