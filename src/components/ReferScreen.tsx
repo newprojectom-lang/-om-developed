@@ -91,7 +91,7 @@ export const ReferScreen: React.FC<ReferScreenProps> = ({
         Home
       </button>
 
-      <h1 className="font-display text-2xl font-bold text-[#0B1F3A]">Refer & Earn</h1>
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#102D59] via-[#1767B8] to-[#6036B8] p-6 text-white shadow-xl animate-fade-up"><div className="absolute -right-7 -top-8 h-32 w-32 rounded-full bg-white/10 animate-pulse" /><div className="relative flex items-center gap-3"><div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15"><Gift className="h-8 w-8 text-amber-300" /></div><div><h1 className="text-2xl font-black">Refer & Earn</h1><p className="mt-1 text-xs text-blue-100">Share your code · Grow together</p></div></div><p className="relative mt-4 text-sm text-blue-50">Invite friends and earn rewards after genuine referrals are verified.</p></div>
       <p className="mt-1 text-sm text-[#47607E]">
         10 genuine, admin-verified referrals earn 5 Agents.
       </p>
@@ -113,7 +113,7 @@ export const ReferScreen: React.FC<ReferScreenProps> = ({
       ) : (
         <div className="mt-6 space-y-5">
           {/* Unique Referral Code Card */}
-          <div className="rounded-3xl bg-white p-6 shadow-[0_8px_28px_rgba(14,165,233,0.09)]">
+          <div className="rounded-3xl border border-blue-100 bg-gradient-to-br from-white to-blue-50 p-6 shadow-[0_8px_28px_rgba(14,165,233,0.12)] animate-fade-up">
             <div className="text-xs font-medium text-[#47607E]">Your Referral Code</div>
             <div className="mt-2 flex items-center justify-between gap-3 rounded-2xl bg-[#EDF7FF] px-4 py-3">
               <span className="font-mono text-xl font-semibold tracking-wider text-[#0B1F3A]">
@@ -153,7 +153,7 @@ export const ReferScreen: React.FC<ReferScreenProps> = ({
           {!user.referredByCode && (
             <form
               onSubmit={handleApply}
-              className="rounded-3xl bg-white p-6 shadow-[0_8px_28px_rgba(14,165,233,0.09)] space-y-3"
+              className="rounded-3xl border border-blue-100 bg-white p-6 shadow-[0_8px_28px_rgba(14,165,233,0.10)] space-y-3 animate-fade-up"
             >
               <label className="block text-sm font-semibold text-[#0B1F3A]">
                 Have a friend&apos;s code?
