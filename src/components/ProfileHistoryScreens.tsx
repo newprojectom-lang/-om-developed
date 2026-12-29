@@ -41,22 +41,22 @@ export const ProfileScreen: React.FC<{
       <button
         type="button"
         onClick={onBack}
-        className="mb-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-2 text-sm font-medium text-[#47607E] hover:text-[#0B1F3A]"
+        className="mb-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-2 text-sm font-medium text-[#47607E] hover:text-[#092B61]"
       >
         <ArrowLeft className="h-4 w-4" />
         Home
       </button>
 
-      <h1 className="font-display text-2xl font-bold text-[#0B1F3A]">Profile</h1>
+      <h1 className="font-display text-2xl font-bold text-[#092B61]">Profile</h1>
 
       {!user ? (
         <div className="mt-6 rounded-3xl bg-white p-6 text-center shadow-[0_8px_28px_rgba(14,165,233,0.09)]">
-          <UserIcon className="mx-auto h-10 w-10 text-[#0EA5E9]" />
+          <UserIcon className="mx-auto h-10 w-10 text-[#0878F9]" />
           <p className="mt-3 text-sm text-[#47607E]">Sign in to manage your profile.</p>
           <button
             type="button"
             onClick={onRequireAuth}
-            className="mt-5 min-h-[48px] rounded-2xl bg-[#0B1F3A] px-6 text-sm font-semibold text-white"
+            className="mt-5 min-h-[48px] rounded-2xl bg-[#092B61] px-6 text-sm font-semibold text-white"
           >
             Sign In
           </button>
@@ -67,19 +67,19 @@ export const ProfileScreen: React.FC<{
             <div className="grid grid-cols-3 gap-3 rounded-2xl bg-[#EDF7FF] p-4 text-center">
               <div>
                 <div className="text-xs text-[#47607E]">Agents</div>
-                <div className="mt-0.5 font-mono text-lg font-bold text-[#0B1F3A] tabular-nums">
+                <div className="mt-0.5 font-mono text-lg font-bold text-[#092B61] tabular-nums">
                   {user.agentsBalance}
                 </div>
               </div>
               <div>
                 <div className="text-xs text-[#47607E]">Wallet</div>
-                <div className="mt-0.5 font-mono text-lg font-bold text-[#0B1F3A] tabular-nums">
+                <div className="mt-0.5 font-mono text-lg font-bold text-[#092B61] tabular-nums">
                   ₹{user.walletBalanceInr}
                 </div>
               </div>
               <div>
                 <div className="text-xs text-[#47607E]">Game Pts</div>
-                <div className="mt-0.5 font-mono text-lg font-bold text-[#0B1F3A] tabular-nums">
+                <div className="mt-0.5 font-mono text-lg font-bold text-[#092B61] tabular-nums">
                   {user.gamePointsBalance}
                 </div>
               </div>
@@ -87,25 +87,25 @@ export const ProfileScreen: React.FC<{
 
             <form onSubmit={handleSave} className="space-y-3">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
+                <label className="mb-1 block text-xs font-semibold text-[#092B61]">
                   Display Name
                 </label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full min-h-[44px] rounded-xl border border-[#BAE6FD] bg-[#F8FCFF] px-3.5 text-sm outline-none focus:border-[#0EA5E9]"
+                  className="w-full min-h-[44px] rounded-xl border border-[#BAE6FD] bg-[#F8FCFF] px-3.5 text-sm outline-none focus:border-[#0878F9]"
                 />
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs text-[#47607E]">
                 <div>Account: {user.mobile || user.email}</div>
                 <div>Code: {user.referralCode}</div>
               </div>
-              {message && <p className="text-xs font-medium text-[#0284C7]">{message}</p>}
+              {message && <p className="text-xs font-medium text-[#0878F9]">{message}</p>}
               <button
                 type="submit"
                 disabled={saving}
-                className="min-h-[44px] rounded-xl bg-[#0B1F3A] px-5 text-sm font-semibold text-white hover:bg-[#132F55]"
+                className="min-h-[44px] rounded-xl bg-[#092B61] px-5 text-sm font-semibold text-white hover:bg-[#132F55]"
               >
                 {saving ? 'Saving…' : 'Save Name'}
               </button>
@@ -148,13 +148,13 @@ export const HistoryScreen: React.FC<{
       <button
         type="button"
         onClick={onBack}
-        className="mb-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-2 text-sm font-medium text-[#47607E] hover:text-[#0B1F3A]"
+        className="mb-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-2 text-sm font-medium text-[#47607E] hover:text-[#092B61]"
       >
         <ArrowLeft className="h-4 w-4" />
         Home
       </button>
 
-      <h1 className="font-display text-2xl font-bold text-[#0B1F3A]">History</h1>
+      <h1 className="font-display text-2xl font-bold text-[#092B61]">History</h1>
 
       {!user ? (
         <div className="mt-6 rounded-3xl bg-white p-6 text-center shadow-[0_8px_28px_rgba(14,165,233,0.09)]">
@@ -162,7 +162,7 @@ export const HistoryScreen: React.FC<{
           <button
             type="button"
             onClick={onRequireAuth}
-            className="mt-5 min-h-[48px] rounded-2xl bg-[#0B1F3A] px-6 text-sm font-semibold text-white"
+            className="mt-5 min-h-[48px] rounded-2xl bg-[#092B61] px-6 text-sm font-semibold text-white"
           >
             Sign In
           </button>
@@ -180,12 +180,12 @@ export const HistoryScreen: React.FC<{
           {items.map((item) => (
             <div key={item.id} className="flex items-center justify-between gap-3 px-5 py-4">
               <div className="min-w-0">
-                <div className="truncate text-sm font-semibold text-[#0B1F3A]">{item.title}</div>
+                <div className="truncate text-sm font-semibold text-[#092B61]">{item.title}</div>
                 <div className="text-xs text-[#47607E]">
                   {item.detail} · {new Date(item.timestamp).toLocaleString()}
                 </div>
               </div>
-              <span className="text-xs font-semibold text-[#0B1F3A] shrink-0">{item.status}</span>
+              <span className="text-xs font-semibold text-[#092B61] shrink-0">{item.status}</span>
             </div>
           ))}
         </div>
