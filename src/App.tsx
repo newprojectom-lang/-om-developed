@@ -288,7 +288,7 @@ useEffect(() => {
 
       <main className="pb-28">
         {view === 'home' && <HomeScreen onNavigate={navigate} user={user} />}
-        {view === 'explore' && <ExploreScreen onNavigate={navigate} onBack={() => navigate('home')} user={user} />}
+        {view === 'explore' && <ExploreScreen onNavigate={navigate} onBack={() => navigate('home')} user={user} />}\n        {view === 'quickExplore' && <ExploreScreen onNavigate={navigate} onBack={() => navigate('home')} user={user} quickOnly />}
         {view === 'campaign' && <CampaignScreen onBack={() => navigate('home')} user={user} onRequireAuth={() => navigate('auth')} />}
         {view === 'agents' && (
           <AgentsScreen
