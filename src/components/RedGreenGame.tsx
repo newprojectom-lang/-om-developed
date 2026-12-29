@@ -154,14 +154,14 @@ export const RedGreenGame: React.FC<RedGreenGameProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-2 text-sm font-medium text-[#47607E] hover:text-[#0B1F3A]"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-2 text-sm font-medium text-[#47607E] hover:text-[#092B61]"
         >
           <ArrowLeft className="h-4 w-4" />
           Games
         </button>
         <div className="text-right">
           <div className="text-[11px] font-bold text-[#D97706]">{user ? "Virtual Points" : "GUEST DEMO POINTS"}</div>
-          <div className="font-mono text-lg font-bold text-[#0B1F3A] tabular-nums">
+          <div className="font-mono text-lg font-bold text-[#092B61] tabular-nums">
             {user ? user.gamePointsBalance : guestBalance} pts
           </div>
         </div>
@@ -171,7 +171,7 @@ export const RedGreenGame: React.FC<RedGreenGameProps> = ({
       <div className="rounded-3xl bg-white p-5 shadow-[0_10px_34px_rgba(14,165,233,0.12)] sm:p-6">
         <div className="mb-4 flex items-center justify-between gap-2">
           <div>
-            <h2 className="font-display text-xl font-bold text-[#0B1F3A]">Red Ball / Green Ball</h2>
+            <h2 className="font-display text-xl font-bold text-[#092B61]">Red Ball / Green Ball</h2>
             <p className="text-xs text-[#47607E]">1.7x virtual points · Server-generated Python result</p>
           </div>
           {lastRound && !spinning && (
@@ -186,7 +186,7 @@ export const RedGreenGame: React.FC<RedGreenGameProps> = ({
                     : 'bg-[radial-gradient(circle_at_30%_30%,#86EFAC,#16A34A_65%,#14532D)]'
                 }`}
               />
-              <span className="text-xs font-bold text-[#0B1F3A]">{lastRound.result}</span>
+              <span className="text-xs font-bold text-[#092B61]">{lastRound.result}</span>
             </div>
           )}
         </div>
@@ -202,9 +202,9 @@ export const RedGreenGame: React.FC<RedGreenGameProps> = ({
                 key={idx}
                 className={`relative flex aspect-square items-center justify-center rounded-2xl transition-transform duration-150 ${
                   isSettled
-                    ? 'scale-105 bg-white shadow-[0_6px_18px_rgba(11,31,58,0.18)] ring-2 ring-[#0B1F3A]'
+                    ? 'scale-105 bg-white shadow-[0_6px_18px_rgba(11,31,58,0.18)] ring-2 ring-[#092B61]'
                     : isActive
-                    ? 'scale-105 bg-white shadow-md ring-2 ring-[#0EA5E9]'
+                    ? 'scale-105 bg-white shadow-md ring-2 ring-[#0878F9]'
                     : 'bg-white/80'
                 }`}
               >
@@ -246,7 +246,7 @@ export const RedGreenGame: React.FC<RedGreenGameProps> = ({
         {/* Stake Picker */}
         <div className="mt-5">
           <div className="mb-2 flex items-center justify-between text-xs">
-            <span className="font-semibold text-[#0B1F3A]">Stake Virtual Points</span>
+            <span className="font-semibold text-[#092B61]">Stake Virtual Points</span>
             <span className="font-mono text-[#47607E] tabular-nums">
               Win payout: {Math.round(stake * 1.7)} pts
             </span>
@@ -260,8 +260,8 @@ export const RedGreenGame: React.FC<RedGreenGameProps> = ({
                 onClick={() => setStake(amt)}
                 className={`min-h-[42px] rounded-xl font-mono text-sm font-semibold tabular-nums transition-colors ${
                   stake === amt
-                    ? 'bg-[#0B1F3A] text-white'
-                    : 'bg-[#EDF7FF] text-[#0B1F3A] hover:bg-[#BAE6FD]'
+                    ? 'bg-[#092B61] text-white'
+                    : 'bg-[#EDF7FF] text-[#092B61] hover:bg-[#BAE6FD]'
                 }`}
               >
                 {amt}
@@ -295,7 +295,7 @@ export const RedGreenGame: React.FC<RedGreenGameProps> = ({
         </div>
 
         <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-[#47607E]">
-          <ShieldCheck className="h-3.5 w-3.5 text-[#0284C7]" />
+          <ShieldCheck className="h-3.5 w-3.5 text-[#0878F9]" />
           Virtual non-redeemable points only. No real-money betting or cash withdrawals.
         </p>
       </div>
@@ -303,7 +303,7 @@ export const RedGreenGame: React.FC<RedGreenGameProps> = ({
       {/* Previous Results Ribbon */}
       {recentGlobal.length > 0 && (
         <div className="rounded-3xl bg-white p-5 shadow-[0_6px_22px_rgba(14,165,233,0.08)]">
-          <div className="mb-3 text-xs font-semibold text-[#0B1F3A]">Previous Results</div>
+          <div className="mb-3 text-xs font-semibold text-[#092B61]">Previous Results</div>
           <div className="flex flex-wrap gap-2">
             {recentGlobal.map((item) => (
               <span
@@ -323,12 +323,12 @@ export const RedGreenGame: React.FC<RedGreenGameProps> = ({
       {/* Player History */}
       {history.length > 0 && (
         <div className="rounded-3xl bg-white p-5 shadow-[0_6px_22px_rgba(14,165,233,0.08)]">
-          <div className="mb-3 text-xs font-semibold text-[#0B1F3A]">Your Round History</div>
+          <div className="mb-3 text-xs font-semibold text-[#092B61]">Your Round History</div>
           <div className="divide-y divide-[#E0F2FE]">
             {history.slice(0, 10).map((r) => (
               <div key={r.id} className="flex items-center justify-between gap-3 py-2.5 text-xs">
                 <div className="min-w-0">
-                  <div className="font-semibold text-[#0B1F3A]">
+                  <div className="font-semibold text-[#092B61]">
                     Pick {r.prediction} → {r.result}
                   </div>
                   <div className="truncate font-mono text-[10px] text-[#47607E]">
