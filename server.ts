@@ -195,7 +195,7 @@ const DEFAULT_DB: DatabaseSchema = {
       title: 'eCash Telegram Channel Task',
       botHandle: 'https://t.me/ecashrefbot?start=8047685090',
       description: 'Join all channels shown by the Telegram bot, verify your joining there, then return to OM EARNS and submit your Telegram name and username for review.',
-      rewardLabel: 'Reward rate pending',
+      rewardLabel: '₹3.5 per approved task',
       unlockFeeInr: 0,
       active: true,
     },
