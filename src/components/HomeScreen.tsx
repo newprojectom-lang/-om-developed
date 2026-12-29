@@ -34,6 +34,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate, user }) => {
 
   return (
   <section aria-label="Home" className="mx-auto w-full max-w-xl space-y-6 px-4 pb-8 pt-5 sm:max-w-3xl">
+    <div className="rounded-2xl border border-blue-100 bg-white px-4 py-3 text-center shadow-sm"><p className="text-lg font-black tracking-tight text-[#1556A5]">OM EARNS</p><p className="mt-1 text-xs font-semibold text-slate-600">India’s First Multitasking App</p></div>
     <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#102D59] via-[#1556A5] to-[#6036B8] p-6 text-white shadow-xl">
       <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-white/10" />
       <div className="relative z-10 flex items-center justify-between gap-3">
@@ -97,15 +98,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate, user }) => {
     <button onClick={() => onNavigate('wallet')} className="flex w-full items-center justify-between rounded-3xl bg-gradient-to-r from-[#123B78] to-[#287BC6] p-5 text-left text-white shadow-lg">
       <span>
         <span className="block text-lg font-black">Withdrawal</span>
-        <span className="mt-1 block text-xs text-white/80">Wallet features are being prepared</span>
-        <span className="mt-3 inline-block rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold">COMING SOON</span>
+        <span className="mt-1 block text-xs text-white/80">Request withdrawal to your UPI ID</span>
+        <span className="mt-3 inline-block rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold">OPEN WITHDRAWAL</span>
       </span>
       <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/15"><Wallet className="h-9 w-9 text-yellow-200" /></span>
     </button>
 
     <div className="rounded-2xl bg-white px-4 py-4 text-center shadow-sm">
-      <p className="text-sm font-bold text-[#102D59]">OM DEVELOPED</p>
-      <p className="mt-1 text-xs text-slate-400">Thanks for being with us!</p>
+      <p className="text-sm font-bold text-[#102D59]">OM EARNS</p>
+      <p className="mt-1 text-xs text-slate-400">India’s First Multitasking App · Made in India</p>
     </div>
   </section>
   );
