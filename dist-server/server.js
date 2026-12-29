@@ -9,7 +9,6 @@ import { promisify } from "util";
 import JSZip from "jszip";
 import { z } from "zod";
 import dotenv from "dotenv";
-import { createServer as createViteServer } from "vite";
 dotenv.config();
 var execFileAsync = promisify(execFile);
 var __filename = fileURLToPath(import.meta.url);
@@ -1271,6 +1270,7 @@ async function startServer() {
   const port = Number(process.env.PORT || 3e3);
   const isProd = process.env.NODE_ENV === "production";
   if (!isProd) {
+    const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa"
