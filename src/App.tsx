@@ -27,7 +27,7 @@ import { HistoryScreen, ProfileScreen } from './components/ProfileHistoryScreens
 import { GmailProductivityScreen } from './components/GmailProductivityScreen';
 import { AuthScreen } from './components/AuthScreen';
 import { AdminPanel } from './components/AdminPanel';
-import { setUserToken } from './lib/api';
+import { apiRequest, setUserToken } from './lib/api';
 import { usePWAInstall } from './hooks/usePWAInstall';
 import type { RouteView, UserProfile } from './types';
 
@@ -64,6 +64,18 @@ export default function App() {
   const [welcomeOpen, setWelcomeOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const { isInstallable, isInstalled, install } = usePWAInstall();
+
+  useEffect(() => {
+    if (!user || user.referredByCode) return;
+    const inviteCode = new URLSearchParams(window.location.search).get('invite');
+    if (!inviteCode) return;
+    apiRequest<{ message: string; user: UserProfile }>('/api/referrals/apply', {
+      method: 'POST', auth: 'user', body: { code: inviteCode.trim().toUpperCase() },
+    }).then((res) => {
+      if (res.ok) setUser(res.data.user);
+      window.history.replaceState({}, '', window.location.pathname + window.location.hash);
+    });
+  }, [user]);
 
   useEffect(() => {
     setWelcomeOpen(true);
@@ -277,7 +289,7 @@ useEffect(() => {
       <main className="pb-28">
         {view === 'home' && <HomeScreen onNavigate={navigate} user={user} />}
         {view === 'explore' && <ExploreScreen onNavigate={navigate} onBack={() => navigate('home')} user={user} />}
-        {view === 'campaign' && <CampaignScreen onBack={() => navigate('home')} />}
+        {view === 'campaign' && <CampaignScreen onBack={() => navigate('home')} user={user} onRequireAuth={() => navigate('auth')} />}
         {view === 'agents' && (
           <AgentsScreen
             user={user}
