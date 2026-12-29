@@ -25,21 +25,21 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate, user }) => {
 
   return (
   <section aria-label="Home" className="mx-auto w-full max-w-xl space-y-5 px-4 pb-8 pt-2 sm:max-w-3xl">
-    <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#DDF1FF] via-[#B9E0FF] to-[#DCEBFF] p-5 text-[#102D59] shadow-xl">
+    <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#102D59] via-[#1556A5] to-[#6036B8] p-6 text-white shadow-xl">
       <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-white/10" />
       <div className="relative z-10 flex items-center justify-between gap-3">
         <div className="max-w-[65%]">
           <h1 className="mt-0 text-2xl font-black leading-tight">High Payout Task</h1>
-          <p className="mt-2 text-sm leading-6 text-[#315B86]">Explore high payout offerwalls and account opening campaigns.</p>
-          <button onClick={() => onNavigate('explore')} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#1556A5] px-5 py-2.5 text-sm font-extrabold text-white shadow-lg active:scale-95">
+          <p className="mt-2 text-sm leading-6 text-blue-100">Explore high payout offerwalls and account opening campaigns.</p>
+          <button onClick={() => onNavigate('explore')} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-[#164B91] shadow-lg active:scale-95">
             Explore Offers <ChevronRight className="h-4 w-4" />
           </button>
         </div>
-        <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-[24px] bg-white/70">
-          <Gift className="h-14 w-14 text-[#1556A5]" />
+        <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-[28px] bg-white/15">
+          <Gift className="h-16 w-16 text-yellow-300" />
         </div>
       </div>
-      <div className="relative z-10 mt-4 flex items-center gap-2 text-xs font-semibold text-[#315B86]">
+      <div className="relative z-10 mt-5 flex items-center gap-2 text-xs font-semibold text-blue-100">
         <Star className="h-4 w-4 fill-yellow-300 text-yellow-300" />
         Offerwalls & Account Open · Explore available tasks
       </div>
