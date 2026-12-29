@@ -84,7 +84,7 @@ export const AgentsScreen: React.FC<AgentsScreenProps> = ({
       <button
         type="button"
         onClick={onBack}
-        className="mb-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-2 text-sm font-medium text-[#47607E] hover:text-[#0B1F3A]"
+        className="mb-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-2 text-sm font-medium text-[#47607E] hover:text-[#092B61]"
       >
         <ArrowLeft className="h-4 w-4" />
         Home
@@ -92,7 +92,7 @@ export const AgentsScreen: React.FC<AgentsScreenProps> = ({
 
       <div className="mb-6 flex items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold text-[#0B1F3A]">Agent Buy / Sell</h1>
+          <h1 className="font-display text-2xl font-bold text-[#092B61]">Agent Buy / Sell</h1>
           <p className="mt-1 text-sm font-medium text-[#47607E]">
             Choose an Agent package. The price and Agent quantity are shown clearly below.
           </p>
@@ -100,14 +100,14 @@ export const AgentsScreen: React.FC<AgentsScreenProps> = ({
         {user && (
           <div className="text-right shrink-0">
             <div className="text-xs text-[#47607E]">Your Agents</div>
-            <div className="font-mono text-xl font-semibold text-[#0B1F3A] tabular-nums">
+            <div className="font-mono text-xl font-semibold text-[#092B61] tabular-nums">
               {user.agentsBalance}
             </div>
           </div>
         )}
       </div>
 
-      <div className="mb-4 rounded-2xl border border-blue-100 bg-gradient-to-r from-[#E5F4FF] to-white px-4 py-3"><p className="text-sm font-extrabold text-[#1556A5]">Choose your package</p><p className="mt-1 text-xs font-medium text-[#47607E]">Pay once · Request verification · Agents are credited after admin approval</p></div>
+      <div className="mb-4 rounded-2xl border border-blue-100 bg-gradient-to-r from-[#E5F4FF] to-white px-4 py-3"><p className="text-sm font-extrabold text-[#0755B8]">Choose your package</p><p className="mt-1 text-xs font-medium text-[#47607E]">Pay once · Request verification · Agents are credited after admin approval</p></div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {offers.map((offer) => {
           const isUnlocked = selectedOfferId === offer.id;
@@ -127,21 +127,21 @@ export const AgentsScreen: React.FC<AgentsScreenProps> = ({
                 <span className="flex items-center gap-4">
                   <span
                     className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
-                      isUnlocked ? 'bg-[#0EA5E9] text-white' : 'bg-[#E0F2FE] text-[#0B1F3A]'
+                      isUnlocked ? 'bg-[#0878F9] text-white' : 'bg-[#E0F2FE] text-[#092B61]'
                     }`}
                   >
                     {isUnlocked ? <Unlock className="h-5 w-5" /> : <Lock className="h-5 w-5" />}
                   </span>
-                  <span className="min-w-0"><span className="block font-display text-xl font-black text-[#102D59] tabular-nums">{offer.agentsCount} Agents</span><span className="mt-1 block text-xs font-semibold text-[#64809B]">Unlock package</span><span className="mt-2 inline-flex rounded-full bg-[#E5F4FF] px-3 py-1 text-sm font-black text-[#1556A5]">₹{offer.priceInr}</span></span>
+                  <span className="min-w-0"><span className="block font-display text-xl font-black text-[#102D59] tabular-nums">{offer.agentsCount} Agents</span><span className="mt-1 block text-xs font-semibold text-[#64809B]">Unlock package</span><span className="mt-2 inline-flex rounded-full bg-[#E5F4FF] px-3 py-1 text-sm font-black text-[#0755B8]">₹{offer.priceInr}</span></span>
                 </span>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F4FF] text-[#1556A5]"><span className="text-lg font-black">{isUnlocked ? "−" : "+"}</span></span>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F4FF] text-[#0755B8]"><span className="text-lg font-black">{isUnlocked ? "−" : "+"}</span></span>
               </button>
 
               {isUnlocked && (
                 <div className="border-t border-[#E0F2FE] bg-[#F8FCFF] px-4 py-4 space-y-4 sm:col-span-2">
-                  <p className="text-sm leading-relaxed text-[#0B1F3A]">{offer.description}</p>
+                  <p className="text-sm leading-relaxed text-[#092B61]">{offer.description}</p>
                   <p className="flex items-start gap-2 text-xs text-[#47607E]">
-                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0284C7]" />
+                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0878F9]" />
                     <span>{offer.deliveryNote}</span>
                   </p>
 
@@ -151,7 +151,7 @@ export const AgentsScreen: React.FC<AgentsScreenProps> = ({
                       onClick={() => setPaymentMethod('UPI_REF')}
                       className={`min-h-[40px] rounded-xl text-xs font-semibold transition-colors ${
                         paymentMethod === 'UPI_REF'
-                          ? 'bg-white text-[#0B1F3A] shadow-sm'
+                          ? 'bg-white text-[#092B61] shadow-sm'
                           : 'text-[#47607E]'
                       }`}
                     >
@@ -162,7 +162,7 @@ export const AgentsScreen: React.FC<AgentsScreenProps> = ({
                       onClick={() => setPaymentMethod('WALLET')}
                       className={`min-h-[40px] rounded-xl text-xs font-semibold transition-colors ${
                         paymentMethod === 'WALLET'
-                          ? 'bg-white text-[#0B1F3A] shadow-sm'
+                          ? 'bg-white text-[#092B61] shadow-sm'
                           : 'text-[#47607E]'
                       }`}
                     >
@@ -172,7 +172,7 @@ export const AgentsScreen: React.FC<AgentsScreenProps> = ({
 
                   {paymentMethod === 'UPI_REF' && (
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-[#0B1F3A]">
+                      <label className="mb-1.5 block text-xs font-semibold text-[#092B61]">
                         UPI / Payment Reference ID
                       </label>
                       <input
@@ -180,13 +180,13 @@ export const AgentsScreen: React.FC<AgentsScreenProps> = ({
                         value={paymentRef}
                         onChange={(e) => setPaymentRef(e.target.value)}
                         placeholder="Enter 12-digit UTR or reference"
-                        className="w-full min-h-[44px] rounded-xl border border-[#BAE6FD] bg-white px-3.5 text-sm text-[#0B1F3A] outline-none focus:border-[#0EA5E9]"
+                        className="w-full min-h-[44px] rounded-xl border border-[#BAE6FD] bg-white px-3.5 text-sm text-[#092B61] outline-none focus:border-[#0878F9]"
                       />
                     </div>
                   )}
 
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-[#0B1F3A]">
+                    <label className="mb-1.5 block text-xs font-semibold text-[#092B61]">
                       Authorized Opt-In Contact (Phone or Email)
                     </label>
                     <input
@@ -194,7 +194,7 @@ export const AgentsScreen: React.FC<AgentsScreenProps> = ({
                       value={contactOptIn}
                       onChange={(e) => setContactOptIn(e.target.value)}
                       placeholder="Your opt-in contact for order updates"
-                      className="w-full min-h-[44px] rounded-xl border border-[#BAE6FD] bg-white px-3.5 text-sm text-[#0B1F3A] outline-none focus:border-[#0EA5E9]"
+                      className="w-full min-h-[44px] rounded-xl border border-[#BAE6FD] bg-white px-3.5 text-sm text-[#092B61] outline-none focus:border-[#0878F9]"
                     />
                   </div>
 
@@ -202,7 +202,7 @@ export const AgentsScreen: React.FC<AgentsScreenProps> = ({
                     <div
                       className={`rounded-xl px-3.5 py-2.5 text-xs font-medium ${
                         feedback.type === 'ok'
-                          ? 'bg-[#E0F2FE] text-[#0B1F3A]'
+                          ? 'bg-[#E0F2FE] text-[#092B61]'
                           : 'bg-red-50 text-red-700'
                       }`}
                     >
@@ -214,7 +214,7 @@ export const AgentsScreen: React.FC<AgentsScreenProps> = ({
                     type="button"
                     disabled={submitting}
                     onClick={() => handleSubmit(offer)}
-                    className="w-full min-h-[48px] rounded-2xl bg-[#0B1F3A] text-sm font-semibold text-white transition-colors hover:bg-[#132F55] disabled:opacity-60"
+                    className="w-full min-h-[48px] rounded-2xl bg-[#092B61] text-sm font-semibold text-white transition-colors hover:bg-[#132F55] disabled:opacity-60"
                   >
                     {submitting
                       ? 'Submitting…'
@@ -231,18 +231,18 @@ export const AgentsScreen: React.FC<AgentsScreenProps> = ({
 
       {requests.length > 0 && (
         <div className="mt-8">
-          <h2 className="mb-3 font-display text-base font-bold text-[#0B1F3A]">Your Requests</h2>
+          <h2 className="mb-3 font-display text-base font-bold text-[#092B61]">Your Requests</h2>
           <div className="divide-y divide-[#E0F2FE] rounded-3xl bg-white shadow-[0_6px_22px_rgba(14,165,233,0.08)]">
             {requests.map((r) => (
               <div key={r.id} className="flex items-center justify-between gap-3 px-5 py-4">
                 <div className="min-w-0">
-                  <div className="truncate text-sm font-semibold text-[#0B1F3A]">{r.offerTitle}</div>
+                  <div className="truncate text-sm font-semibold text-[#092B61]">{r.offerTitle}</div>
                   <div className="text-xs text-[#47607E]">
                     {r.paymentMethod === 'WALLET' ? 'Wallet' : `Ref ${r.paymentRef}`} ·{' '}
                     {new Date(r.createdAt).toLocaleDateString()}
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B1F3A] shrink-0">
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#092B61] shrink-0">
                   {r.status === 'APPROVED' && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />}
                   {r.status}
                 </span>
