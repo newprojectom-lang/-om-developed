@@ -1,291 +1,129 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, ShieldAlert, Wallet as WalletIcon } from 'lucide-react';
+import { ArrowLeft, Wallet as WalletIcon } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import type { UserProfile, WalletTransaction } from '../types';
 
+interface WalletRequest {
+  id: string;
+  amountInr: number;
+  utrReference?: string;
+  upiId?: string;
+  accountName?: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  createdAt: number;
+}
 interface WalletScreenProps {
   user: UserProfile | null;
   onRequireAuth: () => void;
   onBack: () => void;
 }
+const statusLabel = (status: string) => status === 'APPROVED' ? 'Success' : status === 'REJECTED' ? 'Failed' : 'Pending';
+const statusStyle = (status: string) => status === 'APPROVED' ? 'bg-emerald-50 text-emerald-700' : status === 'REJECTED' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700';
 
 export const WalletScreen: React.FC<WalletScreenProps> = ({ user, onRequireAuth, onBack }) => {
-  const [balanceInr, setBalanceInr] = useState(user?.walletBalanceInr ?? 0);
-  const [gamePoints, setGamePoints] = useState(user?.gamePointsBalance ?? 0);
+  const [balance, setBalance] = useState(user?.walletBalanceInr ?? 0);
   const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
-  const [amountInr, setAmountInr] = useState('100');
-  const [servicePurpose, setServicePurpose] = useState('Agent Pack purchase');
-  const [utrReference, setUtrReference] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
-  const [walletTab, setWalletTab] = useState<'deposit' | 'withdraw'>('deposit');
+  const [deposits, setDeposits] = useState<WalletRequest[]>([]);
+  const [withdrawals, setWithdrawals] = useState<WalletRequest[]>([]);
+  const [tab, setTab] = useState<'deposit' | 'withdraw'>('deposit');
+  const [amount, setAmount] = useState('100');
+  const [utr, setUtr] = useState('');
+  const [upiId, setUpiId] = useState('');
+  const [accountName, setAccountName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
-  const loadWallet = () => {
+  const load = async () => {
     if (!user) return;
-    apiRequest<{
+    const res = await apiRequest<{
       walletBalanceInr: number;
-      gamePointsBalance: number;
       transactions: WalletTransaction[];
-    }>('/api/wallet/summary', { auth: 'user' }).then((res) => {
-      if (res.ok) {
-        setBalanceInr(res.data.walletBalanceInr);
-        setGamePoints(res.data.gamePointsBalance);
-        setTransactions(res.data.transactions || []);
-      }
-    });
+      depositRequests: WalletRequest[];
+      withdrawalRequests: WalletRequest[];
+    }>('/api/wallet/summary', { auth: 'user' });
+    if (res.ok) {
+      setBalance(res.data.walletBalanceInr);
+      setTransactions(res.data.transactions || []);
+      setDeposits(res.data.depositRequests || []);
+      setWithdrawals(res.data.withdrawalRequests || []);
+    }
   };
+  useEffect(() => { load(); }, [user]);
 
-  useEffect(() => {
-    loadWallet();
-  }, [user]);
-
-  const handleDeposit = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) {
-      onRequireAuth();
-      return;
+    if (!user) { onRequireAuth(); return; }
+    const value = Number(amount);
+    if (!Number.isInteger(value) || value < 100) {
+      setMessage({ ok: false, text: 'Minimum amount ₹100 hai.' }); return;
     }
-    if (!Number.isInteger(Number(amountInr)) || Number(amountInr) < 100) {
-      setFeedback({ type: 'err', text: 'Minimum deposit amount is ₹100.' });
-      return;
+    if (tab === 'deposit' && utr.trim().length < 6) {
+      setMessage({ ok: false, text: 'Valid UTR / payment reference enter karein.' }); return;
     }
-    setFeedback(null);
-    setSubmitting(true);
-    const res = await apiRequest('/api/wallet/deposit', {
-      method: 'POST',
-      auth: 'user',
-      body: {
-        amountInr: Number(amountInr),
-        servicePurpose: servicePurpose.trim(),
-        utrReference: utrReference.trim(),
-      },
-    });
-    setSubmitting(false);
-    if (!res.ok) {
-      setFeedback({ type: 'err', text: res.error || 'Deposit request failed.' });
-      return;
+    if (tab === 'withdraw' && (!upiId.trim() || accountName.trim().length < 2)) {
+      setMessage({ ok: false, text: 'UPI ID aur account holder name enter karein.' }); return;
     }
-    setUtrReference('');
-    setFeedback({
-      type: 'ok',
-      text: 'Deposit request submitted for manual admin verification.',
-    });
-    loadWallet();
+    setBusy(true); setMessage(null);
+    const res = tab === 'deposit'
+      ? await apiRequest('/api/wallet/deposit', { method: 'POST', auth: 'user', body: { amountInr: value, utrReference: utr.trim() } })
+      : await apiRequest('/api/wallet/withdraw', { method: 'POST', auth: 'user', body: { amountInr: value, upiId: upiId.trim(), accountName: accountName.trim() } });
+    setBusy(false);
+    if (!res.ok) { setMessage({ ok: false, text: res.error || 'Request submit nahi hui.' }); return; }
+    setMessage({ ok: true, text: tab === 'deposit' ? 'Deposit request submit ho gayi. Verification ke baad balance update hoga.' : 'Withdrawal request submit ho gayi. Admin review ke baad status update hoga.' });
+    setUtr(''); setUpiId(''); setAccountName('');
+    await load();
   };
 
+  const history = tab === 'deposit' ? deposits : withdrawals;
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-6 animate-fade-up">
-      <button
-        type="button"
-        onClick={onBack}
-        className="mb-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-2 text-sm font-medium text-[#47607E] hover:text-[#0B1F3A]"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Home
-      </button>
-
-      <h1 className="font-display text-2xl font-bold text-[#0B1F3A]">Wallet</h1>
-      <p className="mt-1 text-sm text-[#47607E]">
-        Non-gaming service balance kept strictly separate from virtual game points.
-      </p>
-
+    <div className="mx-auto w-full max-w-2xl px-4 py-5 animate-fade-up">
+      <button type="button" onClick={onBack} className="mb-3 inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm font-medium text-[#47607E]"><ArrowLeft className="h-4 w-4" />Home</button>
+      <h1 className="text-2xl font-black text-[#0B1F3A]">Wallet</h1>
       {!user ? (
-        <div className="mt-6 rounded-3xl bg-white p-6 text-center shadow-[0_8px_28px_rgba(14,165,233,0.09)]">
-          <WalletIcon className="mx-auto h-10 w-10 text-[#0EA5E9]" />
-          <p className="mt-3 text-sm text-[#47607E]">Sign in to view your wallet and history.</p>
-          <button
-            type="button"
-            onClick={onRequireAuth}
-            className="mt-5 min-h-[48px] rounded-2xl bg-[#0B1F3A] px-6 text-sm font-semibold text-white"
-          >
-            Sign In
-          </button>
+        <div className="mt-5 rounded-3xl bg-white p-6 text-center shadow-sm">
+          <WalletIcon className="mx-auto h-10 w-10 text-blue-600" />
+          <p className="mt-3 text-sm text-slate-600">Sign in to view wallet and requests.</p>
+          <button onClick={onRequireAuth} className="mt-4 rounded-xl bg-[#0B1F3A] px-6 py-3 text-sm font-bold text-white">Sign In</button>
         </div>
       ) : (
-        <div className="mt-4 space-y-4">
-          {/* Separate Balances */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="rounded-3xl bg-white p-6 shadow-[0_8px_28px_rgba(14,165,233,0.09)]">
-              <div className="text-xs font-medium text-[#47607E]">Service Wallet (INR)</div>
-              <div className="mt-1 font-display text-3xl font-bold text-[#0B1F3A] tabular-nums">
-                ₹{balanceInr}
-              </div>
-              <div className="mt-2 text-xs text-[#47607E]">
-                For authorized non-gaming services only
-              </div>
-            </div>
-
-            <div className="rounded-3xl bg-[#E0F2FE] p-6">
-              <div className="text-xs font-medium text-[#0B1F3A]">Virtual Game Points</div>
-              <div className="mt-1 font-display text-3xl font-bold text-[#0B1F3A] tabular-nums">
-                {gamePoints} pts
-              </div>
-              <div className="mt-2 text-xs text-[#47607E]">
-                Non-redeemable · No cash withdrawal
-              </div>
-            </div>
+        <>
+          <div className="mt-4 rounded-2xl bg-gradient-to-r from-[#123B78] to-[#287BC6] p-4 text-white">
+            <p className="text-xs font-semibold text-white/80">Wallet Balance</p>
+            <p className="mt-1 text-3xl font-black tabular-nums">₹{balance}</p>
           </div>
-
-          <div className="flex items-start gap-2.5 rounded-2xl bg-white px-4 py-3 text-xs text-[#47607E] shadow-sm">
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#0284C7]" />
-            <span>
-              Game points cannot be converted into money or withdrawn. Deposits are verified manually
-              by admin strictly for legitimate non-gaming services.
-            </span>
+          <div className="mt-4 grid grid-cols-2 gap-2 rounded-full border border-blue-200 bg-white p-1">
+            <button type="button" onClick={() => { setTab('deposit'); setMessage(null); }} className={`rounded-full py-3 text-sm font-bold ${tab === 'deposit' ? 'bg-[#1767B8] text-white' : 'text-slate-700'}`}>Deposit</button>
+            <button type="button" onClick={() => { setTab('withdraw'); setMessage(null); }} className={`rounded-full py-3 text-sm font-bold ${tab === 'withdraw' ? 'bg-[#1767B8] text-white' : 'text-slate-700'}`}>Withdrawal</button>
           </div>
-
-          <div className="grid grid-cols-2 gap-2 rounded-full border border-blue-200 bg-white p-1">
-            <button type="button" onClick={() => setWalletTab('deposit')}
-              className={`rounded-full px-4 py-3 text-sm font-bold ${walletTab === 'deposit' ? 'bg-[#1767B8] text-white' : 'text-slate-700'}`}>
-              Deposit
-            </button>
-            <button type="button" onClick={() => setWalletTab('withdraw')}
-              className={`rounded-full px-4 py-3 text-sm font-bold ${walletTab === 'withdraw' ? 'bg-[#0DB889] text-white' : 'text-slate-700'}`}>
-              Withdrawal
-            </button>
-          </div>
-          {walletTab === 'deposit' ? (
-          <form
-            onSubmit={handleDeposit}
-            className="rounded-3xl bg-white p-6 shadow-[0_8px_28px_rgba(14,165,233,0.09)] space-y-4"
-          >
-            <h2 className="font-display text-base font-bold text-[#0B1F3A]">
-              Add Money to Service Wallet
-            </h2>
-            <div className="rounded-2xl border border-sky-200 bg-sky-50 p-4 space-y-2">
-              <p className="text-sm font-bold text-[#0B1F3A]">Pay using UPI</p>
-              <div className="flex flex-col items-center gap-2 rounded-xl bg-white p-3">
-                <img
-                  src="/laxmi-devi-upi-qr.jpg"
-                  alt="Laxmi Devi UPI Payment QR Code"
-                  className="h-auto max-h-36 w-full max-w-36 rounded-lg object-contain"
-                />
-                <p className="text-xs font-semibold text-slate-600">
-                  Scan this QR using your UPI app
-                </p>
-              </div>
-              <p className="text-xs text-slate-600">Receiver name: Laxmi Devi</p>
-              <p className="select-all break-all text-sm font-bold text-[#0B1F3A]">8979466257@mbk</p>
-              <a
-                href={`upi://pay?pa=8979466257%40mbk&pn=Laxmi%20Devi&am=${encodeURIComponent(amountInr)}&cu=INR&tn=OM%20DEVELOPED%20Service%20Deposit`}
-                className="flex min-h-11 items-center justify-center rounded-xl bg-[#1767B8] px-4 text-sm font-bold text-white"
-              >
-                Open UPI App to Pay ₹{amountInr || '0'}
-              </a>
-              <p className="text-xs leading-5 text-slate-600">
-                Payment ke waqt UPI app mein receiver name zaroor check karein.
-                Payment ke baad UTR yahan submit karein. Balance admin verification
-                ke baad hi credit hoga.
-              </p>
-            </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
-                  Amount (₹) — Minimum ₹100
-                </label>
-                <input
-                  type="number"
-                  min={100}
-                  max={50000}
-                  value={amountInr}
-                  onChange={(e) => setAmountInr(e.target.value)}
-                  className="w-full min-h-[44px] rounded-xl border border-[#BAE6FD] bg-[#F8FCFF] px-3.5 text-sm tabular-nums outline-none focus:border-[#0EA5E9]"
-                />
-                <p className="mt-1 text-xs font-medium text-slate-500">Minimum deposit: ₹100</p>
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
-                  UTR / Payment Reference
-                </label>
-                <input
-                  type="text"
-                  value={utrReference}
-                  onChange={(e) => setUtrReference(e.target.value)}
-                  placeholder="Enter payment reference"
-                  className="w-full min-h-[44px] rounded-xl border border-[#BAE6FD] bg-[#F8FCFF] px-3.5 text-sm outline-none focus:border-[#0EA5E9]"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
-                Service Purpose
-              </label>
-              <select
-                value={servicePurpose}
-                onChange={(e) => setServicePurpose(e.target.value)}
-                className="w-full min-h-[44px] rounded-xl border border-[#BAE6FD] bg-[#F8FCFF] px-3.5 text-sm outline-none focus:border-[#0EA5E9]"
-              >
-                <option value="Agent Pack purchase">Agent Pack purchase</option>
-                <option value="Bot Task unlock">Bot Task unlock</option>
-                <option value="Gmail Productivity Service">Gmail Productivity Service</option>
-                <option value="General service wallet balance">General service wallet balance</option>
-              </select>
-            </div>
-            {feedback && (
-              <div
-                className={`rounded-xl px-3.5 py-2.5 text-xs font-medium ${
-                  feedback.type === 'ok' ? 'bg-[#E0F2FE] text-[#0B1F3A]' : 'bg-red-50 text-red-700'
-                }`}
-              >
-                {feedback.text}
-              </div>
-            )}
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full min-h-[48px] rounded-2xl bg-[#0B1F3A] text-sm font-semibold text-white hover:bg-[#132F55] disabled:opacity-60"
-            >
-              {submitting ? 'Submitting…' : 'Submit Deposit Request'}
-            </button>
-          </form>
-          ) : (
-            <div className="rounded-3xl bg-white p-6 text-center shadow-sm">
-              <WalletIcon className="mx-auto mb-3 h-10 w-10 text-[#1767B8]" />
-              <h2 className="text-lg font-bold text-slate-900">Withdrawal</h2>
-              <p className="mt-2 text-sm text-slate-600">Withdrawal requests are coming soon.</p>
-              <p className="mt-2 text-xs text-slate-400">Payout verification and admin approval backend must be completed before withdrawals are enabled.</p>
-            </div>
-          )}
-          <div className="rounded-3xl bg-gradient-to-r from-[#123B78] to-[#287BC6] p-4 text-white">
-            <p className="text-xs font-semibold text-white/80">Total Service Balance</p>
-            <p className="mt-1 text-3xl font-black">₹{balanceInr}</p>
-          </div>
-
-          {/* Transaction History */}
-          <div>
-            <h2 className="mb-3 font-display text-base font-bold text-[#0B1F3A]">
-              Transaction History
-            </h2>
-            {transactions.length === 0 ? (
-              <div className="rounded-3xl bg-white p-6 text-center text-sm text-[#47607E]">
-                No transactions yet.
-              </div>
+          <form onSubmit={submit} className="mt-4 space-y-3 rounded-3xl bg-white p-5 shadow-sm">
+            <h2 className="font-bold text-[#0B1F3A]">{tab === 'deposit' ? 'Deposit Amount' : 'Withdrawal Amount'}</h2>
+            <input type="number" min="100" step="1" value={amount} onChange={e => setAmount(e.target.value)} placeholder="Amount in ₹" className="min-h-12 w-full rounded-xl border border-sky-200 bg-[#F8FCFF] px-4 text-sm outline-none focus:border-blue-500" required />
+            {tab === 'deposit' ? (
+              <input value={utr} onChange={e => setUtr(e.target.value)} placeholder="UTR / Payment Reference" className="min-h-12 w-full rounded-xl border border-sky-200 bg-[#F8FCFF] px-4 text-sm outline-none focus:border-blue-500" required />
             ) : (
-              <div className="divide-y divide-[#E0F2FE] rounded-3xl bg-white shadow-[0_6px_22px_rgba(14,165,233,0.08)]">
-                {transactions.map((tx) => (
-                  <div key={tx.id} className="flex items-center justify-between gap-3 px-5 py-4">
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-[#0B1F3A]">
-                        {tx.description}
-                      </div>
-                      <div className="text-xs text-[#47607E]">
-                        {tx.status} · {new Date(tx.createdAt).toLocaleString()}
-                      </div>
-                    </div>
-                    <div
-                      className={`font-mono text-sm font-semibold tabular-nums shrink-0 ${
-                        tx.amount >= 0 ? 'text-emerald-700' : 'text-[#0B1F3A]'
-                      }`}
-                    >
-                      {tx.amount >= 0 ? '+' : ''}
-                      {tx.currency === 'INR' ? `₹${tx.amount}` : `${tx.amount} pts`}
-                    </div>
-                  </div>
-                ))}
+              <>
+                <input value={accountName} onChange={e => setAccountName(e.target.value)} placeholder="UPI account holder name" className="min-h-12 w-full rounded-xl border border-sky-200 bg-[#F8FCFF] px-4 text-sm outline-none focus:border-blue-500" required />
+                <input value={upiId} onChange={e => setUpiId(e.target.value)} placeholder="UPI ID (example@upi)" className="min-h-12 w-full rounded-xl border border-sky-200 bg-[#F8FCFF] px-4 text-sm outline-none focus:border-blue-500" required />
+              </>
+            )}
+            {message && <p className={`rounded-xl px-3 py-2 text-xs font-semibold ${message.ok ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>{message.text}</p>}
+            <button type="submit" disabled={busy} className="min-h-12 w-full rounded-xl bg-[#0B1F3A] text-sm font-bold text-white disabled:opacity-60">{busy ? 'Submitting…' : tab === 'deposit' ? 'Submit Deposit Request' : 'Submit Withdrawal Request'}</button>
+          </form>
+          <section className="mt-5">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="font-bold text-[#0B1F3A]">{tab === 'deposit' ? 'Deposit History' : 'Withdrawal History'}</h2>
+              <span className="text-xs text-slate-500">{history.length} requests</span>
+            </div>
+            {history.length === 0 ? <div className="rounded-2xl bg-white p-5 text-center text-sm text-slate-500">No {tab} history yet.</div> : (
+              <div className="divide-y divide-sky-100 rounded-2xl bg-white shadow-sm">
+                {history.map(item => <div key={item.id} className="flex items-center justify-between gap-3 px-4 py-3">
+                  <div className="min-w-0"><p className="font-bold text-[#0B1F3A]">₹{item.amountInr}</p><p className="truncate text-xs text-slate-500">{item.utrReference || item.upiId || 'Request'} · {new Date(item.createdAt).toLocaleString()}</p></div>
+                  <span className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${statusStyle(item.status)}`}>{statusLabel(item.status)}</span>
+                </div>)}
               </div>
             )}
-          </div>
-        </div>
+          </section>
+        </>
       )}
     </div>
   );
