@@ -183,20 +183,38 @@ const DEFAULT_DB: DatabaseSchema = {
   deviceBindings: {},
   agentOffers: [
     {
-      id: 'offer_100',
-      title: 'Pay ₹100 → Get 30 Agents',
-      priceInr: 100,
-      agentsCount: 30,
-      description: 'Starter pack with 30 authorized, opt-in business agent slots verified manually by admin.',
+      id: 'offer_40_99',
+      title: '40 Agents — ₹99',
+      priceInr: 99,
+      agentsCount: 40,
+      description: 'Starter pack with 40 authorized, opt-in business agent slots verified manually by admin.',
       deliveryNote: 'Processed after payment verification. Only lawful opt-in business contacts are provided.',
       active: true,
     },
     {
-      id: 'offer_150',
-      title: 'Pay ₹150 → Get 50 Agents',
-      priceInr: 150,
+      id: 'offer_50_120',
+      title: '50 Agents — ₹120',
+      priceInr: 120,
       agentsCount: 50,
-      description: 'Value pack with 50 authorized, opt-in business agent slots verified manually by admin.',
+      description: 'Growth pack with 50 authorized, opt-in business agent slots verified manually by admin.',
+      deliveryNote: 'Processed after payment verification. Only lawful opt-in business contacts are provided.',
+      active: true,
+    },
+    {
+      id: 'offer_80_149',
+      title: '80 Agents — ₹149',
+      priceInr: 149,
+      agentsCount: 80,
+      description: 'Value pack with 80 authorized, opt-in business agent slots verified manually by admin.',
+      deliveryNote: 'Processed after payment verification. Only lawful opt-in business contacts are provided.',
+      active: true,
+    },
+    {
+      id: 'offer_100_199',
+      title: '100 Agents — ₹199',
+      priceInr: 199,
+      agentsCount: 100,
+      description: 'Pro pack with 100 authorized, opt-in business agent slots verified manually by admin.',
       deliveryNote: 'Processed after payment verification. Only lawful opt-in business contacts are provided.',
       active: true,
     },
@@ -252,7 +270,8 @@ function loadDb(): DatabaseSchema {
       ...structuredClone(DEFAULT_DB),
       ...parsed,
       agentOffers:
-        Array.isArray(parsed.agentOffers) && parsed.agentOffers.length > 0
+        Array.isArray(parsed.agentOffers) && parsed.agentOffers.length > 0 &&
+        !parsed.agentOffers.every((offer) => ['offer_100', 'offer_150'].includes(offer.id))
           ? parsed.agentOffers
           : structuredClone(DEFAULT_DB.agentOffers),
       botTasks:
@@ -1103,7 +1122,7 @@ app.get('/api/wallet/summary', requireUser, (req: AuthedRequest, res) => {
 
 app.post('/api/wallet/deposit', requireUser, (req: AuthedRequest, res) => {
   const schema = z.object({
-    amountInr: z.number().int().min(25, 'Minimum deposit amount is ₹25.').max(50000),
+    amountInr: z.number().int().min(100, 'Minimum deposit amount is ₹100.').max(50000),
     servicePurpose: z.string().trim().min(3).max(80),
     utrReference: z.string().trim().min(6).max(64),
   });
