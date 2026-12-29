@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.omdeveloped.app',
-  appName: 'OM DEVELOPED',
+  appName: 'OM EARNS',
   webDir: 'dist',
   server: {
     androidScheme: 'http',
