@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   Bot, ChevronRight, Gift, Users, Wallet,
-  CircleHelp, Star, ListTodo
+  CircleHelp, Star, ListTodo, CirclePlay
 } from 'lucide-react';
 import type { RouteView, UserProfile } from '../types';
 
@@ -15,6 +15,7 @@ const OFFERWALL_URL = 'https://offerwall.gg/wall/24ce3f35b2cba29e5e6fdb6a9068e1e
 const quickActions = [
   { title: 'Daily Check-in', subtitle: '28-day check-in calendar', Icon: Gift, color: 'from-orange-400 to-pink-500', route: 'dailyBonus' as RouteView },
   { title: 'My Tasks', subtitle: 'Add and manage your tasks', Icon: ListTodo, color: 'from-violet-500 to-indigo-600', route: 'myTasks' as RouteView },
+  { title: 'Watch Ads & Earn', subtitle: 'Watch up to 20 ads daily', Icon: CirclePlay, color: 'from-sky-500 to-blue-700', route: 'watchEarn' as RouteView },
 ];
 
 const mainActions = [
