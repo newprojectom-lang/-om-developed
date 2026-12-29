@@ -1,20 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
-  <defs>
-    <linearGradient id="petal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#43C8F4"/><stop offset="1" stop-color="#0756B8"/></linearGradient>
-    <linearGradient id="petal2" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#159DE5"/><stop offset="1" stop-color="#063D91"/></linearGradient>
-    <linearGradient id="flame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC33D"/><stop offset="1" stop-color="#F36A16"/></linearGradient>
-  </defs>
-  <rect x="12" y="12" width="576" height="576" rx="76" fill="#FFFFFF"/>
-  <g stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round">
-    <path d="M300 345 C235 283 198 220 220 142 C276 178 300 238 300 345Z" fill="url(#petal)"/>
-    <path d="M300 345 C365 283 402 220 380 142 C324 178 300 238 300 345Z" fill="url(#petal)"/>
-    <path d="M292 350 C205 330 143 291 128 220 C202 227 264 270 292 350Z" fill="url(#petal2)"/>
-    <path d="M308 350 C395 330 457 291 472 220 C398 227 336 270 308 350Z" fill="url(#petal2)"/>
-    <path d="M286 360 C196 370 132 352 92 300 C168 280 243 302 286 360Z" fill="url(#petal)"/>
-    <path d="M314 360 C404 370 468 352 508 300 C432 280 357 302 314 360Z" fill="url(#petal)"/>
-    <path d="M300 347 C266 296 262 244 300 191 C338 244 334 296 300 347Z" fill="url(#flame)" stroke="none"/>
-  </g>
-  <text x="300" y="354" text-anchor="middle" font-family="Noto Sans Devanagari, sans-serif" font-size="104" font-weight="700" fill="#102D59">ॐ</text>
-  <path d="M110 395 Q300 455 490 395" fill="none" stroke="#1688D4" stroke-width="7" stroke-linecap="round"/>
-  <text x="300" y="520" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="76" font-weight="900" letter-spacing="1.5" fill="#102D59">OM EARNS</text>
+  <defs><clipPath id="originalMark"><rect x="14" y="8" width="572" height="432" rx="10"/></clipPath></defs>
+  <rect x="0" y="0" width="600" height="600" rx="70" fill="#FFFFFF"/>
+  <image href="/om-developed-logo.png" x="0" y="0" width="600" height="600" preserveAspectRatio="none" clip-path="url(#originalMark)"/>
+  <text x="300" y="535" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="70" font-weight="900" letter-spacing="1" fill="#102D59">OM EARNS</text>
 </svg>
