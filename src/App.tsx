@@ -16,7 +16,6 @@ import { DailyCheckInScreen } from './components/DailyCheckInScreen';
 import { AgentsScreen } from './components/AgentsScreen';
 import { ReferScreen } from './components/ReferScreen';
 import { BotTasksScreen } from './components/BotTasksScreen';
-import { WatchAndEarnScreen } from './components/WatchAndEarnScreen';
 import { WalletScreen } from './components/WalletScreen';
 import { HistoryScreen, ProfileScreen } from './components/ProfileHistoryScreens';
 import { GmailProductivityScreen } from './components/GmailProductivityScreen';
@@ -226,7 +225,7 @@ useEffect(() => {
       </header>
 
       <main className="pb-28">
-        {view === 'home' && <HomeScreen onNavigate={navigate} />}
+        {view === 'home' && <HomeScreen onNavigate={navigate} user={user} />}
         {view === 'agents' && (
           <AgentsScreen
             user={user}
@@ -249,9 +248,6 @@ useEffect(() => {
             onRequireAuth={() => navigate('auth')}
             onBack={() => navigate('home')}
           />
-        )}
-        {view === 'watchEarn' && (
-          <WatchAndEarnScreen onBack={() => navigate('home')} />
         )}
         {view === 'ongoing' && <OngoingScreen onBack={() => navigate('home')} />}
         {view === 'dailyBonus' && (
