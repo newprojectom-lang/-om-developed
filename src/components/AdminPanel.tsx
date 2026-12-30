@@ -7,7 +7,7 @@ interface AdminPanelProps {
   onExit: () => void;
 }
 
-type AdminTab = 'agents' | 'deposits' | 'withdrawals' | 'referrals' | 'tasks' | 'gmail';
+type AdminTab = 'overview' | 'users' | 'offers' | 'wallet' | 'agents' | 'deposits' | 'withdrawals' | 'referrals' | 'tasks' | 'gmail' | 'home' | 'notifications' | 'admob' | 'settings';
 
 export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
   const [needsSetup, setNeedsSetup] = useState(false);
@@ -17,6 +17,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
   const [loading, setLoading] = useState(false);
   const [tab, setTab] = useState<AdminTab>('agents');
   const [data, setData] = useState<AdminDashboardData | null>(null);
+  const [users, setUsers] = useState<Array<{ id: string; name: string; mobile: string; email: string; walletBalanceInr: number; createdAt: number }>>([]);
+  const [userSearch, setUserSearch] = useState('');
+  const [panelMessage, setPanelMessage] = useState('');
 
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [newTaskHandle, setNewTaskHandle] = useState('');
@@ -39,6 +42,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
           return;
         }
         setData(res.data.data);
+        apiRequest<{ users: typeof users }>('/api/admin/users', { auth: 'admin' }).then((userRes) => {
+          if (userRes.ok) setUsers(userRes.data.users);
+        });
       }
     );
   };
@@ -187,6 +193,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
       <div className="mb-5 flex gap-2 overflow-x-auto pb-1">
         {(
           [
+            ['overview', 'Dashboard'],
+            ['users', `Users (${users.length})`],
+            ['offers', `Offers (${data?.agentOffers.length ?? 0})`],
+            ['wallet', 'Wallet Ledger'],
+            ['home', 'Home Screen'],
+            ['notifications', 'Notifications'],
+            ['admob', 'AdMob Weekly'],
+            ['settings', 'Settings'],
             ['agents', `Agents (${data?.stats.pendingAgentRequests ?? 0})`],
             ['deposits', `Deposits (${data?.stats.pendingDeposits ?? 0})`],
             ['withdrawals', `Withdrawals (${data?.stats.pendingWithdrawals ?? 0})`],
