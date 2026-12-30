@@ -1,4 +1,6 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { PushNotifications } from '@capacitor/push-notifications';
 import {
   Clock,
   Download,
@@ -105,6 +107,40 @@ export default function App() {
     });
     return () => { active = false; };
   }, []);
+
+  // Register FCM only after a real authenticated native-app session exists.
+  useEffect(() => {
+    if (!user || PREVIEW_MODE || !Capacitor.isNativePlatform()) return;
+    let active = true;
+    let registrationListener: { remove: () => Promise<void> } | undefined;
+    let errorListener: { remove: () => Promise<void> } | undefined;
+    const setupPush = async () => {
+      try {
+        registrationListener = await PushNotifications.addListener('registration', (token) => {
+          if (!active) return;
+          void apiRequest('/api/push/register', {
+            method: 'POST', auth: 'user', body: { token: token.value, platform: Capacitor.getPlatform() },
+          });
+        });
+        errorListener = await PushNotifications.addListener('registrationError', (error) => {
+          console.warn('Push registration failed:', error.error);
+        });
+        let permission = await PushNotifications.checkPermissions();
+        if (permission.receive === 'prompt' || permission.receive === 'prompt-with-rationale') {
+          permission = await PushNotifications.requestPermissions();
+        }
+        if (permission.receive === 'granted' && active) await PushNotifications.register();
+      } catch (error) {
+        console.warn('Push setup unavailable:', error);
+      }
+    };
+    void setupPush();
+    return () => {
+      active = false;
+      void registrationListener?.remove();
+      void errorListener?.remove();
+    };
+  }, [user?.id]);
 
   useEffect(() => {
     if (!user || user.referredByCode) return;

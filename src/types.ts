@@ -185,6 +185,8 @@ export interface AdminDashboardData {
   depositRequests: DepositRequest[];
   withdrawalRequests: Array<{ id: string; userId: string; userName: string; amountInr: number; upiId: string; accountName: string; status: RequestStatus; createdAt: number; resolvedAt?: number }>;
   gmailRequests: GmailServiceRequest[];
+  walletTransactions?: WalletTransaction[];
+  totalWalletBalanceInr?: number;
   stats: {
     usersCount: number;
     pendingAgentRequests: number;
