@@ -1473,6 +1473,8 @@ app.get('/api/admin/dashboard', requireAdmin, (_req, res) => {
       depositRequests: db.depositRequests.slice(0, 60),
       withdrawalRequests: (db.withdrawalRequests || []).slice(0, 60),
       gmailRequests: db.gmailRequests.slice(0, 60),
+      walletTransactions: db.walletTransactions.slice(0, 100),
+      totalWalletBalanceInr: db.users.reduce((sum, user) => sum + user.walletBalanceInr, 0),
       stats: {
         usersCount: db.users.length,
         pendingAgentRequests: db.agentRequests.filter((r) => r.status === 'PENDING').length,
