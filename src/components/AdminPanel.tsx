@@ -79,6 +79,20 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
     loadDashboard();
   };
 
+  const toggleOffer = async (id: string, active: boolean) => {
+    const res = await apiRequest(`/api/admin/offers/${id}`, {
+      method: 'PATCH',
+      auth: 'admin',
+      body: { active },
+    });
+    if (!res.ok) {
+      setPanelMessage(res.error || 'Could not update offer.');
+      return;
+    }
+    setPanelMessage('Offer status updated.');
+    loadDashboard();
+  };
+
   const handleAddTask = async (e: React.FormEvent) => {
     e.preventDefault();
     const res = await apiRequest('/api/admin/tasks', {
@@ -223,6 +237,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
       </div>
 
       <div className="space-y-4">
+        {panelMessage && <p role="status" className="rounded-xl bg-white px-4 py-3 text-xs font-medium text-[#092B61]">{panelMessage}</p>}
         {tab === 'agents' && (
           <div className="divide-y divide-[#E0F2FE] rounded-3xl bg-white shadow-sm">
             {(data?.agentRequests || []).length === 0 && (
@@ -531,12 +546,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
               <div key={offer.id} className="border-b border-[#E0F2FE] px-5 py-4 last:border-0">
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-sm font-semibold text-[#092B61]">{offer.title}</p>
-                  <span className={offer.active ? 'text-xs font-semibold text-emerald-700' : 'text-xs font-semibold text-red-600'}>{offer.active ? 'ACTIVE' : 'INACTIVE'}</span>
+                  <div className="flex items-center gap-3">
+                    <span className={offer.active ? 'text-xs font-semibold text-emerald-700' : 'text-xs font-semibold text-red-600'}>{offer.active ? 'ACTIVE' : 'INACTIVE'}</span>
+                    <button type="button" onClick={() => toggleOffer(offer.id, !offer.active)} className="min-h-[34px] rounded-lg bg-[#092B61] px-3 text-xs font-semibold text-white">{offer.active ? 'Disable' : 'Enable'}</button>
+                  </div>
                 </div>
                 <p className="mt-1 text-xs text-[#47607E]">₹{offer.priceInr} · {offer.agentsCount} agents · {offer.description}</p>
               </div>
             ))}
-            <p className="p-4 text-xs text-[#47607E]">Offer editing and campaign creation APIs are not implemented yet; this section is currently read-only.</p>
+            <p className="p-4 text-xs text-[#47607E]">Offers can be enabled or disabled here. Editing price/details and campaign creation are not connected yet.</p>
           </div>
         )}
 
