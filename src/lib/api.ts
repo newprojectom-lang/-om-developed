@@ -54,6 +54,7 @@ export function getAdminToken(): string | null {
 export interface ApiResult<T> {
   ok: boolean;
   error?: string;
+  status?: number;
   data: T;
 }
 
@@ -93,10 +94,10 @@ export async function apiRequest<T = Record<string, unknown>>(
     try {
       json = JSON.parse(responseText) as { ok?: boolean; error?: string } & T;
     } catch {
-      return { ok: false, error: `Server returned an invalid response (HTTP ${res.status}). Please check the API server.`, data: {} as T };
+      return { ok: false, status: res.status, error: `Server returned an invalid response (HTTP ${res.status}). Please check the API server.`, data: {} as T };
     }
     if (!res.ok || json.ok === false) {
-      return { ok: false, error: json.error || `Request failed (HTTP ${res.status})`, data: json as T };
+      return { ok: false, status: res.status, error: json.error || `Request failed (HTTP ${res.status})`, data: json as T };
     }
     return { ok: true, data: json as T };
   } catch (error) {
