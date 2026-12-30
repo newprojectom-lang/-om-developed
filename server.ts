@@ -139,6 +139,18 @@ interface DatabaseSchema {
     createdAt: number;
     resolvedAt?: number;
   }>;
+  withdrawalRequests: Array<{
+    id: string;
+    userId: string;
+    userName: string;
+    userMobile: string;
+    amountInr: number;
+    upiId: string;
+    accountName: string;
+    status: 'PENDING' | 'APPROVED' | 'REJECTED';
+    createdAt: number;
+    resolvedAt?: number;
+  }>;
   redGreenHistory: Array<{
     id: string;
     userId: string;
