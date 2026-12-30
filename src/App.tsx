@@ -82,6 +82,7 @@ export default function App() {
     } catch { /* storage may be unavailable on restricted WebViews */ }
     let active = true;
     let restoring = false;
+    let sessionRestored = false;
     let retryTimer: number | undefined;
     let retryDelay = 1500;
 
@@ -124,6 +125,7 @@ export default function App() {
           return;
         }
         retryDelay = 1500;
+        sessionRestored = true;
         setUserToken(refreshed.data.token);
         setUser(refreshed.data.user);
         setView((current) => current === 'admin' ? 'admin' : 'home');
@@ -139,7 +141,7 @@ export default function App() {
     };
 
     const retryRestore = () => {
-      if (!active || !getSavedUserRefreshToken()) return;
+      if (!active || sessionRestored || !getSavedUserRefreshToken()) return;
       if (retryTimer !== undefined) window.clearTimeout(retryTimer);
       retryTimer = undefined;
       retryDelay = 1500;
