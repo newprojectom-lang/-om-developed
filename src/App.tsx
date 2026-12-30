@@ -13,6 +13,7 @@ import {
   Smartphone,
   User,
   Wallet,
+  ShieldCheck,
 } from 'lucide-react';
 import { HomeScreen } from './components/HomeScreen';
 const ExploreScreen = lazy(() => import('./components/ExploreScreen').then((m) => ({ default: m.ExploreScreen })));
@@ -46,7 +47,7 @@ function readInitialView(): RouteView {
 }
 
 export default function App() {
-  const [view, setView] = useState<RouteView>(PREVIEW_MODE ? 'home' : 'auth');
+  const [view, setView] = useState<RouteView>(() => PREVIEW_MODE ? 'home' : (readInitialView() === 'admin' ? 'admin' : 'auth'));
   const [menuOpen, setMenuOpen] = useState(false);
   const [user, setUser] = useState<UserProfile | null>(PREVIEW_MODE ? {
     id: 'preview-user',
@@ -71,44 +72,85 @@ export default function App() {
   useEffect(() => {
     if (PREVIEW_MODE) { setAuthRestoring(false); return; }
     let active = true;
+    let restoring = false;
+    let retryTimer: number | undefined;
+    let retryDelay = 1500;
+
     const restoreSession = async () => {
+      if (!active || restoring) return;
       const savedRefreshToken = getSavedUserRefreshToken();
-      if (!savedRefreshToken) { if (active) setAuthRestoring(false); return; }
-      const refreshed = await apiRequest<{ token: string; refreshToken: string; user: UserProfile }>(
-        '/api/auth/session/refresh',
-        { method: 'POST', body: { refreshToken: savedRefreshToken, deviceId: getDeviceId() } }
-      );
-      if (!active) return;
-      if (!refreshed.ok) {
-        // Only discard a session when the server explicitly rejects it.
-        // Network errors and server errors must not erase a valid saved session.
-        if (refreshed.status === 400 || refreshed.status === 401 || refreshed.status === 403) {
-          clearSavedUserRefreshToken();
+      if (!savedRefreshToken) {
+        setAuthRestoring(false);
+        return;
+      }
+      restoring = true;
+      setAuthRestoring(true);
+      try {
+        const refreshed = await apiRequest<{ token: string; refreshToken: string; user: UserProfile }>(
+          '/api/auth/session/refresh',
+          { method: 'POST', body: { refreshToken: savedRefreshToken, deviceId: getDeviceId() } }
+        );
+        if (!active) return;
+        if (!refreshed.ok) {
+          // A server rejection means the saved session is genuinely invalid. Network
+          // and server failures are temporary: keep the token and retry automatically.
+          if (refreshed.status === 400 || refreshed.status === 401 || refreshed.status === 403) {
+            clearSavedUserRefreshToken();
+            setUserToken(null);
+            setAuthRestoring(false);
+            return;
+          }
+          retryTimer = window.setTimeout(() => { void restoreSession(); }, retryDelay);
+          retryDelay = Math.min(retryDelay * 2, 30000);
+          return;
         }
-        setUserToken(null);
+        if (!refreshed.data.token || !refreshed.data.refreshToken || !refreshed.data.user) {
+          retryTimer = window.setTimeout(() => { void restoreSession(); }, retryDelay);
+          retryDelay = Math.min(retryDelay * 2, 30000);
+          return;
+        }
+        if (!saveUserRefreshToken(refreshed.data.refreshToken)) {
+          retryTimer = window.setTimeout(() => { void restoreSession(); }, retryDelay);
+          retryDelay = Math.min(retryDelay * 2, 30000);
+          return;
+        }
+        retryDelay = 1500;
+        setUserToken(refreshed.data.token);
+        setUser(refreshed.data.user);
+        setView('home');
         setAuthRestoring(false);
-        return;
+      } catch {
+        if (active) {
+          retryTimer = window.setTimeout(() => { void restoreSession(); }, retryDelay);
+          retryDelay = Math.min(retryDelay * 2, 30000);
+        }
+      } finally {
+        restoring = false;
       }
-      if (!refreshed.data.token || !refreshed.data.refreshToken || !refreshed.data.user) {
-        setUserToken(null);
-        setAuthRestoring(false);
-        return;
-      }
-      // Persist the rotated refresh token before marking the user as signed in.
-      saveUserRefreshToken(refreshed.data.refreshToken);
-      setUserToken(refreshed.data.token);
-      setUser(refreshed.data.user);
-      setView('home');
-      setAuthRestoring(false);
     };
-    void restoreSession().catch(() => {
-      // Keep the saved refresh token on transient failures so the next launch can retry.
-      if (active) {
-        setUserToken(null);
-        setAuthRestoring(false);
-      }
-    });
-    return () => { active = false; };
+
+    const retryRestore = () => {
+      if (!active || !getSavedUserRefreshToken()) return;
+      if (retryTimer !== undefined) window.clearTimeout(retryTimer);
+      retryTimer = undefined;
+      retryDelay = 1500;
+      void restoreSession();
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') retryRestore();
+    };
+
+    void restoreSession();
+    window.addEventListener('online', retryRestore);
+    window.addEventListener('focus', retryRestore);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      active = false;
+      if (retryTimer !== undefined) window.clearTimeout(retryTimer);
+      window.removeEventListener('online', retryRestore);
+      window.removeEventListener('focus', retryRestore);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
   }, []);
 
   // Register FCM only after a real authenticated native-app session exists.
@@ -185,7 +227,7 @@ useEffect(() => {
 
   const navigate = (next: RouteView) => {
     setMenuOpen(false);
-    if (!user && next !== 'auth') {
+    if (!user && next !== 'auth' && next !== 'admin') {
       setView('auth');
       return;
     }
@@ -349,6 +391,15 @@ useEffect(() => {
                     <Download className="h-4 w-4 text-[#0878F9]" />
                     Download Project ZIP
                   </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => navigate('admin')}
+                    className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm font-semibold text-[#092B61] hover:bg-[#EFF7FF]"
+                  >
+                    <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                    Admin Panel
+                  </button>
                   <div className="my-1 h-px bg-[#E0F2FE]" />
                   {PREVIEW_MODE ? (
                     <div className="px-4 py-3 text-xs font-bold text-amber-700 bg-amber-50">
@@ -391,7 +442,7 @@ useEffect(() => {
       <main className="pb-28">
         {authRestoring ? (
           <div className="mx-auto flex min-h-[65vh] max-w-xl items-center justify-center px-4 text-sm font-semibold text-[#47607E]">
-            Restoring your secure session…
+            Restoring your secure session… Please keep the app open while connection is restored.
           </div>
         ) : null}
         {!authRestoring && <Suspense fallback={<div className="mx-auto flex min-h-[45vh] max-w-xl items-center justify-center px-4 text-sm font-semibold text-[#47607E]">Loading…</div>}>
