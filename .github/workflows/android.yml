@@ -2,8 +2,10 @@ name: Build OM DEVELOPED APK
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
   push:
-    branches: [main, feature/persistent-user-session]
+    branches: [main, feature/persistent-user-session, fix/four-part-auth-admin]
 
 permissions:
   contents: read
@@ -37,6 +39,13 @@ jobs:
           echo "Secret length: ${#CLEAN} (expected 3752)"
           printf '%s' "$CLEAN" | base64 --decode > android/app/release-key.jks
           test -s android/app/release-key.jks
+
+      - name: Report Android release signing certificate SHA-1
+        env:
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          keytool -list -v -keystore android/app/release-key.jks -alias "$ANDROID_KEY_ALIAS" -storepass "$ANDROID_KEYSTORE_PASSWORD" | awk '/SHA1:/{print; found=1} END {if (!found) exit 1}'
 
       - name: Build web app
         run: npm run build
