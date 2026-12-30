@@ -45,7 +45,11 @@ interface DbUser {
 }
 
 interface PushTokenRecord { token: string; userId: string; platform: 'android' | 'ios' | 'web'; updatedAt: number; }
-interface NotificationRecord { id: string; title: string; body: string; target: 'all' | 'user'; targetUserId: string | null; sent: number; failed: number; createdAt: number; }\n\ninterface DatabaseSchema {\n  pushTokens: PushTokenRecord[];\n  notificationHistory: NotificationRecord[];
+interface NotificationRecord { id: string; title: string; body: string; target: 'all' | 'user'; targetUserId: string | null; sent: number; failed: number; createdAt: number; }
+
+interface DatabaseSchema {
+  pushTokens: PushTokenRecord[];
+  notificationHistory: NotificationRecord[];
   adminPasswordHash: string | null;
   users: DbUser[];
   deviceBindings: Record<string, string>; // deviceId -> userId
@@ -175,7 +179,9 @@ interface NotificationRecord { id: string; title: string; body: string; target: 
   }>;
 }
 
-const DEFAULT_DB: DatabaseSchema = {\n  pushTokens: [],\n  notificationHistory: [],
+const DEFAULT_DB: DatabaseSchema = {
+  pushTokens: [],
+  notificationHistory: [],
   adminPasswordHash: null,
   users: [],
   deviceBindings: {},
@@ -271,7 +277,20 @@ function saveDb(data: DatabaseSchema): void {
   fs.renameSync(tmpPath, DB_FILE);
 }
 
-let db = loadDb();\n// Backward-compatible defaults for databases created before push notifications.\ndb.pushTokens = Array.isArray(db.pushTokens) ? db.pushTokens : [];\ndb.notificationHistory = Array.isArray(db.notificationHistory) ? db.notificationHistory : [];\n\nfunction getFirebaseMessaging() {\n  if (getApps().length === 0) {\n    const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim();\n    const keyPath = process.env.GOOGLE_APPLICATION_CREDENTIALS?.trim() || '/.firebase-private/firebase-admin.json';\n    const serviceAccount = raw ? JSON.parse(raw) : JSON.parse(fs.readFileSync(keyPath, 'utf8'));\n    initializeApp({ credential: cert(serviceAccount) });\n  }\n  return getMessaging();\n}
+let db = loadDb();
+// Backward-compatible defaults for databases created before push notifications.
+db.pushTokens = Array.isArray(db.pushTokens) ? db.pushTokens : [];
+db.notificationHistory = Array.isArray(db.notificationHistory) ? db.notificationHistory : [];
+
+function getFirebaseMessaging() {
+  if (getApps().length === 0) {
+    const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim();
+    const keyPath = process.env.GOOGLE_APPLICATION_CREDENTIALS?.trim() || '/.firebase-private/firebase-admin.json';
+    const serviceAccount = raw ? JSON.parse(raw) : JSON.parse(fs.readFileSync(keyPath, 'utf8'));
+    initializeApp({ credential: cert(serviceAccount) });
+  }
+  return getMessaging();
+}
 
 function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString('hex');
