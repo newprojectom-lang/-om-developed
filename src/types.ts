@@ -177,6 +177,7 @@ export interface UserHistoryItem {
 }
 
 export interface AdminDashboardData {
+  emergencyStop?: { enabled: boolean; maintenanceMode: boolean; reason: string; updatedAt: number | null };
   agentOffers: AgentOffer[];
   agentRequests: AgentRequest[];
   referrals: ReferralRecord[];
