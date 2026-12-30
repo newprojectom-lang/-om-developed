@@ -31,8 +31,13 @@ export function getUserToken(): string | null {
   return userToken;
 }
 
-export function saveUserRefreshToken(token: string): void {
-  try { window.localStorage.setItem(USER_REFRESH_TOKEN_KEY, token); } catch { /* storage unavailable */ }
+export function saveUserRefreshToken(token: string): boolean {
+  try {
+    window.localStorage.setItem(USER_REFRESH_TOKEN_KEY, token);
+    return window.localStorage.getItem(USER_REFRESH_TOKEN_KEY) === token;
+  } catch {
+    return false;
+  }
 }
 
 export function getSavedUserRefreshToken(): string | null {
