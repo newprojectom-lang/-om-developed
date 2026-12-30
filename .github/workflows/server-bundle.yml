@@ -40,7 +40,8 @@ jobs:
         run: |
           test -s dist/index.html
           test -s dist-server/server.js
-          echo "Frontend and server bundles are present."
+          grep -Fq "/api/admin/users" dist-server/server.js
+          echo "Frontend, server bundle, and admin users route verified."
 
       - name: Package VisiHost deployment
         run: |
