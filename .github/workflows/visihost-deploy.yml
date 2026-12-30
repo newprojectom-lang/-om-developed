@@ -72,6 +72,9 @@ jobs:
           put -r dist/*
           cd /dist-server
           put dist-server/server.js server.js
+          cd /
+          put package.json package.json
+          put package-lock.json package-lock.json
           bye
           SFTP
 
