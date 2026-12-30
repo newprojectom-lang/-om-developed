@@ -20,6 +20,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
   const [users, setUsers] = useState<Array<{ id: string; name: string; mobile: string; email: string; walletBalanceInr: number; createdAt: number }>>([]);
   const [userSearch, setUserSearch] = useState('');
   const [panelMessage, setPanelMessage] = useState('');
+  const [notificationTitle, setNotificationTitle] = useState('');
+  const [notificationBody, setNotificationBody] = useState('');
+  const [notificationTarget, setNotificationTarget] = useState('all');
+  const [notificationUserId, setNotificationUserId] = useState('');
+  const [notificationHistory, setNotificationHistory] = useState<Array<{ id: string; title: string; body: string; sent: number; failed: number; createdAt: number }>>([]);
+  const [registeredDevices, setRegisteredDevices] = useState(0);
 
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [newTaskHandle, setNewTaskHandle] = useState('');
@@ -42,6 +48,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
           return;
         }
         setData(res.data.data);
+        apiRequest<{ history: typeof notificationHistory; registeredDevices: number }>('/api/admin/notifications', { auth: 'admin' }).then((n) => {
+          if (n.ok) { setNotificationHistory(n.data.history); setRegisteredDevices(n.data.registeredDevices); }
+        });
         apiRequest<{ users: typeof users }>('/api/admin/users', { auth: 'admin' }).then((userRes) => {
           if (userRes.ok) setUsers(userRes.data.users);
         });
@@ -90,6 +99,22 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
       return;
     }
     setPanelMessage('Offer status updated.');
+    loadDashboard();
+  };
+
+  const handleSendNotification = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPanelMessage('');
+    setLoading(true);
+    const res = await apiRequest<{ notification: { id: string; sent: number; failed: number } }>('/api/admin/notifications/send', {
+      method: 'POST', auth: 'admin',
+      body: { title: notificationTitle.trim(), body: notificationBody.trim(), target: notificationTarget, userId: notificationTarget === 'user' ? notificationUserId : undefined },
+    });
+    setLoading(false);
+    if (!res.ok) { setPanelMessage(res.error || 'Notification could not be sent.'); return; }
+    setPanelMessage(`Notification sent: ${res.data.notification.sent} delivered, ${res.data.notification.failed} failed.`);
+    setNotificationTitle('');
+    setNotificationBody('');
     loadDashboard();
   };
 
@@ -582,9 +607,38 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
         )}
 
         {tab === 'notifications' && (
-          <div className="rounded-3xl bg-white p-5 shadow-sm">
-            <h2 className="text-sm font-bold text-[#092B61]">Push Notifications</h2>
-            <p className="mt-2 text-sm text-[#47607E]">Sending is disabled until Firebase Cloud Messaging credentials and delivery tracking are configured.</p>
+          <div className="space-y-4">
+            <form onSubmit={handleSendNotification} className="space-y-3 rounded-3xl bg-white p-5 shadow-sm">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-bold text-[#092B61]">Firebase Push Notifications</h2>
+                <span className="text-xs text-[#47607E]">{registeredDevices} registered devices</span>
+              </div>
+              <input value={notificationTitle} onChange={(e) => setNotificationTitle(e.target.value)} maxLength={80} required placeholder="Notification title" className="min-h-[44px] w-full rounded-xl border border-[#BAE6FD] px-3 text-sm" />
+              <textarea value={notificationBody} onChange={(e) => setNotificationBody(e.target.value)} maxLength={240} required rows={3} placeholder="Write notification message" className="w-full rounded-xl border border-[#BAE6FD] p-3 text-sm" />
+              <select value={notificationTarget} onChange={(e) => setNotificationTarget(e.target.value)} className="min-h-[44px] w-full rounded-xl border border-[#BAE6FD] px-3 text-sm">
+                <option value="all">All registered users</option>
+                <option value="user">One selected user</option>
+              </select>
+              {notificationTarget === 'user' && (
+                <select value={notificationUserId} onChange={(e) => setNotificationUserId(e.target.value)} required className="min-h-[44px] w-full rounded-xl border border-[#BAE6FD] px-3 text-sm">
+                  <option value="">Select user</option>
+                  {users.map((u) => <option key={u.id} value={u.id}>{u.name} · {u.email || u.mobile || u.id}</option>)}
+                </select>
+              )}
+              <button type="submit" disabled={loading || (notificationTarget === 'user' && !notificationUserId)} className="min-h-[44px] w-full rounded-xl bg-[#092B61] px-4 text-sm font-semibold text-white disabled:opacity-50">{loading ? 'Sending…' : 'Send Push Notification'}</button>
+              <p className="text-xs text-[#47607E]">Only devices that have signed in and granted notification permission are eligible.</p>
+            </form>
+            <div className="divide-y divide-[#E0F2FE] rounded-3xl bg-white shadow-sm">
+              <div className="p-4 text-sm font-bold text-[#092B61]">Recent notification history</div>
+              {notificationHistory.map((n) => (
+                <div key={n.id} className="px-4 py-3">
+                  <p className="text-sm font-semibold text-[#092B61]">{n.title}</p>
+                  <p className="text-xs text-[#47607E]">{n.body}</p>
+                  <p className="mt-1 text-xs text-[#47607E]">{n.sent} sent · {n.failed} failed · {new Date(n.createdAt).toLocaleString()}</p>
+                </div>
+              ))}
+              {notificationHistory.length === 0 && <p className="p-5 text-center text-xs text-[#47607E]">No notifications sent yet.</p>}
+            </div>
           </div>
         )}
 
