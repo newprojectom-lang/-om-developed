@@ -122,7 +122,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
     }
     setGoogleLoading(true);
     try {
-      if (googleInitPromise) await googleInitPromise;
+      // Re-initialize on demand as well: a transient first initialization failure
+      // must not leave the Google button calling signIn() with an uninitialized plugin.
+      googleInitPromise ??= GoogleSignIn.initialize({ clientId: googleClientId });
+      await googleInitPromise;
       try { await GoogleSignIn.signOut(); } catch { /* no previous session */ }
       const result = await GoogleSignIn.signIn();
       if (!result.idToken) throw new Error('Google did not return an ID token.');
