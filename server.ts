@@ -113,7 +113,7 @@ interface DatabaseSchema {
   walletTransactions: Array<{
     id: string;
     userId: string;
-    type: 'DEPOSIT' | 'AGENT_PURCHASE' | 'AGENT_REFUND' | 'TASK_UNLOCK' | 'TASK_REWARD' | 'POINTS_GAME';
+    type: 'DEPOSIT' | 'WITHDRAWAL' | 'AGENT_PURCHASE' | 'AGENT_REFUND' | 'TASK_UNLOCK' | 'TASK_REWARD' | 'POINTS_GAME';
     currency: 'INR' | 'POINTS';
     amount: number;
     description: string;
@@ -1637,7 +1637,17 @@ app.post('/api/admin/withdrawals/:id/resolve', requireAdmin, requireEmergencyIna
       res.status(400).json({ ok: false, error: 'User wallet balance is no longer sufficient.' });
       return;
     }
+    const existingTx = db.walletTransactions.find((tx) => tx.userId === user.id && tx.reference === item.id && tx.type === 'WITHDRAWAL');
+    if (existingTx) {
+      res.status(409).json({ ok: false, error: 'This withdrawal has already been recorded in the wallet ledger.' });
+      return;
+    }
     user.walletBalanceInr -= item.amountInr;
+    db.walletTransactions.unshift({
+      id: makeId('tx'), userId: user.id, type: 'WITHDRAWAL', currency: 'INR',
+      amount: -item.amountInr, description: `Manual UPI withdrawal paid to ${item.upiId}`,
+      reference: item.id, status: 'APPROVED', createdAt: Date.now(),
+    });
   }
   item.status = parsed.data.action;
   item.resolvedAt = Date.now();
