@@ -1,0 +1,80 @@
+name: OM EARNS Deploy to VisiHost
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'server.ts'
+      - 'src/**'
+      - 'index.html'
+      - 'vite.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'public/**'
+      - '.github/workflows/visihost-deploy.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: om-earns-visihost-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Refresh lockfile for declared dependencies
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build frontend and server
+        run: npm run build
+
+      - name: Verify build outputs
+        run: |
+          test -s dist/index.html
+          test -s dist/admin.html
+          test -s dist-server/server.js
+
+      - name: Install SFTP client
+        run: sudo apt-get update && sudo apt-get install -y openssh-client sshpass
+
+      - name: Deploy frontend and server bundle over SFTP
+        env:
+          VISIHOST_HOST: ${{ secrets.VISIHOST_HOST }}
+          VISIHOST_PORT: ${{ secrets.VISIHOST_PORT }}
+          VISIHOST_USERNAME: ${{ secrets.VISIHOST_USERNAME }}
+          VISIHOST_PASSWORD: ${{ secrets.VISIHOST_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$VISIHOST_HOST"
+          test -n "$VISIHOST_PORT"
+          test -n "$VISIHOST_USERNAME"
+          test -n "$VISIHOST_PASSWORD"
+          mkdir -p ~/.ssh
+          ssh-keyscan -p "$VISIHOST_PORT" "$VISIHOST_HOST" >> ~/.ssh/known_hosts
+          export SSHPASS="$VISIHOST_PASSWORD"
+          sshpass -e sftp -P "$VISIHOST_PORT" -oBatchMode=no -b - "$VISIHOST_USERNAME@$VISIHOST_HOST" <<'SFTP'
+          cd /dist
+          put -r dist/*
+          cd /dist-server
+          put dist-server/server.js server.js
+          bye
+          SFTP
+
+      - name: Deployment summary
+        run: echo "Upload completed. Restart the VisiHost/Pterodactyl server to load the new server bundle."
