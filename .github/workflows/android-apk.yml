@@ -53,6 +53,8 @@ jobs:
             -H 'Access-Control-Request-Method: POST' \
             -H 'Access-Control-Request-Headers: content-type,authorization,x-device-id' \
             http://noi6.visihost.in:25662/api/auth/password/login
+          echo '--- Production CORS preflight headers ---'
+          cat /tmp/om-cors-headers.txt
           grep -qi 'Access-Control-Allow-Origin: \*' /tmp/om-cors-headers.txt
           grep -qi 'Access-Control-Allow-Headers:.*X-Device-Id' /tmp/om-cors-headers.txt
 
