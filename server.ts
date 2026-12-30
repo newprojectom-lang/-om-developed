@@ -44,7 +44,8 @@ interface DbUser {
   createdAt: number;
 }
 
-interface PushTokenRecord { token: string; userId: string; platform: 'android' | 'ios' | 'web'; updatedAt: number; }\ninterface NotificationRecord { id: string; title: string; body: string; target: 'all' | 'user'; targetUserId: string | null; sent: number; failed: number; createdAt: number; }\n\ninterface DatabaseSchema {\n  pushTokens: PushTokenRecord[];\n  notificationHistory: NotificationRecord[];
+interface PushTokenRecord { token: string; userId: string; platform: 'android' | 'ios' | 'web'; updatedAt: number; }
+interface NotificationRecord { id: string; title: string; body: string; target: 'all' | 'user'; targetUserId: string | null; sent: number; failed: number; createdAt: number; }\n\ninterface DatabaseSchema {\n  pushTokens: PushTokenRecord[];\n  notificationHistory: NotificationRecord[];
   adminPasswordHash: string | null;
   users: DbUser[];
   deviceBindings: Record<string, string>; // deviceId -> userId
