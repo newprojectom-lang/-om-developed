@@ -48,12 +48,12 @@ jobs:
           curl -fsS --max-time 20 http://noi6.visihost.in:25662/api/auth/config | tee /tmp/om-auth-config.json
           grep -q '"ok":true' /tmp/om-health.json
           grep -q '"googleConfigured":true' /tmp/om-auth-config.json
-          curl -sS --max-time 20 -D /tmp/om-cors-headers.txt -o /dev/null -X OPTIONS \\
-            -H 'Origin: http://localhost' \\
-            -H 'Access-Control-Request-Method: POST' \\
-            -H 'Access-Control-Request-Headers: content-type,authorization,x-device-id' \\
+          curl -sS --max-time 20 -D /tmp/om-cors-headers.txt -o /dev/null -X OPTIONS \
+            -H 'Origin: http://localhost' \
+            -H 'Access-Control-Request-Method: POST' \
+            -H 'Access-Control-Request-Headers: content-type,authorization,x-device-id' \
             http://noi6.visihost.in:25662/api/auth/password/login
-          grep -qi 'Access-Control-Allow-Origin: \\*' /tmp/om-cors-headers.txt
+          grep -qi 'Access-Control-Allow-Origin: \*' /tmp/om-cors-headers.txt
           grep -qi 'Access-Control-Allow-Headers:.*X-Device-Id' /tmp/om-cors-headers.txt
 
       - name: Refresh lockfile for declared dependencies
