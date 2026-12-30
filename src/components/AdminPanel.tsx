@@ -320,6 +320,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
         )}
 
         {tab === 'withdrawals' && (
+          <div className="space-y-3">
+          <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">Manual payout: first send the amount to the user's UPI ID from your UPI app. Only then mark the request approved. Approval records the debit in the wallet ledger; it does not send money automatically.</p>
           <div className="divide-y divide-[#E0F2FE] rounded-3xl bg-white shadow-sm">
             {(data?.withdrawalRequests || []).length === 0 && <div className="p-6 text-center text-sm text-[#47607E]">No withdrawal requests yet.</div>}
             {(data?.withdrawalRequests || []).map((w) => (
@@ -329,11 +331,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
                   <div className="text-xs text-[#47607E]">UPI: {w.upiId} · Name: {w.accountName} · {w.status}</div>
                 </div>
                 {w.status === 'PENDING' && <div className="flex gap-2">
-                  <button type="button" onClick={() => resolveItem(`/api/admin/withdrawals/${w.id}/resolve`, 'APPROVED')} className="min-h-[38px] rounded-xl bg-emerald-600 px-3 text-xs font-semibold text-white">Approve</button>
+                  <button type="button" onClick={() => resolveItem(`/api/admin/withdrawals/${w.id}/resolve`, 'APPROVED')} className="min-h-[38px] rounded-xl bg-emerald-600 px-3 text-xs font-semibold text-white">Mark Paid</button>
                   <button type="button" onClick={() => resolveItem(`/api/admin/withdrawals/${w.id}/resolve`, 'REJECTED')} className="min-h-[38px] rounded-xl bg-red-600 px-3 text-xs font-semibold text-white">Reject</button>
                 </div>}
               </div>
             ))}
+          </div>
           </div>
         )}
 
