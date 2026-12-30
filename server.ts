@@ -44,6 +44,7 @@ interface DbUser {
 
 interface DatabaseSchema {
   adminPasswordHash: string | null;
+  emergencyStop: { enabled: boolean; maintenanceMode: boolean; reason: string; updatedAt: number | null };
   users: DbUser[];
   deviceBindings: Record<string, string>; // deviceId -> userId
   registrationIpEvents: Array<{ ipHash: string; createdAt: number }>;
@@ -112,7 +113,7 @@ interface DatabaseSchema {
   walletTransactions: Array<{
     id: string;
     userId: string;
-    type: 'DEPOSIT' | 'AGENT_PURCHASE' | 'AGENT_REFUND' | 'TASK_UNLOCK' | 'TASK_REWARD' | 'POINTS_GAME';
+    type: 'DEPOSIT' | 'WITHDRAWAL' | 'AGENT_PURCHASE' | 'AGENT_REFUND' | 'TASK_UNLOCK' | 'TASK_REWARD' | 'POINTS_GAME';
     currency: 'INR' | 'POINTS';
     amount: number;
     description: string;
@@ -174,6 +175,7 @@ interface DatabaseSchema {
 
 const DEFAULT_DB: DatabaseSchema = {
   adminPasswordHash: null,
+  emergencyStop: { enabled: false, maintenanceMode: false, reason: '', updatedAt: null },
   users: [],
   deviceBindings: {},
   registrationIpEvents: [],
@@ -379,6 +381,14 @@ function requireUser(req: AuthedRequest, res: Response, next: NextFunction): voi
   next();
 }
 
+function requireEmergencyInactive(_req: Request, res: Response, next: NextFunction): void {
+  if (db.emergencyStop?.enabled) {
+    res.status(503).json({ ok: false, error: 'Emergency Stop is active. Wallet credits, payouts and task actions are paused.' });
+    return;
+  }
+  next();
+}
+
 function requireAdmin(req: Request, res: Response, next: NextFunction): void {
   const token = getBearerToken(req);
   if (!token) {
@@ -483,6 +493,18 @@ app.use(express.json({ limit: '64kb' }));
 app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
+// Server-side emergency lock: block user write operations, while keeping sign-in and admin controls available.
+app.use((req, res, next) => {
+  const isWrite = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
+  const isAuth = req.path.startsWith('/api/auth/');
+  const isAdmin = req.path.startsWith('/api/admin/');
+  if (db.emergencyStop?.enabled && isWrite && !isAuth && !isAdmin) {
+    res.status(503).json({ ok: false, error: 'OM EARNS is temporarily paused by Emergency Stop. Please try again later.' });
+    return;
+  }
   next();
 });
 
@@ -1461,10 +1483,33 @@ app.post('/api/admin/login', (req, res) => {
   res.json({ ok: true, token });
 });
 
+app.get('/api/admin/emergency', requireAdmin, (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ ok: true, emergencyStop: db.emergencyStop });
+});
+
+app.patch('/api/admin/emergency', requireAdmin, (req, res) => {
+  const schema = z.object({ enabled: z.boolean(), maintenanceMode: z.boolean().optional(), reason: z.string().trim().max(160).optional() });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: 'Invalid emergency control settings.' });
+    return;
+  }
+  db.emergencyStop = {
+    enabled: parsed.data.enabled,
+    maintenanceMode: parsed.data.maintenanceMode ?? db.emergencyStop.maintenanceMode,
+    reason: parsed.data.reason ?? (parsed.data.enabled ? 'Emergency Stop enabled by administrator.' : ''),
+    updatedAt: Date.now(),
+  };
+  saveDb(db);
+  res.json({ ok: true, emergencyStop: db.emergencyStop });
+});
+
 app.get('/api/admin/dashboard', requireAdmin, (_req, res) => {
   res.json({
     ok: true,
     data: {
+      emergencyStop: db.emergencyStop,
       agentOffers: db.agentOffers,
       agentRequests: db.agentRequests.slice(0, 60),
       referrals: db.referrals.slice(0, 60),
@@ -1495,7 +1540,7 @@ app.get('/api/admin/users', requireAdmin, (_req, res) => {
   });
 });
 
-app.post('/api/admin/agent-requests/:id/resolve', requireAdmin, (req, res) => {
+app.post('/api/admin/agent-requests/:id/resolve', requireAdmin, requireEmergencyInactive, (req, res) => {
   const schema = z.object({ action: z.enum(['APPROVED', 'REJECTED']), note: z.string().max(160).optional() });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -1534,7 +1579,7 @@ app.post('/api/admin/agent-requests/:id/resolve', requireAdmin, (req, res) => {
   res.json({ ok: true, item });
 });
 
-app.post('/api/admin/deposits/:id/resolve', requireAdmin, (req, res) => {
+app.post('/api/admin/deposits/:id/resolve', requireAdmin, requireEmergencyInactive, (req, res) => {
   const schema = z.object({ action: z.enum(['APPROVED', 'REJECTED']) });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -1574,7 +1619,7 @@ app.post('/api/admin/deposits/:id/resolve', requireAdmin, (req, res) => {
 });
 
 
-app.post('/api/admin/withdrawals/:id/resolve', requireAdmin, (req, res) => {
+app.post('/api/admin/withdrawals/:id/resolve', requireAdmin, requireEmergencyInactive, (req, res) => {
   const schema = z.object({ action: z.enum(['APPROVED', 'REJECTED']) });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -1592,7 +1637,17 @@ app.post('/api/admin/withdrawals/:id/resolve', requireAdmin, (req, res) => {
       res.status(400).json({ ok: false, error: 'User wallet balance is no longer sufficient.' });
       return;
     }
+    const existingTx = db.walletTransactions.find((tx) => tx.userId === user.id && tx.reference === item.id && tx.type === 'WITHDRAWAL');
+    if (existingTx) {
+      res.status(409).json({ ok: false, error: 'This withdrawal has already been recorded in the wallet ledger.' });
+      return;
+    }
     user.walletBalanceInr -= item.amountInr;
+    db.walletTransactions.unshift({
+      id: makeId('tx'), userId: user.id, type: 'WITHDRAWAL', currency: 'INR',
+      amount: -item.amountInr, description: `Manual UPI withdrawal paid to ${item.upiId}`,
+      reference: item.id, status: 'APPROVED', createdAt: Date.now(),
+    });
   }
   item.status = parsed.data.action;
   item.resolvedAt = Date.now();
@@ -1600,7 +1655,7 @@ app.post('/api/admin/withdrawals/:id/resolve', requireAdmin, (req, res) => {
   res.json({ ok: true, withdrawal: item });
 });
 
-app.post('/api/admin/referrals/:id/resolve', requireAdmin, (req, res) => {
+app.post('/api/admin/referrals/:id/resolve', requireAdmin, requireEmergencyInactive, (req, res) => {
   const schema = z.object({ action: z.enum(['APPROVED', 'REJECTED']) });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -1631,7 +1686,7 @@ app.post('/api/admin/referrals/:id/resolve', requireAdmin, (req, res) => {
   res.json({ ok: true, referral: ref });
 });
 
-app.post('/api/admin/tasks', requireAdmin, (req, res) => {
+app.post('/api/admin/tasks', requireAdmin, requireEmergencyInactive, (req, res) => {
   const schema = z.object({
     title: z.string().trim().min(3).max(60),
     botHandle: z.string().trim().min(3).max(200),
@@ -1660,7 +1715,7 @@ app.post('/api/admin/tasks', requireAdmin, (req, res) => {
   res.json({ ok: true, task });
 });
 
-app.patch('/api/admin/tasks/:id/toggle', requireAdmin, (req, res) => {
+app.patch('/api/admin/tasks/:id/toggle', requireAdmin, requireEmergencyInactive, (req, res) => {
   const task = db.botTasks.find((t) => t.id === req.params.id);
   if (!task) {
     res.status(404).json({ ok: false, error: 'Task not found.' });
@@ -1671,7 +1726,7 @@ app.patch('/api/admin/tasks/:id/toggle', requireAdmin, (req, res) => {
   res.json({ ok: true, task });
 });
 
-app.post('/api/admin/task-submissions/:id/resolve', requireAdmin, (req, res) => {
+app.post('/api/admin/task-submissions/:id/resolve', requireAdmin, requireEmergencyInactive, (req, res) => {
   const schema = z.object({ action: z.enum(['APPROVED', 'REJECTED']) });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -1709,7 +1764,7 @@ app.post('/api/admin/task-submissions/:id/resolve', requireAdmin, (req, res) => 
   res.json({ ok: true, submission: sub });
 });
 
-app.post('/api/admin/gmail-requests/:id/resolve', requireAdmin, (req, res) => {
+app.post('/api/admin/gmail-requests/:id/resolve', requireAdmin, requireEmergencyInactive, (req, res) => {
   const schema = z.object({ action: z.enum(['APPROVED', 'REJECTED']) });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
