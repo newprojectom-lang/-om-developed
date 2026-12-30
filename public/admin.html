@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081b3b"><title>OM EARNS · Admin</title>
+<style>
+:root{color-scheme:dark;--bg:#071326;--panel:#102440;--line:#244363;--muted:#a9bdd5;--blue:#3188ff;--green:#26c281;--red:#ff6878}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#12345a 0,#071326 55%);color:#f4f8ff;font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{width:min(960px,100%);margin:auto;padding:28px 16px 60px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}.mark{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#258cff,#174c9a);display:grid;place-items:center;font-weight:900;font-size:18px}.brand small{display:block;color:var(--muted);margin-top:3px}
+h1{font-size:22px;margin:0}h2{font-size:18px;margin:0 0 14px}.card{background:rgba(16,36,64,.94);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 14px 38px #0003}
+label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}input,textarea,select{width:100%;background:#091a30;color:#fff;border:1px solid #315071;border-radius:11px;padding:12px;font:inherit;outline:none}input:focus,textarea:focus,select:focus{border-color:var(--blue)}textarea{min-height:100px;resize:vertical}
+button{border:0;border-radius:12px;padding:12px 17px;background:var(--blue);color:white;font-weight:750;font-size:14px;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.secondary{background:#203c5e}.danger{background:#8f3041}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.hidden{display:none!important}.muted{color:var(--muted);font-size:13px;line-height:1.55}.notice{padding:12px 14px;border-radius:12px;background:#0b3150;border:1px solid #26547b;margin:12px 0;color:#d7eaff}.error{background:#451e2b;border-color:#84394b;color:#ffdce1}.success{background:#103d35;border-color:#236b56;color:#d7ffed}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{padding:14px;border-radius:14px;background:#0a1c33;border:1px solid var(--line)}.stat b{font-size:23px;display:block}.stat span{font-size:12px;color:var(--muted)}
+.history{display:grid;gap:9px}.item{padding:12px;border-radius:12px;background:#0a1c33;border:1px solid #1e3a59}.item b{display:block}.item small{color:var(--muted)}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px}.pill{font-size:11px;color:#b9d9ff;border:1px solid #31577d;border-radius:99px;padding:5px 9px}
+@media(max-width:520px){.wrap{padding:20px 12px 40px}.card{padding:16px}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}}
+</style></head>
+<body><main class="wrap">
+<header class="brand"><div class="mark">OM</div><div><h1>OM EARNS</h1><small>Secure administrator console</small></div></header>
+<div id="message" class="notice hidden" role="status"></div>
+<section id="loginCard" class="card">
+<h2 id="authTitle">Admin Sign In</h2><p id="authHint" class="muted">Enter your administrator password to continue.</p>
+<form id="loginForm"><label for="password">Admin password</label><input id="password" type="password" minlength="8" maxlength="100" autocomplete="current-password" required placeholder="Enter admin password"><p id="passwordHelp" class="muted">If this is the first setup, create a strong password (8+ characters).</p><button id="loginButton" type="submit">Sign In</button></form>
+</section>
+<section id="dashboard" class="hidden">
+<div class="card"><div class="topline"><div><h2>Dashboard</h2><p class="muted">Admin access verified by the server.</p></div><button id="logout" class="secondary">Sign Out</button></div><div class="stats"><div class="stat"><b id="userCount">—</b><span>Total users</span></div><div class="stat"><b id="deviceCount">—</b><span>Registered devices</span></div><div class="stat"><b id="sentCount">—</b><span>Latest sent</span></div></div></div>
+<div class="card"><h2>Send Push Notification</h2><form id="sendForm">
+<label for="title">Notification title</label><input id="title" maxlength="80" required value="Hii I am Om Earns">
+<label for="body">Message</label><textarea id="body" maxlength="240" required>Hii I am Om Earns</textarea>
+<label for="target">Send to</label><select id="target"><option value="all">All registered users</option><option value="user">One selected user</option></select>
+<div id="userPicker" class="hidden"><label for="userId">Choose user</label><select id="userId"></select></div>
+<p class="muted">Only devices that have opened the app, granted notification permission and registered an FCM token can receive a push.</p><button id="sendButton" type="submit">Send Notification</button>
+</form></div>
+<div class="card"><div class="topline"><h2>Notification History</h2><button id="refresh" class="secondary">Refresh</button></div><div id="history" class="history"><p class="muted">Loading history…</p></div></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let token=sessionStorage.getItem('om_earns_admin_token')||'';let needsSetup=false;let users=[];
+function message(text,type='notice'){const el=$('message');el.textContent=text;el.className='notice '+(type==='error'?'error':type==='success'?'success':'');el.classList.remove('hidden')}
+function hideMessage(){$('message').classList.add('hidden')}
+async function api(path,options={}){const headers={'Content-Type':'application/json',...(options.headers||{})};if(token)headers.Authorization='Bearer '+token;let response;try{response=await fetch(path,{...options,headers})}catch(e){throw new Error('Server se connect nahi ho paya. Admin website ko deployed server par kholna hoga.')}
+let data;try{data=await response.json()}catch{throw new Error('Server ne valid JSON response nahi diya.')}
+if(!response.ok||data.ok===false)throw new Error(data.error||('Request failed ('+response.status+')'));return data}
+async function init(){try{const s=await api('/api/admin/status');needsSetup=!!s.needsSetup;$('authTitle').textContent=needsSetup?'Create Admin Password':'Admin Sign In';$('authHint').textContent=needsSetup?'First-time setup: create the administrator password.':'Enter your administrator password to continue.';$('password').autocomplete=needsSetup?'new-password':'current-password';$('passwordHelp').textContent=needsSetup?'Use a unique password of at least 8 characters. Do not share it.':'Your password is checked securely by the server.';if(token){await loadDashboard()} }catch(e){message(e.message,'error')}}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();hideMessage();$('loginButton').disabled=true;try{const result=await api(needsSetup?'/api/admin/claim':'/api/admin/login',{method:'POST',body:JSON.stringify({password:$('password').value})});token=result.token;sessionStorage.setItem('om_earns_admin_token',token);$('password').value='';await loadDashboard();message('Admin login successful.','success')}catch(e){message(e.message,'error')}finally{$('loginButton').disabled=false}});
+async function loadDashboard(){try{const [dash,usr,n]=await Promise.all([api('/api/admin/dashboard'),api('/api/admin/users'),api('/api/admin/notifications')]);users=usr.users||[];$('userCount').textContent=dash.data.stats.usersCount??users.length;$('deviceCount').textContent=n.registeredDevices??0;$('sentCount').textContent=n.history?.[0]?.sent??0;const select=$('userId');select.replaceChildren();users.forEach(u=>{const op=document.createElement('option');op.value=u.id;op.textContent=(u.name||'User')+' · '+(u.email||u.mobile||u.id);select.appendChild(op)});renderHistory(n.history||[]);$('loginCard').classList.add('hidden');$('dashboard').classList.remove('hidden')}catch(e){token='';sessionStorage.removeItem('om_earns_admin_token');$('dashboard').classList.add('hidden');$('loginCard').classList.remove('hidden');message(e.message,'error')}}
+function renderHistory(items){const root=$('history');root.replaceChildren();if(!items.length){const p=document.createElement('p');p.className='muted';p.textContent='No notifications sent yet.';root.appendChild(p);return}items.forEach(item=>{const div=document.createElement('div');div.className='item';const b=document.createElement('b');b.textContent=item.title;const p=document.createElement('p');p.textContent=item.body;p.className='muted';const small=document.createElement('small');small.textContent='Sent: '+item.sent+' · Failed: '+item.failed+' · '+new Date(item.createdAt).toLocaleString();div.append(b,p,small);root.appendChild(div)})}
+$('target').addEventListener('change',()=> $('userPicker').classList.toggle('hidden',$('target').value!=='user'));
+$('sendForm').addEventListener('submit',async e=>{e.preventDefault();hideMessage();const target=$('target').value;const payload={title:$('title').value.trim(),body:$('body').value.trim(),target,...(target==='user'?{userId:$('userId').value}:{})};$('sendButton').disabled=true;try{const result=await api('/api/admin/notifications/send',{method:'POST',body:JSON.stringify(payload)});message('Notification request completed. Sent: '+result.notification.sent+' · Failed: '+result.notification.failed,'success');await loadDashboard()}catch(e){message(e.message,'error')}finally{$('sendButton').disabled=false}});
+$('refresh').addEventListener('click',loadDashboard);$('logout').addEventListener('click',()=>{token='';sessionStorage.removeItem('om_earns_admin_token');$('dashboard').classList.add('hidden');$('loginCard').classList.remove('hidden');message('Signed out.','success')});
+init();
+</script></body></html>
