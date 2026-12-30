@@ -15,7 +15,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [tab, setTab] = useState<AdminTab>('agents');
+  const [tab, setTab] = useState<AdminTab>('overview');
   const [data, setData] = useState<AdminDashboardData | null>(null);
   const [users, setUsers] = useState<Array<{ id: string; name: string; mobile: string; email: string; walletBalanceInr: number; createdAt: number }>>([]);
   const [userSearch, setUserSearch] = useState('');
@@ -43,8 +43,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
     apiRequest<{ data: AdminDashboardData }>('/api/admin/dashboard', { auth: 'admin' }).then(
       (res) => {
         if (!res.ok) {
-          setAuthenticated(false);
-          setAdminToken(null);
+          // Only clear the administrator session when the server rejects the token.
+          // A temporary network/API failure must not silently sign the admin out.
+          if (res.status === 401 || res.status === 403) {
+            setAuthenticated(false);
+            setAdminToken(null);
+          } else {
+            setPanelMessage(res.error || 'Admin data could not be loaded. Check the connection and retry.');
+          }
           return;
         }
         setData(res.data.data);
