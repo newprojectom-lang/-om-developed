@@ -1,5 +1,4 @@
-
-// In-memory token storage only (no auth tokens in localStorage)
+// User access tokens remain in memory; only the revocable refresh token is persisted.
 let userToken: string | null = null;
 let adminToken: string | null = null;
 
@@ -7,6 +6,7 @@ const API_BASE_URL = 'http://noi6.visihost.in:25662';
 const PREVIEW_MODE = import.meta.env.VITE_PREVIEW_MODE === 'true';
 
 const DEVICE_ID_KEY = 'om_dev_install_id';
+const USER_REFRESH_TOKEN_KEY = 'om_user_refresh_token';
 
 export function getDeviceId(): string {
   try {
@@ -29,6 +29,18 @@ export function setUserToken(token: string | null): void {
 
 export function getUserToken(): string | null {
   return userToken;
+}
+
+export function saveUserRefreshToken(token: string): void {
+  try { window.localStorage.setItem(USER_REFRESH_TOKEN_KEY, token); } catch { /* storage unavailable */ }
+}
+
+export function getSavedUserRefreshToken(): string | null {
+  try { return window.localStorage.getItem(USER_REFRESH_TOKEN_KEY); } catch { return null; }
+}
+
+export function clearSavedUserRefreshToken(): void {
+  try { window.localStorage.removeItem(USER_REFRESH_TOKEN_KEY); } catch { /* storage unavailable */ }
 }
 
 export function setAdminToken(token: string | null): void {
@@ -55,7 +67,6 @@ export async function apiRequest<T = Record<string, unknown>>(
 ): Promise<ApiResult<T>> {
   const { method = 'GET', body, auth = 'none' } = options;
 
-  // Preview APK is read-only: never submit deposits, purchases, admin actions, or auth mutations.
   const isAuthenticationRequest = path.startsWith('/api/auth/');
   if (PREVIEW_MODE && method !== 'GET' && !isAuthenticationRequest) {
     return {
@@ -65,60 +76,31 @@ export async function apiRequest<T = Record<string, unknown>>(
     };
   }
 
-  const headers: Record<string, string> = {
-    'X-Device-Id': getDeviceId(),
-  };
-
-  if (body !== undefined) {
-    headers['Content-Type'] = 'application/json';
-  }
-
-  if (auth === 'user' && userToken) {
-    headers.Authorization = `Bearer ${userToken}`;
-  }
-
-  if (auth === 'admin' && adminToken) {
-    headers.Authorization = `Bearer ${adminToken}`;
-  }
+  const headers: Record<string, string> = { 'X-Device-Id': getDeviceId() };
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (auth === 'user' && userToken) headers.Authorization = `Bearer ${userToken}`;
+  if (auth === 'admin' && adminToken) headers.Authorization = `Bearer ${adminToken}`;
 
   try {
     const apiPath = path.startsWith('/') ? path : `/${path}`;
-
     const res = await fetch(`${API_BASE_URL}${apiPath}`, {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
-
     const responseText = await res.text();
     let json: ({ ok?: boolean; error?: string } & T);
     try {
       json = JSON.parse(responseText) as { ok?: boolean; error?: string } & T;
     } catch {
-      return {
-        ok: false,
-        error: `Server returned an invalid response (HTTP ${res.status}). Please check the API server.`,
-        data: {} as T,
-      };
+      return { ok: false, error: `Server returned an invalid response (HTTP ${res.status}). Please check the API server.`, data: {} as T };
     }
-
     if (!res.ok || json.ok === false) {
-      return {
-        ok: false,
-        error: json.error || `Request failed (HTTP ${res.status})`,
-        data: json as T,
-      };
+      return { ok: false, error: json.error || `Request failed (HTTP ${res.status})`, data: json as T };
     }
-
     return { ok: true, data: json as T };
   } catch (error) {
     const detail = error instanceof Error ? error.message : 'Unknown connection error';
-    return {
-      ok: false,
-      error: `Connection failed: ${detail}`,
-      data: {} as T,
-    };
+    return { ok: false, error: `Connection failed: ${detail}`, data: {} as T };
   }
 }
-
-
