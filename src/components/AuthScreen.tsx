@@ -62,16 +62,21 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
     return () => { active = false; };
   }, []);
 
-  const finishLogin = (data: { token: string; user: UserProfile }) => {
+  const finishLogin = async (data: { token: string; user: UserProfile }) => {
     setUserToken(data.token);
-    onSuccess(data.user);
-    void apiRequest<{ refreshToken: string }>('/api/auth/session/start', {
+    // Wait for the server-issued persistent session and save it before leaving Login.
+    const session = await apiRequest<{ refreshToken: string }>('/api/auth/session/start', {
       method: 'POST',
       auth: 'user',
       body: { deviceId: getDeviceId() },
-    }).then((session) => {
-      if (session.ok && session.data.refreshToken) saveUserRefreshToken(session.data.refreshToken);
     });
+    if (session.ok && session.data.refreshToken) {
+      saveUserRefreshToken(session.data.refreshToken);
+    } else {
+      // Do not block a valid login if persistence is temporarily unavailable.
+      console.warn('Login succeeded, but persistent session could not be saved:', session.error || 'Unknown session error');
+    }
+    onSuccess(data.user);
   };
 
   const handlePasswordAuth = async (e: React.FormEvent) => {
@@ -89,7 +94,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
         return;
       }
       if (mode === 'login') { try { if (rememberMe) { localStorage.setItem('om_remember_login', '1'); localStorage.setItem('om_saved_email', email.trim().toLowerCase()); } else { localStorage.removeItem('om_remember_login'); localStorage.removeItem('om_saved_email'); } } catch {} }
-      finishLogin(res.data);
+      await finishLogin(res.data);
     } catch {
       setMessage({ type: 'err', text: 'Network error. Please try again.' });
     } finally {
@@ -118,7 +123,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
         body: { idToken: result.idToken, deviceId: getDeviceId() },
       });
       if (!res.ok) throw new Error(res.error || 'Google login verification failed.');
-      finishLogin(res.data);
+      await finishLogin(res.data);
     } catch (error) {
       setMessage({ type: 'err', text: error instanceof Error ? error.message : 'Google Login failed.' });
     } finally {
