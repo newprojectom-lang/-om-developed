@@ -9,11 +9,12 @@ import type { UserProfile } from '../types';
 interface AuthScreenProps {
   onSuccess: (user: UserProfile) => void;
   onBack?: () => void;
+  onAdmin?: () => void;
 }
 
 let googleInitPromise: Promise<void> | null = null;
 
-export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => {
+export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack, onAdmin }) => {
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState(() => { try { return localStorage.getItem('om_saved_email') || ''; } catch { return ''; } });
@@ -151,6 +152,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
 
   return (
     <div className="relative isolate box-border min-h-[100dvh] overflow-x-hidden overflow-y-auto bg-[#EAF5FF] px-3 pt-[max(72px,calc(env(safe-area-inset-top,0px)+32px))] pb-6">
+      {onAdmin && (
+        <button type="button" onClick={onAdmin} className="absolute right-4 top-3 z-20 inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/80 bg-white/75 px-3.5 text-xs font-bold text-[#164477] shadow-sm backdrop-blur-xl">
+          <ShieldCheck className="h-4 w-4 text-emerald-600" /> Admin Panel
+        </button>
+      )}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute -left-24 top-8 h-72 w-72 rounded-full bg-sky-400/45 blur-[90px]" />
         <div className="absolute -right-24 top-24 h-80 w-80 rounded-full bg-emerald-400/35 blur-[100px]" />
