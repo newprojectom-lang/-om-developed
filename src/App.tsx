@@ -29,7 +29,7 @@ const ProfileScreen = lazy(() => import('./components/ProfileHistoryScreens').th
 const GmailProductivityScreen = lazy(() => import('./components/GmailProductivityScreen').then((m) => ({ default: m.GmailProductivityScreen })));
 const AuthScreen = lazy(() => import('./components/AuthScreen').then((m) => ({ default: m.AuthScreen })));
 const AdminPanel = lazy(() => import('./components/AdminPanel').then((m) => ({ default: m.AdminPanel })));
-import { apiRequest, setUserToken } from './lib/api';
+import { apiRequest, clearSavedUserRefreshToken, getDeviceId, getSavedUserRefreshToken, saveUserRefreshToken, setUserToken } from './lib/api';
 import { usePWAInstall } from './hooks/usePWAInstall';
 import type { RouteView, UserProfile } from './types';
 
@@ -62,8 +62,49 @@ export default function App() {
     createdAt: Date.now(),
   } : null);
   const [welcomeOpen, setWelcomeOpen] = useState(false);
+  const [authRestoring, setAuthRestoring] = useState(!PREVIEW_MODE);
   const menuRef = useRef<HTMLDivElement>(null);
   const { isInstallable, isInstalled, install } = usePWAInstall();
+
+  useEffect(() => {
+    if (PREVIEW_MODE) { setAuthRestoring(false); return; }
+    let active = true;
+    const restoreSession = async () => {
+      const savedRefreshToken = getSavedUserRefreshToken();
+      if (!savedRefreshToken) { if (active) setAuthRestoring(false); return; }
+      const refreshed = await apiRequest<{ token: string; refreshToken: string; user: UserProfile }>(
+        '/api/auth/session/refresh',
+        { method: 'POST', body: { refreshToken: savedRefreshToken, deviceId: getDeviceId() } }
+      );
+      if (!active) return;
+      if (!refreshed.ok || !refreshed.data.token || !refreshed.data.refreshToken) {
+        clearSavedUserRefreshToken();
+        setUserToken(null);
+        setAuthRestoring(false);
+        return;
+      }
+      setUserToken(refreshed.data.token);
+      saveUserRefreshToken(refreshed.data.refreshToken);
+      const profile = await apiRequest<{ user: UserProfile }>('/api/me', { auth: 'user' });
+      if (!active) return;
+      if (profile.ok && profile.data.user) {
+        setUser(profile.data.user);
+        setView('home');
+      } else {
+        clearSavedUserRefreshToken();
+        setUserToken(null);
+      }
+      setAuthRestoring(false);
+    };
+    void restoreSession().catch(() => {
+      if (active) {
+        clearSavedUserRefreshToken();
+        setUserToken(null);
+        setAuthRestoring(false);
+      }
+    });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (!user || user.referredByCode) return;
@@ -116,6 +157,11 @@ useEffect(() => {
   };
 
   const handleLogout = () => {
+    const refreshToken = getSavedUserRefreshToken();
+    if (refreshToken) {
+      void apiRequest('/api/auth/session/revoke', { method: 'POST', body: { refreshToken } });
+    }
+    clearSavedUserRefreshToken();
     setUserToken(null);
     setUser(null);
     setMenuOpen(false);
@@ -304,7 +350,12 @@ useEffect(() => {
       )}
 
       <main className="pb-28">
-        <Suspense fallback={<div className="mx-auto flex min-h-[45vh] max-w-xl items-center justify-center px-4 text-sm font-semibold text-[#47607E]">Loading…</div>}>
+        {authRestoring ? (
+          <div className="mx-auto flex min-h-[65vh] max-w-xl items-center justify-center px-4 text-sm font-semibold text-[#47607E]">
+            Restoring your secure session…
+          </div>
+        ) : null}
+        {!authRestoring && <Suspense fallback={<div className="mx-auto flex min-h-[45vh] max-w-xl items-center justify-center px-4 text-sm font-semibold text-[#47607E]">Loading…</div>}>
         {view === 'home' && <HomeScreen onNavigate={navigate} user={user} />}
         {view === 'explore' && <ExploreScreen onNavigate={navigate} onBack={() => navigate('home')} user={user} />}
         {view === 'quickExplore' && <ExploreScreen onNavigate={navigate} onBack={() => navigate('home')} user={user} quickOnly />}
@@ -378,7 +429,7 @@ useEffect(() => {
           />
         )}
         {view === 'admin' && <AdminPanel onExit={() => navigate('home')} />}
-        </Suspense>
+        </Suspense>}
       </main>
 
       {view !== 'admin' && view !== 'auth' && (
