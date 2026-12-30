@@ -70,7 +70,7 @@ export default function App() {
   const { isInstallable, isInstalled, install } = usePWAInstall();
 
   useEffect(() => {
-    if (PREVIEW_MODE) { setAuthRestoring(false); return; }
+    if (PREVIEW_MODE || readInitialView() === 'admin') { setAuthRestoring(false); return; }
     // Complete any logout revocation that could not reach the server before the app closed.
     try {
       const pendingRevocation = window.localStorage.getItem('om_user_pending_revoke');
@@ -238,6 +238,7 @@ useEffect(() => {
 
   const navigate = (next: RouteView) => {
     setMenuOpen(false);
+    if (next === 'admin') setAuthRestoring(false);
     if (!user && next !== 'auth' && next !== 'admin') {
       setView('auth');
       return;
