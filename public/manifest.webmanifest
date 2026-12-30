@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "OM DEVELOPED",
-  "short_name": "OM DEV",
-  "description": "Agent Buy / Sell, Refer & Earn, Bot Tasks, Wallet, and Play & Earn mobile app.",
+  "name": "OM EARNS",
+  "short_name": "OM EARNS",
+  "description": "OM EARNS app and administrator panel.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -21,6 +21,21 @@
       "sizes": "512x512",
       "type": "image/jpeg",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Admin Panel",
+      "short_name": "Admin",
+      "description": "Open the OM EARNS administrator panel",
+      "url": "/admin",
+      "icons": [
+        {
+          "src": "/src/assets/images/app_icon_om_1798293584144.jpg",
+          "sizes": "512x512",
+          "type": "image/jpeg"
+        }
+      ]
     }
   ]
 }
