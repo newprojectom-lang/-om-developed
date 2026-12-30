@@ -70,7 +70,7 @@ export default function App() {
   const { isInstallable, isInstalled, install } = usePWAInstall();
 
   useEffect(() => {
-    if (PREVIEW_MODE || readInitialView() === 'admin') { setAuthRestoring(false); return; }
+    if (PREVIEW_MODE) { setAuthRestoring(false); return; }
     // Complete any logout revocation that could not reach the server before the app closed.
     try {
       const pendingRevocation = window.localStorage.getItem('om_user_pending_revoke');
@@ -80,6 +80,7 @@ export default function App() {
         });
       }
     } catch { /* storage may be unavailable on restricted WebViews */ }
+    if (readInitialView() === 'admin') { setAuthRestoring(false); return; }
     let active = true;
     let restoring = false;
     let sessionRestored = false;
