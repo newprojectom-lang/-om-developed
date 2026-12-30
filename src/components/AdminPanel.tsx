@@ -7,7 +7,7 @@ interface AdminPanelProps {
   onExit: () => void;
 }
 
-type AdminTab = 'agents' | 'deposits' | 'withdrawals' | 'referrals' | 'tasks' | 'gmail';
+type AdminTab = 'emergency' | 'agents' | 'deposits' | 'withdrawals' | 'referrals' | 'tasks' | 'gmail';
 
 export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
   const [needsSetup, setNeedsSetup] = useState(false);
@@ -17,6 +17,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
   const [loading, setLoading] = useState(false);
   const [tab, setTab] = useState<AdminTab>('agents');
   const [data, setData] = useState<AdminDashboardData | null>(null);
+  const [emergencyStop, setEmergencyStop] = useState<{ enabled: boolean; maintenanceMode: boolean; reason: string; updatedAt: number | null }>({ enabled: false, maintenanceMode: false, reason: '', updatedAt: null });
+  const [emergencyBusy, setEmergencyBusy] = useState(false);
+  const [emergencyMessage, setEmergencyMessage] = useState('');
 
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [newTaskHandle, setNewTaskHandle] = useState('');
@@ -39,6 +42,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
           return;
         }
         setData(res.data.data);
+        if (res.data.data.emergencyStop) setEmergencyStop(res.data.data.emergencyStop);
       }
     );
   };
@@ -66,6 +70,19 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
     setPassword('');
     setAuthenticated(true);
     setNeedsSetup(false);
+  };
+
+  const updateEmergencyStop = async (enabled: boolean) => {
+    setEmergencyBusy(true);
+    setEmergencyMessage('');
+    const res = await apiRequest<{ emergencyStop: typeof emergencyStop }>('/api/admin/emergency', {
+      method: 'PATCH', auth: 'admin', body: { enabled, maintenanceMode: enabled, reason: enabled ? 'Emergency Stop enabled by administrator.' : '' },
+    });
+    setEmergencyBusy(false);
+    if (!res.ok) { setEmergencyMessage(res.error || 'Could not update Emergency Stop.'); return; }
+    setEmergencyStop(res.data.emergencyStop);
+    setEmergencyMessage(enabled ? 'Emergency Stop is active on the server.' : 'Emergency Stop disabled. Server actions are available again.');
+    loadDashboard();
   };
 
   const resolveItem = async (path: string, action: 'APPROVED' | 'REJECTED') => {
@@ -187,6 +204,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
       <div className="mb-5 flex gap-2 overflow-x-auto pb-1">
         {(
           [
+            ['emergency', 'Emergency Stop'],
             ['agents', `Agents (${data?.stats.pendingAgentRequests ?? 0})`],
             ['deposits', `Deposits (${data?.stats.pendingDeposits ?? 0})`],
             ['withdrawals', `Withdrawals (${data?.stats.pendingWithdrawals ?? 0})`],
@@ -209,6 +227,21 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
       </div>
 
       <div className="space-y-4">
+        {tab === 'emergency' && (
+          <section className="rounded-3xl border border-red-200 bg-white p-5 shadow-sm">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="max-w-xl">
+                <h2 className="text-lg font-bold text-[#092B61]">Emergency Control</h2>
+                <p className="mt-1 text-sm text-[#47607E]">This control is enforced by the API server, not just the app screen. It blocks user write actions and pauses admin approvals that can change balances or process payouts.</p>
+                <p className={`mt-3 text-sm font-bold ${emergencyStop.enabled ? 'text-red-700' : 'text-emerald-700'}`}>{emergencyStop.enabled ? 'ACTIVE — server actions are paused' : 'OFF — server actions are enabled'}</p>
+                {emergencyStop.reason && <p className="mt-1 text-xs text-[#47607E]">Reason: {emergencyStop.reason}</p>}
+              </div>
+              <button type="button" disabled={emergencyBusy} onClick={() => updateEmergencyStop(!emergencyStop.enabled)} className={`min-h-[46px] rounded-xl px-5 text-sm font-bold text-white disabled:opacity-60 ${emergencyStop.enabled ? 'bg-emerald-600' : 'bg-red-600'}`}>{emergencyBusy ? 'Updating…' : emergencyStop.enabled ? 'Deactivate Emergency Stop' : 'STOP ALL USER ACTIONS'}</button>
+            </div>
+            {emergencyMessage && <p className="mt-3 text-sm text-[#47607E]">{emergencyMessage}</p>}
+            <p className="mt-4 rounded-xl bg-amber-50 p-3 text-xs text-amber-900">Admin login and Emergency Control remain available so you can reactivate the system after fixing an issue. This does not reverse transactions already completed.</p>
+          </section>
+        )}
         {tab === 'agents' && (
           <div className="divide-y divide-[#E0F2FE] rounded-3xl bg-white shadow-sm">
             {(data?.agentRequests || []).length === 0 && (
