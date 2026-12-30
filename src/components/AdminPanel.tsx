@@ -7,7 +7,7 @@ interface AdminPanelProps {
   onExit: () => void;
 }
 
-type AdminTab = 'agents' | 'deposits' | 'withdrawals' | 'referrals' | 'tasks' | 'gmail';
+type AdminTab = 'overview' | 'users' | 'offers' | 'wallet' | 'agents' | 'deposits' | 'withdrawals' | 'referrals' | 'tasks' | 'gmail' | 'home' | 'notifications' | 'admob' | 'settings';
 
 export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
   const [needsSetup, setNeedsSetup] = useState(false);
@@ -17,6 +17,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
   const [loading, setLoading] = useState(false);
   const [tab, setTab] = useState<AdminTab>('agents');
   const [data, setData] = useState<AdminDashboardData | null>(null);
+  const [users, setUsers] = useState<Array<{ id: string; name: string; mobile: string; email: string; walletBalanceInr: number; createdAt: number }>>([]);
+  const [userSearch, setUserSearch] = useState('');
+  const [panelMessage, setPanelMessage] = useState('');
 
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [newTaskHandle, setNewTaskHandle] = useState('');
@@ -39,6 +42,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
           return;
         }
         setData(res.data.data);
+        apiRequest<{ users: typeof users }>('/api/admin/users', { auth: 'admin' }).then((userRes) => {
+          if (userRes.ok) setUsers(userRes.data.users);
+        });
       }
     );
   };
@@ -70,6 +76,20 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
 
   const resolveItem = async (path: string, action: 'APPROVED' | 'REJECTED') => {
     await apiRequest(path, { method: 'POST', auth: 'admin', body: { action } });
+    loadDashboard();
+  };
+
+  const toggleOffer = async (id: string, active: boolean) => {
+    const res = await apiRequest(`/api/admin/offers/${id}`, {
+      method: 'PATCH',
+      auth: 'admin',
+      body: { active },
+    });
+    if (!res.ok) {
+      setPanelMessage(res.error || 'Could not update offer.');
+      return;
+    }
+    setPanelMessage('Offer status updated.');
     loadDashboard();
   };
 
@@ -187,6 +207,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
       <div className="mb-5 flex gap-2 overflow-x-auto pb-1">
         {(
           [
+            ['overview', 'Dashboard'],
+            ['users', `Users (${users.length})`],
+            ['offers', `Offers (${data?.agentOffers.length ?? 0})`],
+            ['wallet', 'Wallet Ledger'],
+            ['home', 'Home Screen'],
+            ['notifications', 'Notifications'],
+            ['admob', 'AdMob Weekly'],
+            ['settings', 'Settings'],
             ['agents', `Agents (${data?.stats.pendingAgentRequests ?? 0})`],
             ['deposits', `Deposits (${data?.stats.pendingDeposits ?? 0})`],
             ['withdrawals', `Withdrawals (${data?.stats.pendingWithdrawals ?? 0})`],
@@ -209,6 +237,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
       </div>
 
       <div className="space-y-4">
+        {panelMessage && <p role="status" className="rounded-xl bg-white px-4 py-3 text-xs font-medium text-[#092B61]">{panelMessage}</p>}
         {tab === 'agents' && (
           <div className="divide-y divide-[#E0F2FE] rounded-3xl bg-white shadow-sm">
             {(data?.agentRequests || []).length === 0 && (
@@ -470,6 +499,114 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onExit }) => {
                 )}
               </div>
             ))}
+          </div>
+        )}
+
+        {tab === 'overview' && (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              ['Total Users', data?.stats.usersCount ?? 0],
+              ['Pending Deposits', data?.stats.pendingDeposits ?? 0],
+              ['Pending Withdrawals', data?.stats.pendingWithdrawals ?? 0],
+              ['Pending Agent Requests', data?.stats.pendingAgentRequests ?? 0],
+              ['Pending Referrals', data?.stats.pendingReferrals ?? 0],
+              ['Pending Tasks', data?.stats.pendingTasks ?? 0],
+              ['Wallet Liability', '₹' + (data?.totalWalletBalanceInr ?? 0).toFixed(2)],
+              ['Wallet Records', data?.walletTransactions?.length ?? 0],
+              ['Active Offers', data?.agentOffers.filter((o) => o.active).length ?? 0],
+            ].map(([label, value]) => (
+              <div key={String(label)} className="rounded-2xl border border-[#E0F2FE] bg-white p-5 shadow-sm">
+                <p className="text-xs text-[#47607E]">{label}</p>
+                <p className="mt-2 text-2xl font-bold text-[#092B61] tabular-nums">{value}</p>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {tab === 'users' && (
+          <div className="overflow-hidden rounded-3xl bg-white shadow-sm">
+            <div className="border-b border-[#E0F2FE] p-4">
+              <input value={userSearch} onChange={(e) => setUserSearch(e.target.value)} placeholder="Search name, mobile or email" className="min-h-[42px] w-full rounded-xl border border-[#BAE6FD] px-3 text-sm" />
+              <p className="mt-2 text-xs text-[#47607E]">Read-only user directory. Account suspension and device controls are not enabled yet.</p>
+            </div>
+            {users.filter((u) => [u.name, u.mobile, u.email].some((v) => v?.toLowerCase().includes(userSearch.toLowerCase()))).map((u) => (
+              <div key={u.id} className="border-b border-[#E0F2FE] px-4 py-3 last:border-0">
+                <p className="text-sm font-semibold text-[#092B61]">{u.name || 'Unnamed user'}</p>
+                <p className="text-xs text-[#47607E]">{u.mobile || 'No mobile'} · {u.email || 'No email'}</p>
+                <p className="mt-1 text-xs text-[#47607E]">Wallet: ₹{Number(u.walletBalanceInr || 0).toFixed(2)} · Joined: {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : '—'}</p>
+              </div>
+            ))}
+            {users.length === 0 && <p className="p-6 text-center text-sm text-[#47607E]">No user records returned.</p>}
+          </div>
+        )}
+
+        {tab === 'offers' && (
+          <div className="overflow-hidden rounded-3xl bg-white shadow-sm">
+            {(data?.agentOffers || []).map((offer) => (
+              <div key={offer.id} className="border-b border-[#E0F2FE] px-5 py-4 last:border-0">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-sm font-semibold text-[#092B61]">{offer.title}</p>
+                  <div className="flex items-center gap-3">
+                    <span className={offer.active ? 'text-xs font-semibold text-emerald-700' : 'text-xs font-semibold text-red-600'}>{offer.active ? 'ACTIVE' : 'INACTIVE'}</span>
+                    <button type="button" onClick={() => toggleOffer(offer.id, !offer.active)} className="min-h-[34px] rounded-lg bg-[#092B61] px-3 text-xs font-semibold text-white">{offer.active ? 'Disable' : 'Enable'}</button>
+                  </div>
+                </div>
+                <p className="mt-1 text-xs text-[#47607E]">₹{offer.priceInr} · {offer.agentsCount} agents · {offer.description}</p>
+              </div>
+            ))}
+            <p className="p-4 text-xs text-[#47607E]">Offers can be enabled or disabled here. Editing price/details and campaign creation are not connected yet.</p>
+          </div>
+        )}
+
+        {tab === 'wallet' && (
+          <div className="overflow-hidden rounded-3xl bg-white shadow-sm">
+            <div className="border-b border-[#E0F2FE] p-4">
+              <p className="text-sm font-semibold text-[#092B61]">Total wallet balance: ₹{(data?.totalWalletBalanceInr ?? 0).toFixed(2)}</p>
+              <p className="mt-1 text-xs text-[#47607E]">Ledger is read-only. Manual credit/debit is disabled until audited endpoints are added.</p>
+            </div>
+            {(data?.walletTransactions || []).map((tx) => (
+              <div key={tx.id} className="border-b border-[#E0F2FE] px-4 py-3 last:border-0">
+                <p className="text-sm font-semibold text-[#092B61]">{tx.type} · {tx.currency} {tx.amount}</p>
+                <p className="text-xs text-[#47607E]">{tx.description} · Ref: {tx.reference || '—'} · {tx.status}</p>
+              </div>
+            ))}
+            {(data?.walletTransactions || []).length === 0 && <p className="p-6 text-center text-sm text-[#47607E]">No wallet transactions yet.</p>}
+          </div>
+        )}
+
+        {tab === 'home' && (
+          <div className="rounded-3xl bg-white p-5 shadow-sm">
+            <h2 className="text-sm font-bold text-[#092B61]">Home Screen Management</h2>
+            <p className="mt-2 text-sm text-[#47607E]">Banner, shortcut ordering and visibility controls require a server-backed configuration API. They are not live yet.</p>
+          </div>
+        )}
+
+        {tab === 'notifications' && (
+          <div className="rounded-3xl bg-white p-5 shadow-sm">
+            <h2 className="text-sm font-bold text-[#092B61]">Push Notifications</h2>
+            <p className="mt-2 text-sm text-[#47607E]">Sending is disabled until Firebase Cloud Messaging credentials and delivery tracking are configured.</p>
+          </div>
+        )}
+
+        {tab === 'admob' && (
+          <div className="rounded-3xl bg-white p-5 shadow-sm">
+            <h2 className="text-sm font-bold text-[#092B61]">AdMob Weekly Settlement</h2>
+            <p className="mt-2 text-sm text-[#47607E]">App ID: ca-app-pub-4148122687152684~7116024212</p>
+            <p className="mt-1 text-sm text-[#47607E]">Rewarded Unit: ca-app-pub-4148122687152684/3196925111</p>
+            <p className="mt-3 text-sm text-[#47607E]">Conversion: 100 Coins = ₹10. Weekly credits are not enabled; actual eligible revenue reporting, SSV verification and a settlement rule must be configured first.</p>
+          </div>
+        )}
+
+        {tab === 'settings' && (
+          <div className="rounded-3xl bg-white p-5 shadow-sm">
+            <h2 className="text-sm font-bold text-[#092B61]">App Settings</h2>
+            <div className="mt-3 space-y-2 text-sm text-[#47607E]">
+              <p>Coin conversion: 100 Coins = ₹10</p>
+              <p>Minimum deposit: ₹50</p>
+              <p>Minimum withdrawal: ₹50</p>
+              <p>Daily rewarded-ad limit: 20 (existing UI setting)</p>
+            </div>
+            <p className="mt-3 text-xs text-[#47607E]">These values are displayed for reference; editable settings are not yet connected to backend configuration.</p>
           </div>
         )}
       </div>

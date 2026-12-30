@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "292681686055",
+    "project_id": "om-earns",
+    "storage_bucket": "om-earns.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:292681686055:android:8f1f2de6e1fb224317c202",
+        "android_client_info": {
+          "package_name": "com.omdeveloped.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAjHT9eBty1MCHuWOn5xvZKrKnnxPRh2DA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

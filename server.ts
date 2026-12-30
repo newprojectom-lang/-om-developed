@@ -1473,6 +1473,8 @@ app.get('/api/admin/dashboard', requireAdmin, (_req, res) => {
       depositRequests: db.depositRequests.slice(0, 60),
       withdrawalRequests: (db.withdrawalRequests || []).slice(0, 60),
       gmailRequests: db.gmailRequests.slice(0, 60),
+      walletTransactions: db.walletTransactions.slice(0, 100),
+      totalWalletBalanceInr: db.users.reduce((sum, user) => sum + user.walletBalanceInr, 0),
       stats: {
         usersCount: db.users.length,
         pendingAgentRequests: db.agentRequests.filter((r) => r.status === 'PENDING').length,
@@ -1629,6 +1631,23 @@ app.post('/api/admin/referrals/:id/resolve', requireAdmin, (req, res) => {
   }
   saveDb(db);
   res.json({ ok: true, referral: ref });
+});
+
+app.patch('/api/admin/offers/:id', requireAdmin, (req, res) => {
+  const schema = z.object({ active: z.boolean() });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: 'A valid active status is required.' });
+    return;
+  }
+  const offer = db.agentOffers.find((item) => item.id === req.params.id);
+  if (!offer) {
+    res.status(404).json({ ok: false, error: 'Offer not found.' });
+    return;
+  }
+  offer.active = parsed.data.active;
+  saveDb(db);
+  res.json({ ok: true, offer });
 });
 
 app.post('/api/admin/tasks', requireAdmin, (req, res) => {
