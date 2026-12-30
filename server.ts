@@ -1486,6 +1486,15 @@ app.get('/api/admin/dashboard', requireAdmin, (_req, res) => {
   });
 });
 
+// Read-only admin user list. Never return password hashes, device IDs, or session data.
+app.get('/api/admin/users', requireAdmin, (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({
+    ok: true,
+    users: db.users.map((user) => sanitizeUser(user)),
+  });
+});
+
 app.post('/api/admin/agent-requests/:id/resolve', requireAdmin, (req, res) => {
   const schema = z.object({ action: z.enum(['APPROVED', 'REJECTED']), note: z.string().max(160).optional() });
   const parsed = schema.safeParse(req.body);
