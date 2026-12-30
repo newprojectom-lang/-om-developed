@@ -3,7 +3,7 @@ import appIcon from '../assets/images/app_icon_om_1798293584144.jpg';
 import { Capacitor } from '@capacitor/core';
 import { GoogleSignIn } from '@capawesome/capacitor-google-sign-in';
 import { ArrowLeft, Eye, EyeOff, Mail, LockKeyhole, ShieldCheck } from 'lucide-react';
-import { apiRequest, getDeviceId, setUserToken } from '../lib/api';
+import { apiRequest, getDeviceId, saveUserRefreshToken, setUserToken } from '../lib/api';
 import type { UserProfile } from '../types';
 
 interface AuthScreenProps {
@@ -65,6 +65,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
   const finishLogin = (data: { token: string; user: UserProfile }) => {
     setUserToken(data.token);
     onSuccess(data.user);
+    void apiRequest<{ refreshToken: string }>('/api/auth/session/start', {
+      method: 'POST',
+      auth: 'user',
+      body: { deviceId: getDeviceId() },
+    }).then((session) => {
+      if (session.ok && session.data.refreshToken) saveUserRefreshToken(session.data.refreshToken);
+    });
   };
 
   const handlePasswordAuth = async (e: React.FormEvent) => {

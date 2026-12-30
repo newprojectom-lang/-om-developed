@@ -48,6 +48,7 @@ interface DatabaseSchema {
   deviceBindings: Record<string, string>; // deviceId -> userId
   registrationIpEvents: Array<{ ipHash: string; createdAt: number }>;
   passwordResetTokens: Array<{ userId: string; tokenHash: string; expiresAt: number }>;
+  persistentSessions: Array<{ tokenHash: string; userId: string; deviceId: string; createdAt: number; lastUsedAt: number }>;
   agentOffers: Array<{
     id: string;
     title: string;
@@ -177,6 +178,7 @@ const DEFAULT_DB: DatabaseSchema = {
   deviceBindings: {},
   registrationIpEvents: [],
   passwordResetTokens: [],
+  persistentSessions: [],
   agentOffers: [
     { id: 'offer_40_99_v2', title: '40 Agents', priceInr: 99, agentsCount: 40, description: 'Starter pack · 40 agent slots', deliveryNote: 'Processed after payment verification. Only lawful opt-in business contacts are provided.', active: true },
     { id: 'offer_50_149_v2', title: '50 Agents', priceInr: 149, agentsCount: 50, description: 'Growth pack · 50 agent slots', deliveryNote: 'Processed after payment verification. Only lawful opt-in business contacts are provided.', active: true },
@@ -554,6 +556,69 @@ const passwordAuthSchema = z.object({
   email: z.string().trim().email().max(254),
   password: passwordSchema,
   deviceId: z.string().trim().min(8).max(128),
+});
+
+// Persistent user sessions are separate from the existing password/Google login flows.
+app.post('/api/auth/session/start', requireUser, (req: AuthedRequest, res) => {
+  const parsed = z.object({ deviceId: z.string().trim().min(8).max(128) }).safeParse(req.body);
+  if (!parsed.success || !req.userId) {
+    res.status(400).json({ ok: false, error: 'Invalid session device.' });
+    return;
+  }
+  const user = db.users.find((item) => item.id === req.userId);
+  if (!user || user.deviceId !== parsed.data.deviceId) {
+    res.status(403).json({ ok: false, error: 'This device is not linked to the account.' });
+    return;
+  }
+  const refreshToken = crypto.randomBytes(32).toString('hex');
+  db.persistentSessions = (db.persistentSessions || []).filter((item) => item.userId !== user.id || item.deviceId !== parsed.data.deviceId);
+  db.persistentSessions.push({
+    tokenHash: crypto.createHash('sha256').update(refreshToken).digest('hex'),
+    userId: user.id,
+    deviceId: parsed.data.deviceId,
+    createdAt: Date.now(),
+    lastUsedAt: Date.now(),
+  });
+  saveDb(db);
+  res.json({ ok: true, refreshToken });
+});
+
+app.post('/api/auth/session/refresh', (req, res) => {
+  const parsed = z.object({
+    refreshToken: z.string().min(32).max(200),
+    deviceId: z.string().trim().min(8).max(128),
+  }).safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: 'Invalid saved session.' });
+    return;
+  }
+  const tokenHash = crypto.createHash('sha256').update(parsed.data.refreshToken).digest('hex');
+  const session = (db.persistentSessions || []).find((item) =>
+    item.tokenHash === tokenHash && item.deviceId === parsed.data.deviceId
+  );
+  const user = session ? db.users.find((item) => item.id === session.userId && item.deviceId === parsed.data.deviceId) : undefined;
+  if (!session || !user) {
+    res.status(401).json({ ok: false, error: 'Saved session is no longer valid. Please sign in again.' });
+    return;
+  }
+  const refreshToken = crypto.randomBytes(32).toString('hex');
+  session.tokenHash = crypto.createHash('sha256').update(refreshToken).digest('hex');
+  session.lastUsedAt = Date.now();
+  saveDb(db);
+  const token = signToken({ sub: user.id, role: 'user', exp: Date.now() + 7 * 24 * 60 * 60 * 1000 });
+  res.json({ ok: true, token, refreshToken, user: sanitizeUser(user) });
+});
+
+app.post('/api/auth/session/revoke', (req, res) => {
+  const parsed = z.object({ refreshToken: z.string().min(32).max(200) }).safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: 'Invalid saved session.' });
+    return;
+  }
+  const tokenHash = crypto.createHash('sha256').update(parsed.data.refreshToken).digest('hex');
+  db.persistentSessions = (db.persistentSessions || []).filter((item) => item.tokenHash !== tokenHash);
+  saveDb(db);
+  res.json({ ok: true });
 });
 
 app.post('/api/auth/password/signup', (req, res) => {
