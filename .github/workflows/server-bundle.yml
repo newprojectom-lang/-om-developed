@@ -12,6 +12,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/server-bundle.yml'
+      - 'public/**'
   workflow_dispatch:
 
 permissions:
@@ -30,6 +31,9 @@ jobs:
           node-version: '24'
           cache: npm
 
+      - name: Refresh lockfile for declared dependencies
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
       - name: Install dependencies
         run: npm ci
 
@@ -39,9 +43,10 @@ jobs:
       - name: Verify build outputs
         run: |
           test -s dist/index.html
+          test -s dist/admin.html
           test -s dist-server/server.js
           grep -Fq "/api/admin/users" dist-server/server.js
-          echo "Frontend, server bundle, and admin users route verified."
+          echo "Frontend, admin page, server bundle, and admin users route verified."
 
       - name: Package VisiHost deployment
         run: |
