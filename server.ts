@@ -1887,7 +1887,7 @@ app.get('/api/project/download-zip', async (_req, res) => {
 // ---------------- VITE / STATIC SERVING ----------------
 async function startServer(): Promise<void> {
   const port = Number(process.env.PORT || process.env.SERVER_PORT || 25662);
-  const isProd = process.env.NODE_ENV === 'production';
+  const isProd = process.env.NODE_ENV !== 'development';
 
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
