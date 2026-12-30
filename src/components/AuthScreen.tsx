@@ -64,17 +64,25 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
 
   const finishLogin = async (data: { token: string; user: UserProfile }) => {
     setUserToken(data.token);
-    // Wait for the server-issued persistent session and save it before leaving Login.
-    const session = await apiRequest<{ refreshToken: string }>('/api/auth/session/start', {
-      method: 'POST',
-      auth: 'user',
-      body: { deviceId: getDeviceId() },
-    });
-    if (session.ok && session.data.refreshToken) {
-      saveUserRefreshToken(session.data.refreshToken);
-    } else {
-      // Do not block a valid login if persistence is temporarily unavailable.
-      console.warn('Login succeeded, but persistent session could not be saved:', session.error || 'Unknown session error');
+    // A successful credential check is not enough: persist the server session before opening the app.
+    let session: Awaited<ReturnType<typeof apiRequest<{ refreshToken: string }>>> | null = null;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      session = await apiRequest<{ refreshToken: string }>('/api/auth/session/start', {
+        method: 'POST',
+        auth: 'user',
+        body: { deviceId: getDeviceId() },
+      });
+      if (session.ok && session.data.refreshToken) break;
+      const retryable = !session.status || session.status >= 500 || session.status === 408 || session.status === 429;
+      if (attempt === 0 && retryable) {
+        await new Promise((resolve) => window.setTimeout(resolve, 700));
+        continue;
+      }
+      break;
+    }
+    if (!session?.ok || !session.data.refreshToken || !saveUserRefreshToken(session.data.refreshToken)) {
+      setUserToken(null);
+      throw new Error(session?.error || 'Secure login could not be saved on this phone. Please try again.');
     }
     onSuccess(data.user);
   };
@@ -95,8 +103,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onBack }) => 
       }
       if (mode === 'login') { try { if (rememberMe) { localStorage.setItem('om_remember_login', '1'); localStorage.setItem('om_saved_email', email.trim().toLowerCase()); } else { localStorage.removeItem('om_remember_login'); localStorage.removeItem('om_saved_email'); } } catch {} }
       await finishLogin(res.data);
-    } catch {
-      setMessage({ type: 'err', text: 'Network error. Please try again.' });
+    } catch (error) {
+      setMessage({ type: 'err', text: error instanceof Error ? error.message : 'Network error. Please try again.' });
     } finally {
       setPasswordLoading(false);
     }
