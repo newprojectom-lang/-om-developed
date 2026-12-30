@@ -71,6 +71,15 @@ export default function App() {
 
   useEffect(() => {
     if (PREVIEW_MODE) { setAuthRestoring(false); return; }
+    // Complete any logout revocation that could not reach the server before the app closed.
+    try {
+      const pendingRevocation = window.localStorage.getItem('om_user_pending_revoke');
+      if (pendingRevocation) {
+        void apiRequest('/api/auth/session/revoke', { method: 'POST', body: { refreshToken: pendingRevocation } }).then((result) => {
+          if (result.ok) window.localStorage.removeItem('om_user_pending_revoke');
+        });
+      }
+    } catch { /* storage may be unavailable on restricted WebViews */ }
     let active = true;
     let restoring = false;
     let retryTimer: number | undefined;
@@ -117,7 +126,7 @@ export default function App() {
         retryDelay = 1500;
         setUserToken(refreshed.data.token);
         setUser(refreshed.data.user);
-        setView('home');
+        setView((current) => current === 'admin' ? 'admin' : 'home');
         setAuthRestoring(false);
       } catch {
         if (active) {
@@ -240,7 +249,14 @@ useEffect(() => {
   const handleLogout = () => {
     const refreshToken = getSavedUserRefreshToken();
     if (refreshToken) {
-      void apiRequest('/api/auth/session/revoke', { method: 'POST', body: { refreshToken } });
+      // Queue revocation locally first, then remove it only after the server confirms.
+      // This prevents a lost network request from silently leaving a live refresh session.
+      try { window.localStorage.setItem('om_user_pending_revoke', refreshToken); } catch { /* best effort */ }
+      void apiRequest('/api/auth/session/revoke', { method: 'POST', body: { refreshToken } }).then((result) => {
+        if (result.ok) {
+          try { window.localStorage.removeItem('om_user_pending_revoke'); } catch { /* best effort */ }
+        }
+      });
     }
     clearSavedUserRefreshToken();
     setUserToken(null);
