@@ -8,6 +8,8 @@ import { promisify } from 'util';
 import JSZip from 'jszip';
 import { z } from 'zod';
 import dotenv from 'dotenv';
+import { cert, getApps, initializeApp } from 'firebase-admin/app';
+import { getMessaging } from 'firebase-admin/messaging';
 
 dotenv.config();
 
@@ -42,7 +44,7 @@ interface DbUser {
   createdAt: number;
 }
 
-interface DatabaseSchema {
+interface PushTokenRecord { token: string; userId: string; platform: 'android' | 'ios' | 'web'; updatedAt: number; }\ninterface NotificationRecord { id: string; title: string; body: string; target: 'all' | 'user'; targetUserId: string | null; sent: number; failed: number; createdAt: number; }\n\ninterface DatabaseSchema {\n  pushTokens: PushTokenRecord[];\n  notificationHistory: NotificationRecord[];
   adminPasswordHash: string | null;
   users: DbUser[];
   deviceBindings: Record<string, string>; // deviceId -> userId
@@ -172,7 +174,7 @@ interface DatabaseSchema {
   }>;
 }
 
-const DEFAULT_DB: DatabaseSchema = {
+const DEFAULT_DB: DatabaseSchema = {\n  pushTokens: [],\n  notificationHistory: [],
   adminPasswordHash: null,
   users: [],
   deviceBindings: {},
@@ -268,7 +270,7 @@ function saveDb(data: DatabaseSchema): void {
   fs.renameSync(tmpPath, DB_FILE);
 }
 
-let db = loadDb();
+let db = loadDb();\n// Backward-compatible defaults for databases created before push notifications.\ndb.pushTokens = Array.isArray(db.pushTokens) ? db.pushTokens : [];\ndb.notificationHistory = Array.isArray(db.notificationHistory) ? db.notificationHistory : [];\n\nfunction getFirebaseMessaging() {\n  if (getApps().length === 0) {\n    const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim();\n    const keyPath = process.env.GOOGLE_APPLICATION_CREDENTIALS?.trim() || '/.firebase-private/firebase-admin.json';\n    const serviceAccount = raw ? JSON.parse(raw) : JSON.parse(fs.readFileSync(keyPath, 'utf8'));\n    initializeApp({ credential: cert(serviceAccount) });\n  }\n  return getMessaging();\n}
 
 function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -1495,6 +1497,89 @@ app.get('/api/admin/users', requireAdmin, (_req, res) => {
     ok: true,
     users: db.users.map((user) => sanitizeUser(user)),
   });
+});
+
+// ---------------- FIREBASE CLOUD MESSAGING ----------------
+app.post('/api/push/register', requireUser, (req: AuthedRequest, res) => {
+  const parsed = z.object({
+    token: z.string().trim().min(20).max(4096),
+    platform: z.enum(['android', 'ios', 'web']).default('android'),
+  }).safeParse(req.body);
+  if (!parsed.success || !req.userId) {
+    res.status(400).json({ ok: false, error: 'Invalid push registration.' });
+    return;
+  }
+  // A device token belongs to one account only; refresh its owner and timestamp.
+  db.pushTokens = db.pushTokens.filter((item) => item.token !== parsed.data.token);
+  db.pushTokens.push({ token: parsed.data.token, userId: req.userId, platform: parsed.data.platform, updatedAt: Date.now() });
+  saveDb(db);
+  res.json({ ok: true });
+});
+
+app.post('/api/push/unregister', requireUser, (req: AuthedRequest, res) => {
+  const parsed = z.object({ token: z.string().trim().min(20).max(4096) }).safeParse(req.body);
+  if (!parsed.success || !req.userId) { res.status(400).json({ ok: false, error: 'Invalid push token.' }); return; }
+  db.pushTokens = db.pushTokens.filter((item) => !(item.userId === req.userId && item.token === parsed.data.token));
+  saveDb(db);
+  res.json({ ok: true });
+});
+
+app.get('/api/admin/notifications', requireAdmin, (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ ok: true, history: db.notificationHistory.slice(0, 100), registeredDevices: db.pushTokens.length });
+});
+
+app.post('/api/admin/notifications/send', requireAdmin, async (req, res) => {
+  const parsed = z.object({
+    title: z.string().trim().min(1).max(80),
+    body: z.string().trim().min(1).max(240),
+    target: z.enum(['all', 'user']).default('all'),
+    userId: z.string().trim().min(1).max(128).optional(),
+  }).safeParse(req.body);
+  if (!parsed.success || (parsed.data.target === 'user' && !parsed.data.userId)) {
+    res.status(400).json({ ok: false, error: 'Enter a title, message and valid recipient.' });
+    return;
+  }
+  const recipients = db.pushTokens.filter((item) => parsed.data.target === 'all' || item.userId === parsed.data.userId);
+  if (recipients.length === 0) {
+    res.status(409).json({ ok: false, error: 'No registered devices are available for this recipient.' });
+    return;
+  }
+  try {
+    const messaging = getFirebaseMessaging();
+    let sent = 0;
+    let failed = 0;
+    const invalidTokens = new Set<string>();
+    for (let offset = 0; offset < recipients.length; offset += 500) {
+      const batch = recipients.slice(offset, offset + 500);
+      const result = await messaging.sendEachForMulticast({
+        tokens: batch.map((item) => item.token),
+        notification: { title: parsed.data.title, body: parsed.data.body },
+        android: { priority: 'high' },
+      });
+      sent += result.successCount;
+      failed += result.failureCount;
+      result.responses.forEach((response, index) => {
+        const code = response.error?.code || '';
+        if (code.includes('registration-token-not-registered') || code.includes('invalid-registration-token')) {
+          invalidTokens.add(batch[index].token);
+        }
+      });
+    }
+    if (invalidTokens.size) db.pushTokens = db.pushTokens.filter((item) => !invalidTokens.has(item.token));
+    const record: NotificationRecord = {
+      id: makeId('ntf'), title: parsed.data.title, body: parsed.data.body,
+      target: parsed.data.target, targetUserId: parsed.data.userId || null,
+      sent, failed, createdAt: Date.now(),
+    };
+    db.notificationHistory.unshift(record);
+    db.notificationHistory = db.notificationHistory.slice(0, 500);
+    saveDb(db);
+    res.json({ ok: true, notification: record });
+  } catch (error) {
+    console.error('FCM send failed:', error);
+    res.status(503).json({ ok: false, error: 'Firebase messaging is not configured or the send failed. Check the server service-account access.' });
+  }
 });
 
 app.post('/api/admin/agent-requests/:id/resolve', requireAdmin, (req, res) => {
