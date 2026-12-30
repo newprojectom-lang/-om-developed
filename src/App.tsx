@@ -535,6 +535,7 @@ useEffect(() => {
               setUser(loggedInUser);
               setView('home');
             }}
+            onAdmin={() => navigate('admin')}
           />
         )}
         {view === 'admin' && <AdminPanel onExit={() => navigate('home')} />}
