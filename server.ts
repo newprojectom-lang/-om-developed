@@ -623,12 +623,13 @@ app.post('/api/auth/session/refresh', (req, res) => {
     res.status(401).json({ ok: false, error: 'Saved session is no longer valid. Please sign in again.' });
     return;
   }
-  const refreshToken = crypto.randomBytes(32).toString('hex');
-  session.tokenHash = crypto.createHash('sha256').update(refreshToken).digest('hex');
+  // Keep the device-bound refresh token stable. If a response is lost during app
+  // backgrounding, the saved token remains usable on the next launch instead of
+  // being invalidated by a rotation the client never received.
   session.lastUsedAt = Date.now();
   saveDb(db);
   const token = signToken({ sub: user.id, role: 'user', exp: Date.now() + 7 * 24 * 60 * 60 * 1000 });
-  res.json({ ok: true, token, refreshToken, user: sanitizeUser(user) });
+  res.json({ ok: true, token, refreshToken: parsed.data.refreshToken, user: sanitizeUser(user) });
 });
 
 app.post('/api/auth/session/revoke', (req, res) => {

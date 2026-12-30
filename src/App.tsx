@@ -79,28 +79,31 @@ export default function App() {
         { method: 'POST', body: { refreshToken: savedRefreshToken, deviceId: getDeviceId() } }
       );
       if (!active) return;
-      if (!refreshed.ok || !refreshed.data.token || !refreshed.data.refreshToken) {
-        clearSavedUserRefreshToken();
+      if (!refreshed.ok) {
+        // Only discard a session when the server explicitly rejects it.
+        // Network errors and server errors must not erase a valid saved session.
+        if (refreshed.status === 400 || refreshed.status === 401 || refreshed.status === 403) {
+          clearSavedUserRefreshToken();
+        }
         setUserToken(null);
         setAuthRestoring(false);
         return;
       }
-      setUserToken(refreshed.data.token);
-      saveUserRefreshToken(refreshed.data.refreshToken);
-      const profile = await apiRequest<{ user: UserProfile }>('/api/me', { auth: 'user' });
-      if (!active) return;
-      if (profile.ok && profile.data.user) {
-        setUser(profile.data.user);
-        setView('home');
-      } else {
-        clearSavedUserRefreshToken();
+      if (!refreshed.data.token || !refreshed.data.refreshToken || !refreshed.data.user) {
         setUserToken(null);
+        setAuthRestoring(false);
+        return;
       }
+      // Persist the rotated refresh token before marking the user as signed in.
+      saveUserRefreshToken(refreshed.data.refreshToken);
+      setUserToken(refreshed.data.token);
+      setUser(refreshed.data.user);
+      setView('home');
       setAuthRestoring(false);
     };
     void restoreSession().catch(() => {
+      // Keep the saved refresh token on transient failures so the next launch can retry.
       if (active) {
-        clearSavedUserRefreshToken();
         setUserToken(null);
         setAuthRestoring(false);
       }
